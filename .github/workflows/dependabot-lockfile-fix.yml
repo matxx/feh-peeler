@@ -7,12 +7,13 @@ name: Fix Dependabot lockfile
 # regenerates the lockfile on Dependabot's branch and pushes the fix back
 # to the PR before it gets merged.
 #
-# Uses pull_request_target (not pull_request) because GitHub forces a
-# read-only token with no secrets access for pull_request runs triggered
-# by Dependabot, regardless of the permissions declared below.
+# Uses pull_request (not pull_request_target): Dependabot-triggered runs
+# get a read-only token by default, but the permissions key below raises
+# it to contents: write. Fork PRs still get a read-only token, so the PR's
+# code never runs with write access to this repo.
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
 
 permissions:
@@ -20,7 +21,10 @@ permissions:
 
 jobs:
   fix-lockfile:
-    if: github.actor == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/npm_and_yarn/')
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'dependabot/npm_and_yarn/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
