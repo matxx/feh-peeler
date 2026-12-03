@@ -116,15 +116,15 @@ interface IHallOfFormsDetails {
 }
 
 const HALL_OF_FORMS_DETAILS: IHallOfFormsDetails = {
-  number: 63,
-  is_revival: true,
+  number: 84,
+  is_revival: false,
   resources: {
-    // PM1: 'https://www.youtube.com/watch?v=W5E8zEwkw9A',
-    FEHOLOGY: 'https://www.youtube.com/watch?v=Fo3pXjW_F5c',
+    PM1: null,
+    FEHOLOGY: 'https://www.youtube.com/watch?v=84lolZSogyI',
     TACHO: null,
     SATACHI: null,
     COOLEST_MAGICAL_CAT:
-      'https://www.reddit.com/r/FireEmblemHeroes/comments/1xnrx7w/recommended_forma_skills_infographic_hall_of/',
+      'https://www.reddit.com/r/FireEmblemHeroes/comments/1y20iuy/recommended_forma_skills_infographic_hall_of/',
   },
 }
 </script>
