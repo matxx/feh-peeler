@@ -571,6 +571,7 @@ export default () => ({
     },
     filters: {
       resetFilters: 'Reset filters',
+      openFilters: 'Open filters',
       headers: {
         game: 'Game',
         stats: 'Stats',

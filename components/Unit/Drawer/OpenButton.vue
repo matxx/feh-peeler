@@ -2,6 +2,7 @@
   <v-btn
     icon
     size="x-small"
+    :aria-label="t('units.filters.openFilters')"
     @click="storeGlobals.unitsFiltersDrawerIsOpen = true"
   >
     <v-icon :color="isAnyFilterActive ? 'primary' : undefined">
@@ -16,6 +17,7 @@ const props = defineProps<{
   includeName?: boolean
 }>()
 
+const { t } = useI18n()
 const storeGlobals = useStoreGlobals()
 const storeUnitsFilters = useStoreUnitsFilters()
 
