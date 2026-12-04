@@ -166,13 +166,13 @@
           :tile-size="size"
         />
       </template>
-      <template #[`item.${unitsColumns.COLUMN_WEAPON}`]="{ item }">
+      <template #[`item.${unitsColumns.COLUMN_WEAPON_ICON}`]="{ item }">
         <AppIconWeaponType
           :weapon-type="item.weapon_type"
           :size="size"
         />
       </template>
-      <template #[`item.${unitsColumns.COLUMN_MOVE}`]="{ item }">
+      <template #[`item.${unitsColumns.COLUMN_MOVE_ICON}`]="{ item }">
         <AppIconMoveType
           :move-type="item.move_type"
           :size="size"

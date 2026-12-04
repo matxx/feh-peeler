@@ -3,7 +3,7 @@
     {{ t('units.groupBy.empty') }}
   </div>
   <AppIconMoveType
-    v-else-if="field === 'move_type'"
+    v-else-if="field === COLUMN_MOVE_TYPE"
     v-tooltip="groupKey"
     :move-type="groupKey as MoveType"
     :size="iconSize"
@@ -15,12 +15,12 @@
     :size="iconSize"
   />
   <AppIconElement
-    v-else-if="field === 'element'"
+    v-else-if="field === COLUMN_ELEMENT"
     v-tooltip="groupKey"
     :element="groupKey as Element"
     :size="iconSize"
   />
-  <div v-else-if="field === 'theme'">
+  <div v-else-if="field === COLUMN_THEME">
     {{ t(`units.themes.${groupKey}`) }}
   </div>
   <div v-else>
@@ -33,6 +33,14 @@ import {
   GROUP_BY_EMPTY_KEY,
   type UnitGroupByField,
 } from '~/utils/types/units-group-by'
+import {
+  COLUMN_ELEMENT,
+  COLUMN_MOVE_TYPE,
+  COLUMN_THEME,
+  COLUMN_WEAPON_TYPE,
+  HYDRATED_WEAPON_COLOR,
+  HYDRATED_WEAPON_FAMILY,
+} from '~/utils/types/units-columns'
 import type { MoveType } from '~/utils/types/moves'
 import type { ExtendedWeaponType } from '~/utils/types/weapons'
 import type { Element } from '~/utils/types/elements'
@@ -46,9 +54,9 @@ const props = defineProps<{
 const { t } = useI18n()
 
 const WEAPON_FIELDS = new Set<UnitGroupByField>([
-  'weapon_type',
-  'weaponColor',
-  'weaponFamily',
+  COLUMN_WEAPON_TYPE,
+  HYDRATED_WEAPON_COLOR,
+  HYDRATED_WEAPON_FAMILY,
 ])
 const isWeaponField = computed(() => WEAPON_FIELDS.has(props.field))
 </script>

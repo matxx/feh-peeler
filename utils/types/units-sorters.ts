@@ -22,6 +22,7 @@ export const SORT_MAX_DRAGONFLOWERS = 'max_df'
 export const SORT_ELEMENT = 'element'
 // export const SORT_ARTIST = 'artist'
 // export const SORT_VA = 'VA'
+export const SORT_SKILLS_MAX_SP = 'skills_max_sp'
 export const SORT_MAX_SCORE = 'max_score'
 export const SORT_RATING = 'game8_rating'
 export const SORT_ORIGIN = 'origin'
@@ -61,6 +62,7 @@ export type SortingField =
   | typeof SORT_ELEMENT
   // | typeof SORT_ARTIST
   // | typeof SORT_VA
+  | typeof SORT_SKILLS_MAX_SP
   | typeof SORT_MAX_SCORE
   | typeof SORT_RATING
   | typeof SORT_ORIGIN
@@ -114,14 +116,15 @@ export const COLUMN_TO_SORT: { [key: string]: SortingField | undefined } = {
   [unitsColumns.COLUMN_ELEMENT]: SORT_ELEMENT,
   [unitsColumns.COLUMN_BST]: SORT_BST,
   [unitsColumns.COLUMN_MAX_DRAGONFLOWERS]: SORT_MAX_DRAGONFLOWERS,
+  [unitsColumns.COLUMN_SKILLS_MAX_SP]: SORT_SKILLS_MAX_SP,
   [unitsColumns.COLUMN_MAX_SCORE]: SORT_MAX_SCORE,
   [unitsColumns.COLUMN_RATING]: SORT_RATING,
   [unitsColumns.COLUMN_THEME]: SORT_THEME,
   [unitsColumns.COLUMN_DUEL_SCORE]: SORT_DUEL_SCORE,
   [unitsColumns.COLUMN_CLASH_SCORE]: SORT_CLASH_SCORE,
   // proxy fields
-  [unitsColumns.COLUMN_MOVE]: SORT_MOVE,
-  [unitsColumns.COLUMN_WEAPON]: SORT_WEAP,
+  [unitsColumns.COLUMN_MOVE_ICON]: SORT_MOVE,
+  [unitsColumns.COLUMN_WEAPON_ICON]: SORT_WEAP,
   [unitsColumns.COLUMN_AVAILABILITY]: SORT_AVAILABILITY,
   [unitsColumns.COLUMN_STAT_HP]: SORT_STAT_HP,
   [unitsColumns.COLUMN_STAT_ATK]: SORT_STAT_ATK,

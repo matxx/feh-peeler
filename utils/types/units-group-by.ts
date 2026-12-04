@@ -1,4 +1,26 @@
 import type { IUnit } from '~/utils/types/units'
+import {
+  COLUMN_BOOK,
+  COLUMN_BST,
+  COLUMN_CLASH_SCORE,
+  COLUMN_DUEL_SCORE,
+  COLUMN_ELEMENT,
+  COLUMN_GENDER,
+  COLUMN_MAX_DRAGONFLOWERS,
+  COLUMN_MOVE_TYPE,
+  COLUMN_NAME,
+  COLUMN_ORIGIN,
+  COLUMN_REFINE_DATE,
+  COLUMN_RELEASE_DATE,
+  COLUMN_REMIX_DATE,
+  COLUMN_SKILLS_MAX_SP,
+  COLUMN_MAX_SCORE,
+  COLUMN_THEME,
+  COLUMN_VERSION,
+  COLUMN_WEAPON_TYPE,
+  HYDRATED_WEAPON_COLOR,
+  HYDRATED_WEAPON_FAMILY,
+} from '~/utils/types/units-columns'
 import { ASC, DESC, type Order } from '~/utils/types/units-sorters'
 import {
   getSortableWeaponFamily,
@@ -6,32 +28,32 @@ import {
 } from '~/utils/types/weapons'
 
 export const GROUP_BY_NUMERIC_FIELDS = [
-  'max_score',
-  'bst',
-  'duel_score',
-  'clash_score',
-  'skills_max_sp',
-  'max_df',
-  'book',
+  COLUMN_BST,
+  COLUMN_DUEL_SCORE,
+  COLUMN_CLASH_SCORE,
+  COLUMN_SKILLS_MAX_SP,
+  COLUMN_MAX_SCORE,
+  COLUMN_MAX_DRAGONFLOWERS,
+  COLUMN_BOOK,
 ] as const satisfies (keyof IUnit)[]
 
 export const GROUP_BY_STRING_FIELDS = [
-  'name',
-  'version',
-  'origin',
-  'gender',
-  'move_type',
-  'weapon_type',
-  'weaponColor',
-  'weaponFamily',
-  'element',
-  'theme',
+  COLUMN_NAME,
+  COLUMN_VERSION,
+  COLUMN_ORIGIN,
+  COLUMN_GENDER,
+  COLUMN_MOVE_TYPE,
+  COLUMN_WEAPON_TYPE,
+  HYDRATED_WEAPON_COLOR,
+  HYDRATED_WEAPON_FAMILY,
+  COLUMN_ELEMENT,
+  COLUMN_THEME,
 ] as const satisfies (keyof IUnit)[]
 
 export const GROUP_BY_DATE_FIELDS = [
-  'release_date',
-  'refine_date',
-  'remix_date',
+  COLUMN_RELEASE_DATE,
+  COLUMN_REFINE_DATE,
+  COLUMN_REMIX_DATE,
 ] as const satisfies (keyof IUnit)[]
 
 export type UnitGroupByNumericField = (typeof GROUP_BY_NUMERIC_FIELDS)[number]
@@ -42,10 +64,10 @@ export type UnitGroupByField =
   UnitGroupByNumericField | UnitGroupByStringField | UnitGroupByDateField
 
 export const GROUP_BY_FIELDS: UnitGroupByField[] = [
-  'name',
+  COLUMN_NAME,
   ...GROUP_BY_NUMERIC_FIELDS,
   ...GROUP_BY_DATE_FIELDS,
-  ...GROUP_BY_STRING_FIELDS.filter((field) => field !== 'name'),
+  ...GROUP_BY_STRING_FIELDS.filter((field) => field !== COLUMN_NAME),
 ]
 
 export const DATE_PERIOD_YEAR = 'year'
@@ -109,12 +131,13 @@ export function getDefaultGroupByOrder(field: UnitGroupByField): Order {
 const SORTABLE_GETTERS: Partial<
   Record<UnitGroupByField, (unit: IUnit) => number | string>
 > = {
-  version: (unit) => unit.sortableVersion,
-  element: (unit) => unit.sortableElement,
-  move_type: (unit) => unit.sortableMoveType,
-  weaponColor: (unit) => unit.sortableWeaponColor,
-  weaponFamily: (unit) => getSortableWeaponFamily(unit.weaponFamily),
-  weapon_type: (unit) =>
+  [COLUMN_VERSION]: (unit) => unit.sortableVersion,
+  [COLUMN_ELEMENT]: (unit) => unit.sortableElement,
+  [COLUMN_MOVE_TYPE]: (unit) => unit.sortableMoveType,
+  [HYDRATED_WEAPON_COLOR]: (unit) => unit.sortableWeaponColor,
+  [HYDRATED_WEAPON_FAMILY]: (unit) =>
+    getSortableWeaponFamily(unit.weaponFamily),
+  [COLUMN_WEAPON_TYPE]: (unit) =>
     unit.sortableWeaponColor * 10 +
     getSortableWeaponFamily(WEAPON_FAMILY_FOR_TYPE[unit.weapon_type]),
 }
