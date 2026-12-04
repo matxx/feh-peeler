@@ -1,5 +1,11 @@
 <template>
   <div :class="{ 'groups--mobile': mobile }">
+    <!-- on mobile, group by is in the page (in the drawer otherwise) -->
+    <UnitDrawerGroupBy
+      v-if="mobile"
+      :label="t('scores.headers.groupBy')"
+      class="mb-3"
+    />
     <div ref="mobile-units-filter-name" />
 
     <template v-if="groupByField">

@@ -23,7 +23,7 @@
         v-model:filters="filters"
         :sorters="sorters"
         :show-sorters="showSorters"
-        :show-group-by="showGroupBy"
+        :show-group-by="showGroupBy && !mobile"
         :size-sorters="sizeSorters"
         :size-filters="sizeFilters"
         class="pa-3"
