@@ -13,13 +13,17 @@
         aria-hidden="true"
       >
         <div ref="keySizer">
-          <UnitGroupByKey
+          <!-- one block per label (icons are inline), to measure the widest -->
+          <div
             v-for="group in groups"
             :key="group.key"
-            :field="groupByField"
-            :group-key="group.key"
-            :icon-size="iconSize"
-          />
+          >
+            <UnitGroupByKey
+              :field="groupByField"
+              :group-key="group.key"
+              :icon-size="iconSize"
+            />
+          </div>
         </div>
       </div>
 
