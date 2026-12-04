@@ -5,8 +5,11 @@
       v-if="mobile"
       :label="t('scores.headers.groupBy')"
       class="mb-3"
-    />
-    <div ref="mobile-units-filter-name" />
+    >
+      <template #append>
+        <UnitDrawerOpenButton include-name />
+      </template>
+    </UnitDrawerGroupBy>
 
     <template v-if="groupByField">
       <!--
@@ -122,15 +125,6 @@ definePageMeta({
 
 const { t } = useI18n()
 const { mobile } = useDisplay()
-const storeGlobals = useStoreGlobals()
-
-const div = useTemplateRef('mobile-units-filter-name')
-onMounted(() => {
-  storeGlobals.setMobileUnitFilterElem(div.value)
-})
-onBeforeUnmount(() => {
-  storeGlobals.setMobileUnitFilterElem()
-})
 
 const storeDataUnits = useStoreDataUnits()
 const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()

@@ -46,21 +46,7 @@
         :error-messages="storeUnitsFilters.searchNameErrorMessages"
       >
         <template #prepend>
-          <v-btn
-            icon
-            size="x-small"
-            @click="isDrawerOpen = true"
-          >
-            <v-icon
-              :color="
-                storeUnitsFilters.anyFilterActiveExceptName
-                  ? 'primary'
-                  : undefined
-              "
-            >
-              mdi-filter
-            </v-icon>
-          </v-btn>
+          <UnitDrawerOpenButton />
         </template>
       </v-text-field>
     </Teleport>
@@ -93,7 +79,8 @@ const { t } = useI18n()
 const { mobile } = useDisplay()
 const { mounted } = useMounted()
 
-const isDrawerOpen = ref(false)
+const storeGlobals = useStoreGlobals()
+const { unitsFiltersDrawerIsOpen: isDrawerOpen } = storeToRefs(storeGlobals)
 
 watch(
   mobile,
@@ -104,8 +91,6 @@ watch(
   },
   { immediate: true },
 )
-
-const storeGlobals = useStoreGlobals()
 
 const { isLoading } = useDataStores([
   useStoreDataUnits(),

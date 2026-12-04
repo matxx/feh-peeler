@@ -4,7 +4,8 @@
 <!-- TODO: games / book / genders / blessings -->
 <template>
   <div v-if="filters">
-    <div v-show="!mobile">
+    <!-- on mobile, the name field is teleported in the page, if it has room for it -->
+    <div v-show="!mobile || !storeGlobals.mobileUnitFilterElem">
       <v-text-field
         v-model="filters.name"
         :loading="storeUnitsFilters.isUpdating"
@@ -736,6 +737,7 @@ defineProps<{
 }>()
 const { t } = useI18n()
 const { mobile } = useDisplay()
+const storeGlobals = useStoreGlobals()
 const storeDataConstants = useStoreDataConstants()
 const storeUnitsFilters = useStoreUnitsFilters()
 

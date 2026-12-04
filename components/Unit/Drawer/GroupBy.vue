@@ -6,7 +6,14 @@
       :label="label"
       density="compact"
       hide-details
-    />
+    >
+      <template
+        v-if="$slots.append"
+        #append
+      >
+        <slot name="append" />
+      </template>
+    </v-select>
     <div
       v-if="isDateGroupByField(storeUnitsFilters.groupBy)"
       class="mt-3 d-flex align-center"
