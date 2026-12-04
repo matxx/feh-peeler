@@ -3,19 +3,47 @@
     <div ref="mobile-units-filter-name" />
 
     <template v-if="groupByField">
-      <div class="groups__line">
+      <!--
+        Hidden copy of every group label: its width sets the width of the
+        first column, so the column does not change size as the virtual
+        scroller adds/removes rows.
+      -->
+      <div
+        class="groups__key-sizer"
+        aria-hidden="true"
+      >
+        <div ref="keySizer">
+          <UnitGroupByKey
+            v-for="group in groups"
+            :key="group.key"
+            :field="groupByField"
+            :group-key="group.key"
+            :icon-size="iconSize"
+          />
+        </div>
+      </div>
+
+      <div
+        class="groups__line"
+        :style="keyWidthStyle"
+      >
         <h4
           v-tooltip="t('units.groupBy.sortTooltip')"
           class="groups__key groups__key--sortable"
           @click="toggleOrder"
         >
-          {{ t(`units.groupBy.fields.${groupByField}`) }}
-          <v-icon
-            size="x-small"
-            class="ml-1"
+          <span
+            ref="headerKey"
+            class="d-inline-flex align-center"
           >
-            {{ order === ASC ? 'mdi-sort-ascending' : 'mdi-sort-descending' }}
-          </v-icon>
+            {{ t(`units.groupBy.fields.${groupByField}`) }}
+            <v-icon
+              size="x-small"
+              class="ml-1"
+            >
+              {{ order === ASC ? 'mdi-sort-ascending' : 'mdi-sort-descending' }}
+            </v-icon>
+          </span>
         </h4>
         <h4 class="groups__units">
           {{ t('scores.headers.units') }}
@@ -35,35 +63,16 @@
               :data-index="index"
               :size-dependencies="[item.units.length]"
             >
-              <div class="groups__line">
+              <div
+                class="groups__line"
+                :style="keyWidthStyle"
+              >
                 <div class="groups__key pt-4">
-                  <div v-if="item.key === GROUP_BY_EMPTY_KEY">
-                    {{ t('units.groupBy.empty') }}
-                  </div>
-                  <AppIconMoveType
-                    v-else-if="groupByField === 'move_type'"
-                    v-tooltip="item.key"
-                    :move-type="item.key as MoveType"
-                    :size="iconSize"
+                  <UnitGroupByKey
+                    :field="groupByField"
+                    :group-key="item.key"
+                    :icon-size="iconSize"
                   />
-                  <AppIconWeaponType
-                    v-else-if="isWeaponField"
-                    v-tooltip="item.key"
-                    :weapon-type="item.key as ExtendedWeaponType"
-                    :size="iconSize"
-                  />
-                  <AppIconElement
-                    v-else-if="groupByField === 'element'"
-                    v-tooltip="item.key"
-                    :element="item.key as Element"
-                    :size="iconSize"
-                  />
-                  <div v-else-if="groupByField === 'theme'">
-                    {{ t(`units.themes.${item.key}`) }}
-                  </div>
-                  <div v-else>
-                    {{ item.key }}
-                  </div>
                 </div>
                 <UnitListThumbnailsHorizontal
                   :units="item.units"
@@ -92,14 +101,10 @@ import {
   type Order,
 } from '~/utils/types/units-sorters'
 import {
-  GROUP_BY_EMPTY_KEY,
   getDefaultGroupByOrder,
   getGroupByKey,
   sortGroupByKeys,
 } from '~/utils/types/units-group-by'
-import type { MoveType } from '~/utils/types/moves'
-import type { ExtendedWeaponType } from '~/utils/types/weapons'
-import type { Element } from '~/utils/types/elements'
 
 definePageMeta({
   layout: 'units-filters',
@@ -127,6 +132,8 @@ onMounted(() => {
 const size = 40
 const sizeCorner = 15
 const iconSize = 24
+// horizontal padding of the first column (each side)
+const KEY_PADDING = 8
 // horizontal scroller height + divider
 const MIN_ROW_HEIGHT = 61
 
@@ -135,11 +142,6 @@ storeUnitsFilters.$reset()
 storeUnitsFilters.sorters = createDefaultSortersForUnitsByMaxScore()
 
 const groupByField = computed(() => storeUnitsFilters.groupBy)
-
-const WEAPON_FIELDS = new Set(['weapon_type', 'weaponColor', 'weaponFamily'])
-const isWeaponField = computed(
-  () => !!groupByField.value && WEAPON_FIELDS.has(groupByField.value),
-)
 
 const reversed = ref(false)
 watch(groupByField, () => {
@@ -176,6 +178,19 @@ const groups = computed(() => {
     units: unitsByKey.value[key] ?? [],
   }))
 })
+
+// width of the first column = widest label among ALL groups (not only the
+// ones currently rendered by the virtual scroller) or the header
+const { width: keySizerWidth } = useElementSize(useTemplateRef('keySizer'))
+const { width: headerKeyWidth } = useElementSize(useTemplateRef('headerKey'))
+const keyWidthStyle = computed(() => {
+  const width = Math.max(keySizerWidth.value, headerKeyWidth.value)
+  if (!width) return undefined
+
+  return {
+    '--groups-key-width': `${Math.ceil(width) + 2 * KEY_PADDING}px`,
+  }
+})
 </script>
 
 <style lang="scss" scoped>
@@ -183,14 +198,30 @@ const groups = computed(() => {
   display: flex;
 }
 .groups__key {
-  flex: 0 0 180px;
+  /* cap it so that long labels (themes) wrap instead of eating the screen */
+  flex: 0 0 min(var(--groups-key-width, 180px), 40vw);
+  padding: 0 8px; /* = KEY_PADDING */
 
   display: flex;
   align-items: start;
   justify-content: center;
   text-align: center;
 }
+.groups__key-sizer {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+
+  > div {
+    width: max-content;
+    white-space: nowrap;
+  }
+}
 .groups__key--sortable {
+  white-space: nowrap;
   cursor: pointer;
   user-select: none;
 }
