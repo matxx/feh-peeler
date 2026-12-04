@@ -78,10 +78,8 @@ export const useStoreGlobals = defineStore('globals', () => {
     sortedByAvailability.value = !sortedByAvailability.value
   }
 
-  const mobileUnitFilterElem = ref<HTMLElement | null>()
-  function setMobileUnitFilterElem(val?: HTMLElement | null) {
-    mobileUnitFilterElem.value = val
-  }
+  // drawer of the units-filters layout (bottom sheet on mobile)
+  const unitsFiltersDrawerIsOpen = ref(false)
 
   const mobileSkillFilterElem = ref<HTMLElement | null>()
   function setMobileSkillFilterElem(val?: HTMLElement | null) {
@@ -113,8 +111,7 @@ export const useStoreGlobals = defineStore('globals', () => {
     setSortedByAvailability,
     toggleSortedByAvailability,
 
-    mobileUnitFilterElem,
-    setMobileUnitFilterElem,
+    unitsFiltersDrawerIsOpen,
 
     mobileSkillFilterElem,
     setMobileSkillFilterElem,
