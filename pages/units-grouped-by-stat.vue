@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :class="{ 'groups--mobile': mobile }">
     <div ref="mobile-units-filter-name" />
 
     <template v-if="groupByField">
@@ -34,7 +34,7 @@
         >
           <span
             ref="headerKey"
-            class="d-inline-flex align-center"
+            class="groups__key-header d-inline-flex align-center"
           >
             {{ t(`units.groupBy.fields.${groupByField}`) }}
             <v-icon
@@ -111,6 +111,7 @@ definePageMeta({
 })
 
 const { t } = useI18n()
+const { mobile } = useDisplay()
 const storeGlobals = useStoreGlobals()
 
 const div = useTemplateRef('mobile-units-filter-name')
@@ -228,5 +229,21 @@ const keyWidthStyle = computed(() => {
 .groups__units {
   flex: 1;
   min-width: 0;
+}
+
+/* save horizontal space for the units on small screens */
+.groups--mobile {
+  .groups__key,
+  .groups__key-sizer,
+  h4.groups__units {
+    font-size: 0.875rem;
+  }
+  .groups__key--sortable {
+    white-space: normal;
+  }
+  /* header wraps on each word, so it does not widen the column */
+  .groups__key-header {
+    width: min-content;
+  }
 }
 </style>
