@@ -24,32 +24,13 @@
         :sorters="sorters"
         :show-sorters="showSorters"
         :show-group-by="showGroupBy && !mobile"
+        :show-name="!(showNameInPage && mobile)"
         :size-sorters="sizeSorters"
         :size-filters="sizeFilters"
         class="pa-3"
         @update:sorter="storeUnitsFilters.updateSorter"
       />
     </v-navigation-drawer>
-
-    <Teleport
-      v-if="mobile && storeGlobals.mobileUnitFilterElem"
-      :to="storeGlobals.mobileUnitFilterElem"
-    >
-      <v-text-field
-        v-model="filters.name"
-        :loading="storeUnitsFilters.isUpdating"
-        :color="storeUnitsFilters.searchNameIsActive ? 'success' : 'primary'"
-        :counter="storeUnitsFilters.searchNameCounter"
-        density="compact"
-        clearable
-        :label="t('global.unitName')"
-        :error-messages="storeUnitsFilters.searchNameErrorMessages"
-      >
-        <template #prepend>
-          <UnitDrawerOpenButton />
-        </template>
-      </v-text-field>
-    </Teleport>
 
     <div class="fill-height position-relative pa-3">
       <v-overlay
@@ -75,7 +56,6 @@ import {
   type IPayloadToSaveV1,
 } from '~/utils/types/catalog-of-heroes'
 
-const { t } = useI18n()
 const { mobile } = useDisplay()
 const { mounted } = useMounted()
 
@@ -116,6 +96,11 @@ const showSorters = computed(() =>
 )
 const showGroupBy = computed(
   () => getRouteBaseName(route) === 'units-grouped-by-stat',
+)
+// on mobile, these pages display the name filter themselves
+// (<UnitDrawerNameField with-open-button />), so the drawer does not
+const showNameInPage = computed(() =>
+  ['units', 'units-maximum-scores'].includes(String(getRouteBaseName(route))),
 )
 
 const content = useTemplateRef('content')

@@ -4,19 +4,7 @@
 <!-- TODO: games / book / genders / blessings -->
 <template>
   <div v-if="filters">
-    <!-- on mobile, the name field is teleported in the page, if it has room for it -->
-    <div v-show="!mobile || !storeGlobals.mobileUnitFilterElem">
-      <v-text-field
-        v-model="filters.name"
-        :loading="storeUnitsFilters.isUpdating"
-        :color="storeUnitsFilters.searchNameIsActive ? 'success' : 'primary'"
-        :counter="storeUnitsFilters.searchNameCounter"
-        density="compact"
-        clearable
-        :label="t('global.unitName')"
-        :error-messages="storeUnitsFilters.searchNameErrorMessages"
-      />
-    </div>
+    <UnitDrawerNameField v-if="showName" />
 
     <div class="mt-1">
       <AppFiltersOnAvailability
@@ -732,14 +720,17 @@ import {
 const SIZE = 24
 
 const filters = defineModel<IFilters>('filters')
-defineProps<{
-  size: number
-}>()
+withDefaults(
+  defineProps<{
+    size: number
+    showName?: boolean
+  }>(),
+  {
+    showName: true,
+  },
+)
 const { t } = useI18n()
-const { mobile } = useDisplay()
-const storeGlobals = useStoreGlobals()
 const storeDataConstants = useStoreDataConstants()
-const storeUnitsFilters = useStoreUnitsFilters()
 
 const isWeaponAggregateActive = computed(() =>
   objectFromEntries(

@@ -46,6 +46,7 @@
         <UnitDrawerFilters
           v-model:filters="filters"
           :size="sizeFilters"
+          :show-name="showName"
         />
       </div>
     </div>
@@ -64,10 +65,12 @@ withDefaults(
     sizeSorters: number
     showSorters?: boolean
     showGroupBy?: boolean
+    showName?: boolean
   }>(),
   {
     showSorters: false,
     showGroupBy: false,
+    showName: true,
   },
 )
 defineEmits(['update:sorter'])

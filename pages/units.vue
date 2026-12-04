@@ -58,7 +58,10 @@
       </div>
     </div>
 
-    <div ref="mobile-units-filter-name" />
+    <UnitDrawerNameField
+      v-if="mobile"
+      with-open-button
+    />
 
     <v-data-table-server
       v-model:items-per-page="itemsPerPage"
@@ -300,14 +303,6 @@ definePageMeta({
 const { t } = useI18n()
 const { mobile } = useDisplay()
 const storeGlobals = useStoreGlobals()
-
-const div = useTemplateRef('mobile-units-filter-name')
-onMounted(() => {
-  storeGlobals.setMobileUnitFilterElem(div.value)
-})
-onBeforeUnmount(() => {
-  storeGlobals.setMobileUnitFilterElem()
-})
 
 const storeDataUnitsStats = useStoreDataUnitsStats()
 const storeDataUnitsRatingsGame8 = useStoreDataUnitsRatingsGame8()

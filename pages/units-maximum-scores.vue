@@ -1,6 +1,9 @@
 <template>
   <div>
-    <div ref="mobile-units-filter-name" />
+    <UnitDrawerNameField
+      v-if="mobile"
+      with-open-button
+    />
 
     <div class="scores__line">
       <h4 class="scores__score">
@@ -224,15 +227,7 @@ definePageMeta({
 
 const { l } = useFandom()
 const { t } = useI18n()
-const storeGlobals = useStoreGlobals()
-
-const div = useTemplateRef('mobile-units-filter-name')
-onMounted(() => {
-  storeGlobals.setMobileUnitFilterElem(div.value)
-})
-onBeforeUnmount(() => {
-  storeGlobals.setMobileUnitFilterElem()
-})
+const { mobile } = useDisplay()
 
 const storeDataUnits = useStoreDataUnits()
 const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
