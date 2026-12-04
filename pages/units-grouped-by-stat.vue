@@ -4,7 +4,7 @@
     <UnitDrawerGroupBy
       v-if="mobile"
       :label="t('scores.headers.groupBy')"
-      class="mb-3"
+      class="mb-8"
     >
       <template #append>
         <UnitDrawerOpenButton include-name />
