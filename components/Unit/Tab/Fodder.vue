@@ -17,27 +17,6 @@
   <AppRenderOnceWhileActive :active="storeDataUnitsAvailabilities.isLoaded">
     <UnitTabFodderSettings />
 
-    <div class="mb-3">
-      {{ t('global.inpiredBy') }}
-      <!-- eslint-disable vue/html-closing-bracket-newline -->
-      <a
-        href="https://www.reddit.com/user/JabPerson/"
-        target="_blank"
-        class="text-decoration-none"
-      >
-        @JabPerson</a
-      >
-      Reddit
-      <!-- eslint-enable vue/html-closing-bracket-newline -->
-      <a
-        href="https://www.reddit.com/r/FireEmblemHeroes/comments/1gumcdt/can_you_inherit_all_their_fodder_in_one_go/"
-        target="_blank"
-        class="text-decoration-none"
-      >
-        {{ t('global.post') }}
-      </a>
-    </div>
-
     <v-table class="text-no-wrap">
       <UnitTabFodderThead :size="size" />
 
@@ -199,6 +178,27 @@
         </tr>
       </AppRenderOnceWhileActive>
     </v-table>
+
+    <div class="mt-3">
+      {{ t('global.inpiredBy') }}
+      <!-- eslint-disable vue/html-closing-bracket-newline -->
+      <a
+        href="https://www.reddit.com/user/JabPerson/"
+        target="_blank"
+        class="text-decoration-none"
+      >
+        @JabPerson</a
+      >
+      Reddit
+      <!-- eslint-enable vue/html-closing-bracket-newline -->
+      <a
+        href="https://www.reddit.com/r/FireEmblemHeroes/comments/1gumcdt/can_you_inherit_all_their_fodder_in_one_go/"
+        target="_blank"
+        class="text-decoration-none"
+      >
+        {{ t('global.post') }}
+      </a>
+    </div>
   </AppRenderOnceWhileActive>
 </template>
 
