@@ -38,7 +38,7 @@
       <v-sheet class="d-flex align-center">
         <UnitSkillUnlockRarity
           :unit="unit"
-          :skill="skill"
+          :skill="baseSkill"
           :tile-size="(size * 3) / 4"
         />
       </v-sheet>
@@ -66,6 +66,12 @@ const props = defineProps<{
 }>()
 
 const storeGlobals = useStoreGlobals()
+const storeDataSkills = useStoreDataSkills()
+
+// refined weapons are not in skills_units: use their base weapon
+const baseSkill = computed(
+  () => storeDataSkills.skillsById[props.skill.baseId] || props.skill,
+)
 
 const isLastRow = computed(() => props.index === props.categorySkillsCount - 1)
 const classes = computed(() => ({
