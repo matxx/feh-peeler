@@ -7,17 +7,13 @@
       :size="size"
     >
       <template
-        v-if="additionLabel(skill)"
+        v-if="additionLabel(unit, skill)"
         #title-append
       >
-        <v-chip
-          v-tooltip="{ disabled: !mobile, text: additionLabel(skill) }"
-          label
-          size="small"
-          class="ml-2"
-        >
-          {{ mobile ? 'R' : additionLabel(skill) }}
-        </v-chip>
+        <SkillChipAddition
+          :unit="unit"
+          :skill="skill"
+        />
       </template>
     </SkillCardDescription>
   </AppRenderOnceWhileActive>
@@ -43,11 +39,9 @@ const props = defineProps<{
   size: number
 }>()
 
-const { t } = useI18n()
-const { mobile } = useDisplay()
+const { additionLabel } = useSkillAddition()
 
 const storeDataSkills = useStoreDataSkills()
-const storeDataSkillsUnits = useStoreDataSkillsUnits()
 const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
 
 const availability = computed(
@@ -77,16 +71,4 @@ const skillsDisplayed = computed<ISkill[]>(() =>
     return storeDataSkills.refinesByBaseId[skill.id] || [skill]
   }),
 )
-
-// refined weapons are not in skills_units, but they have a refine kind
-function additionLabel(skill: ISkill) {
-  if (skill.category === SKILL_WEAPON) {
-    return skill.refine_kind ? t('skills.show.refine') : undefined
-  }
-
-  return storeDataSkillsUnits.bySkillIdByUnitId[props.unit.id]?.[skill.id]
-    ?.addition_date
-    ? t('skills.show.remix')
-    : undefined
-}
 </script>

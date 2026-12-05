@@ -45,24 +45,30 @@
                   index === skillsMaxTierByCategory[category].length - 1,
               }"
             >
-              <NuxtLink
-                class="d-flex align-center"
-                href="#"
-                @click.prevent="
-                  storeGlobals.showSkill(
-                    storeDataSkills.refineOrSelf(skill).id,
-                    TAB_OWNERS,
-                  )
-                "
-              >
-                <SkillImg
-                  v-show="SKILL_CATEGORIES_WITH_ICON.includes(category)"
+              <div class="d-flex align-center">
+                <NuxtLink
+                  class="d-flex align-center"
+                  href="#"
+                  @click.prevent="
+                    storeGlobals.showSkill(
+                      storeDataSkills.refineOrSelf(skill).id,
+                      TAB_OWNERS,
+                    )
+                  "
+                >
+                  <SkillImg
+                    v-show="SKILL_CATEGORIES_WITH_ICON.includes(category)"
+                    :skill="storeDataSkills.refineOrSelf(skill)"
+                    :size="size / 2"
+                    class="mr-2"
+                  />
+                  {{ storeDataSkills.refineOrSelf(skill).name }}
+                </NuxtLink>
+                <SkillChipAddition
+                  :unit="unit"
                   :skill="storeDataSkills.refineOrSelf(skill)"
-                  :size="size / 2"
-                  class="mr-2"
                 />
-                {{ storeDataSkills.refineOrSelf(skill).name }}
-              </NuxtLink>
+              </div>
             </th>
 
             <td

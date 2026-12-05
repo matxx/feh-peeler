@@ -11,19 +11,25 @@
       />
     </th>
     <td :class="classes">
-      <NuxtLink
-        class="d-flex align-center"
-        href="#"
-        @click.prevent="storeGlobals.showSkill(skill.id, TAB_OWNERS)"
-      >
-        <SkillImg
-          v-show="SKILL_CATEGORIES_WITH_ICON.includes(category)"
+      <div class="d-flex align-center">
+        <NuxtLink
+          class="d-flex align-center"
+          href="#"
+          @click.prevent="storeGlobals.showSkill(skill.id, TAB_OWNERS)"
+        >
+          <SkillImg
+            v-show="SKILL_CATEGORIES_WITH_ICON.includes(category)"
+            :skill="skill"
+            :size="size / 2"
+            class="mr-2"
+          />
+          {{ skill.name }}
+        </NuxtLink>
+        <SkillChipAddition
+          :unit="unit"
           :skill="skill"
-          :size="size / 2"
-          class="mr-2"
         />
-        {{ skill.name }}
-      </NuxtLink>
+      </div>
     </td>
     <td :class="classes">
       <v-sheet class="d-flex align-center">
