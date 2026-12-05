@@ -567,6 +567,13 @@ export default () => ({
       },
       banners: {
         noBannersAssociated: 'No associated banners',
+        today: 'Today',
+        endsIn: 'Ends {relative}',
+        duration: '{n} day | {n} days',
+        status: {
+          ongoing: 'Now',
+          upcoming: 'Upcoming',
+        },
       },
     },
     filters: {
