@@ -7,7 +7,7 @@
       :size="size"
     >
       <template
-        v-if="additionDate(skill)"
+        v-if="additionLabel(skill)"
         #title-append
       >
         <v-chip
@@ -78,18 +78,15 @@ const skillsDisplayed = computed<ISkill[]>(() =>
   }),
 )
 
-// refined weapons are not in skills_units: fall back on their base weapon
-function additionDate(skill: ISkill) {
-  const skillsUnits = storeDataSkillsUnits.bySkillIdByUnitId[props.unit.id]
-  return (
-    skillsUnits?.[skill.id]?.addition_date ||
-    skillsUnits?.[skill.baseId]?.addition_date
-  )
-}
-
+// refined weapons are not in skills_units, but they have a refine kind
 function additionLabel(skill: ISkill) {
-  return skill.category === SKILL_WEAPON
-    ? t('skills.show.refine')
-    : t('skills.show.remix')
+  if (skill.category === SKILL_WEAPON) {
+    return skill.refine_kind ? t('skills.show.refine') : undefined
+  }
+
+  return storeDataSkillsUnits.bySkillIdByUnitId[props.unit.id]?.[skill.id]
+    ?.addition_date
+    ? t('skills.show.remix')
+    : undefined
 }
 </script>
