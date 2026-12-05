@@ -10,7 +10,7 @@
         :size="size / 2"
       />
     </th>
-    <td :class="{ 'border-b-lg': isLastRow }">
+    <td :class="classes">
       <NuxtLink
         class="d-flex align-center"
         href="#"
@@ -25,7 +25,7 @@
         {{ skill.name }}
       </NuxtLink>
     </td>
-    <td :class="{ 'border-b-lg': isLastRow }">
+    <td :class="classes">
       <v-sheet class="d-flex align-center">
         <UnitSkillEquippedRarity
           :unit="unit"
@@ -34,7 +34,7 @@
         />
       </v-sheet>
     </td>
-    <td :class="{ 'border-b-lg': isLastRow }">
+    <td :class="classes">
       <v-sheet class="d-flex align-center">
         <UnitSkillUnlockRarity
           :unit="unit"
@@ -61,10 +61,15 @@ const props = defineProps<{
   categorySkillsCount: number
   skill: ISkill
   index: number
+  isLastOfLine: boolean
   size: number
 }>()
 
 const storeGlobals = useStoreGlobals()
 
 const isLastRow = computed(() => props.index === props.categorySkillsCount - 1)
+const classes = computed(() => ({
+  'border-b-lg': isLastRow.value,
+  'border-b-md': props.isLastOfLine,
+}))
 </script>
