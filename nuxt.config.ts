@@ -91,7 +91,6 @@ export default defineNuxtConfig({
   pages: true,
 
   modules: [
-    ['@nuxtjs/eslint-module', { lintOnStart: false }],
     '@pinia/nuxt',
     '@vee-validate/nuxt',
     '@nuxtjs/i18n',
