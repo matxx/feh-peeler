@@ -11,7 +11,7 @@
         #title-append
       >
         <v-chip
-          v-tooltip="mobile ? additionLabel(skill) : undefined"
+          v-tooltip="{ disabled: !mobile, text: additionLabel(skill) }"
           label
           size="small"
           class="ml-2"

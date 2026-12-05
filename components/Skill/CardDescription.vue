@@ -1,5 +1,8 @@
 <template>
-  <v-card class="ma-1">
+  <v-card
+    elevation="4"
+    class="ma-3"
+  >
     <v-card-title class="d-flex justify-space-between align-center">
       <div class="d-flex align-center">
         <AppLink
@@ -28,7 +31,7 @@
         </AppLink>
         <slot name="title-append" />
       </div>
-      <div>
+      <div class="d-flex align-center">
         <SkillImgCategory
           :category="skill.category"
           :size="size"
