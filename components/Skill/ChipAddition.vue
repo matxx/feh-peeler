@@ -2,6 +2,8 @@
   <v-chip
     v-if="label"
     v-tooltip="{ disabled: !mobile, text: label }"
+    :aria-label="label"
+    :tabindex="mobile ? 0 : undefined"
     label
     :size="size"
     class="ml-2"
