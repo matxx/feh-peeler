@@ -92,8 +92,7 @@
       <a
         href="https://www.reddit.com/user/CoolestMagicalCat/submitted/"
         target="_blank"
-        >{{ t('global.post', 2) }}</a
-      >.
+        >{{ t('global.post', 2) }}</a>.
 
       {{ t('hallOfForms.resources.line4') }}
     </p>
@@ -116,15 +115,15 @@ interface IHallOfFormsDetails {
 }
 
 const HALL_OF_FORMS_DETAILS: IHallOfFormsDetails = {
-  number: 84,
-  is_revival: false,
+  number: 64,
+  is_revival: true,
   resources: {
     PM1: null,
-    FEHOLOGY: 'https://www.youtube.com/watch?v=84lolZSogyI',
+    FEHOLOGY: 'https://www.youtube.com/watch?v=R_fEX7oHvps',
     TACHO: null,
     SATACHI: null,
     COOLEST_MAGICAL_CAT:
-      'https://www.reddit.com/r/FireEmblemHeroes/comments/1y20iuy/recommended_forma_skills_infographic_hall_of/',
+      'https://www.reddit.com/r/FireEmblemHeroes/comments/1ydma2s/recommended_forma_skills_infographic_hall_of/',
   },
 }
 </script>
