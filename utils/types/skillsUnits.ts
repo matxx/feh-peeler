@@ -6,4 +6,5 @@ export interface ISkillUnit {
   skill_id: SkillId
   default: number
   unlock: number
+  addition_date?: string
 }

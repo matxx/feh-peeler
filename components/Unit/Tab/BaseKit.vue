@@ -5,7 +5,21 @@
       :key="skill.id"
       :skill="skill"
       :size="size"
-    />
+    >
+      <template
+        v-if="additionDate(skill)"
+        #title-append
+      >
+        <v-chip
+          v-tooltip="mobile ? additionLabel(skill) : undefined"
+          label
+          size="small"
+          class="ml-2"
+        >
+          {{ mobile ? 'R' : additionLabel(skill) }}
+        </v-chip>
+      </template>
+    </SkillCardDescription>
   </AppRenderOnceWhileActive>
 </template>
 
@@ -29,7 +43,11 @@ const props = defineProps<{
   size: number
 }>()
 
+const { t } = useI18n()
+const { mobile } = useDisplay()
+
 const storeDataSkills = useStoreDataSkills()
+const storeDataSkillsUnits = useStoreDataSkillsUnits()
 const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
 
 const availability = computed(
@@ -59,4 +77,19 @@ const skillsDisplayed = computed<ISkill[]>(() =>
     return storeDataSkills.refinesByBaseId[skill.id] || [skill]
   }),
 )
+
+// refined weapons are not in skills_units: fall back on their base weapon
+function additionDate(skill: ISkill) {
+  const skillsUnits = storeDataSkillsUnits.bySkillIdByUnitId[props.unit.id]
+  return (
+    skillsUnits?.[skill.id]?.addition_date ||
+    skillsUnits?.[skill.baseId]?.addition_date
+  )
+}
+
+function additionLabel(skill: ISkill) {
+  return skill.category === SKILL_WEAPON
+    ? t('skills.show.refine')
+    : t('skills.show.remix')
+}
 </script>

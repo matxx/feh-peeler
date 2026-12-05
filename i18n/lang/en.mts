@@ -667,6 +667,8 @@ export default () => ({
       sp: 'SP',
       canUse: 'Can use',
       prf: 'PRF',
+      refine: 'Refine',
+      remix: 'Remix',
       effect: 'Effect',
       owners: {
         sortByAvailability: 'Owners sorted by Availability',
