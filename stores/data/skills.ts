@@ -123,6 +123,10 @@ export const useStoreDataSkills = defineStore('data/skills', () => {
   const refinesByBaseId = computed<GroupedBy<SkillId, ISkill>>(() =>
     groupBy(refines.value, 'baseId'),
   )
+  // effect refine of a weapon (first one when there are several), or the weapon itself
+  function refineOrSelf(skill: ISkill): ISkill {
+    return refinesByBaseId.value[skill.id]?.[0] || skill
+  }
 
   const currentVersion = computed(() =>
     skills.value.length === 0
@@ -160,6 +164,7 @@ export const useStoreDataSkills = defineStore('data/skills', () => {
     sortedSkillIdsByCategory,
 
     refinesByBaseId,
+    refineOrSelf,
 
     sumSP,
 

@@ -69,15 +69,20 @@
               <NuxtLink
                 class="d-flex align-center"
                 href="#"
-                @click.prevent="storeGlobals.showSkill(skill.id, TAB_OWNERS)"
+                @click.prevent="
+                  storeGlobals.showSkill(
+                    storeDataSkills.refineOrSelf(skill).id,
+                    TAB_OWNERS,
+                  )
+                "
               >
                 <SkillImg
                   v-show="SKILL_CATEGORIES_WITH_ICON.includes(category)"
-                  :skill="skill"
+                  :skill="storeDataSkills.refineOrSelf(skill)"
                   :size="size / 2"
                   class="mr-2"
                 />
-                {{ skill.name }}
+                {{ storeDataSkills.refineOrSelf(skill).name }}
               </NuxtLink>
             </th>
             <td
