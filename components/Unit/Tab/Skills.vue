@@ -44,10 +44,12 @@
 
 <script setup lang="ts">
 import compact from 'lodash-es/compact'
+import flatMap from 'lodash-es/flatMap'
 import orderBy from 'lodash-es/orderBy'
 
 import {
   SKILL_CATEGORIES,
+  SKILL_WEAPON,
   type ISkill,
   type SkillCategory,
 } from '~/utils/types/skills'
@@ -68,15 +70,28 @@ const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
 const availability = computed(
   () => storeDataUnitsAvailabilities.availabilitiesById[props.unit.id],
 )
-const skills = computed(() =>
+const unitSkills = computed(() =>
   compact(
     availability.value.skill_ids.map((id) => storeDataSkills.skillsById[id]),
   ),
 )
+// refined weapons are not in the unit skills
+const refines = computed(() =>
+  flatMap(unitSkills.value, (skill) =>
+    skill.category === SKILL_WEAPON
+      ? storeDataSkills.refinesByBaseId[skill.id] || []
+      : [],
+  ),
+)
+const skills = computed(() => [...unitSkills.value, ...refines.value])
+
+const LINE_KEY_REFINE = 'refine'
 
 // remixes add new lines of skills, identified by their addition date
-// (original line first, with no addition date)
+// (original line first, with no addition date, refines last)
 function lineKey(skill: ISkill) {
+  if (skill.refine_kind) return LINE_KEY_REFINE
+
   return (
     storeDataSkillsUnits.bySkillIdByUnitId[props.unit.id]?.[skill.id]
       ?.addition_date || ''
