@@ -8,7 +8,6 @@
 
 <script setup lang="ts">
 import orderBy from 'lodash-es/orderBy'
-import compact from 'lodash-es/compact'
 
 import { SKILL_PASSIVE_S, type ISkill } from '@/utils/types/skills'
 
@@ -19,15 +18,7 @@ const props = defineProps<{
   tileSize: number
 }>()
 
-const downgrades = computed(() =>
-  props.skill.downgrade_ids
-    ? compact(
-        props.skill.downgrade_ids.map(
-          (downgradeId) => storeDataSkills.skillsById[downgradeId],
-        ),
-      )
-    : [],
-)
+const downgrades = computed(() => storeDataSkills.downgradesOf(props.skill))
 const downgradesSorted = computed(() =>
   orderBy(downgrades.value, ['is_prf', 'release_date'], ['desc', 'desc']),
 )

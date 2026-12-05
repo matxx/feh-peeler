@@ -26,7 +26,7 @@
     <td>
       <UnitSkillUnlockRarity
         :unit="unit"
-        :skill="skill"
+        :skill="baseSkill"
         :tile-size="(tileSize * 3) / 4"
       />
     </td>
@@ -37,7 +37,7 @@
 import type { ISkill } from '~/utils/types/skills'
 import { TAB_FODDER, type IUnit } from '@/utils/types/units'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     skill: ISkill
     unit: IUnit
@@ -50,4 +50,10 @@ withDefaults(
 
 const { mobile } = useDisplay()
 const storeGlobals = useStoreGlobals()
+const storeDataSkills = useStoreDataSkills()
+
+// refined weapons are not in skills_units: use their base weapon
+const baseSkill = computed(
+  () => storeDataSkills.skillsById[props.skill.baseId] || props.skill,
+)
 </script>
