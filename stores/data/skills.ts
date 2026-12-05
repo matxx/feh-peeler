@@ -123,6 +123,23 @@ export const useStoreDataSkills = defineStore('data/skills', () => {
   const refinesByBaseId = computed<GroupedBy<SkillId, ISkill>>(() =>
     groupBy(refines.value, 'baseId'),
   )
+  // effect refine of a weapon (first one when there are several), or the weapon itself
+  function refineOrSelf(skill: ISkill): ISkill {
+    return refinesByBaseId.value[skill.id]?.[0] || skill
+  }
+
+  // refines are not in downgrade_ids/upgrade_ids :
+  // a refine is an upgrade of its base weapon
+  function downgradesOf(skill: ISkill): ISkill[] {
+    const ids = skill.refine_kind ? [skill.baseId] : skill.downgrade_ids || []
+    return compact(ids.map((id) => skillsById.value[id]))
+  }
+  function upgradesOf(skill: ISkill): ISkill[] {
+    return [
+      ...compact((skill.upgrade_ids || []).map((id) => skillsById.value[id])),
+      ...(refinesByBaseId.value[skill.id] || []),
+    ]
+  }
 
   const currentVersion = computed(() =>
     skills.value.length === 0
@@ -160,6 +177,9 @@ export const useStoreDataSkills = defineStore('data/skills', () => {
     sortedSkillIdsByCategory,
 
     refinesByBaseId,
+    refineOrSelf,
+    downgradesOf,
+    upgradesOf,
 
     sumSP,
 

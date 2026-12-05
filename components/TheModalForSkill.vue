@@ -207,8 +207,12 @@ const tabsDisplayed = computed(() => {
   if (skill.value && skill.value.category !== SKILL_PASSIVE_S) {
     res.push(TAB_OWNERS)
   }
-  if (skill.value?.downgrade_ids?.length) res.push(TAB_DOWNGRADES)
-  if (skill.value?.upgrade_ids?.length) res.push(TAB_UPGRADES)
+  if (skill.value && storeDataSkills.downgradesOf(skill.value).length) {
+    res.push(TAB_DOWNGRADES)
+  }
+  if (skill.value && storeDataSkills.upgradesOf(skill.value).length) {
+    res.push(TAB_UPGRADES)
+  }
   return res
 })
 </script>

@@ -10,22 +10,29 @@
         :size="size / 2"
       />
     </th>
-    <td :class="{ 'border-b-lg': isLastRow }">
-      <NuxtLink
-        class="d-flex align-center"
-        href="#"
-        @click.prevent="storeGlobals.showSkill(skill.id, TAB_OWNERS)"
-      >
-        <SkillImg
-          v-show="SKILL_CATEGORIES_WITH_ICON.includes(category)"
+    <td :class="classes">
+      <div class="d-flex align-center">
+        <NuxtLink
+          class="d-flex align-center"
+          href="#"
+          @click.prevent="storeGlobals.showSkill(skill.id, TAB_OWNERS)"
+        >
+          <SkillImg
+            v-show="SKILL_CATEGORIES_WITH_ICON.includes(category)"
+            :skill="skill"
+            :size="size / 2"
+            class="mr-2"
+          />
+          {{ skill.name }}
+        </NuxtLink>
+        <SkillChipAddition
+          :unit="unit"
           :skill="skill"
-          :size="size / 2"
-          class="mr-2"
+          size="x-small"
         />
-        {{ skill.name }}
-      </NuxtLink>
+      </div>
     </td>
-    <td :class="{ 'border-b-lg': isLastRow }">
+    <td :class="classes">
       <v-sheet class="d-flex align-center">
         <UnitSkillEquippedRarity
           :unit="unit"
@@ -34,11 +41,11 @@
         />
       </v-sheet>
     </td>
-    <td :class="{ 'border-b-lg': isLastRow }">
+    <td :class="classes">
       <v-sheet class="d-flex align-center">
         <UnitSkillUnlockRarity
           :unit="unit"
-          :skill="skill"
+          :skill="baseSkill"
           :tile-size="(size * 3) / 4"
         />
       </v-sheet>
@@ -61,10 +68,21 @@ const props = defineProps<{
   categorySkillsCount: number
   skill: ISkill
   index: number
+  isLastOfLine: boolean
   size: number
 }>()
 
 const storeGlobals = useStoreGlobals()
+const storeDataSkills = useStoreDataSkills()
+
+// refined weapons are not in skills_units: use their base weapon
+const baseSkill = computed(
+  () => storeDataSkills.skillsById[props.skill.baseId] || props.skill,
+)
 
 const isLastRow = computed(() => props.index === props.categorySkillsCount - 1)
+const classes = computed(() => ({
+  'border-b-lg': isLastRow.value,
+  'border-b-md': props.isLastOfLine,
+}))
 </script>

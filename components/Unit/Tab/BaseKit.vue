@@ -5,7 +5,17 @@
       :key="skill.id"
       :skill="skill"
       :size="size"
-    />
+    >
+      <template
+        v-if="additionLabel(unit, skill)"
+        #title-append
+      >
+        <SkillChipAddition
+          :unit="unit"
+          :skill="skill"
+        />
+      </template>
+    </SkillCardDescription>
   </AppRenderOnceWhileActive>
 </template>
 
@@ -28,6 +38,8 @@ const props = defineProps<{
   unit: IUnit
   size: number
 }>()
+
+const { additionLabel } = useSkillAddition()
 
 const storeDataSkills = useStoreDataSkills()
 const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()

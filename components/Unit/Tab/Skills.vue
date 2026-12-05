@@ -33,6 +33,7 @@
             :category-skills-count="skillsByCategory[category].length"
             :skill="skill"
             :index="index"
+            :is-last-of-line="isLastOfLine(category, index)"
             :size="size"
           />
         </template>
@@ -43,10 +44,12 @@
 
 <script setup lang="ts">
 import compact from 'lodash-es/compact'
+import flatMap from 'lodash-es/flatMap'
 import orderBy from 'lodash-es/orderBy'
 
 import {
   SKILL_CATEGORIES,
+  SKILL_WEAPON,
   type ISkill,
   type SkillCategory,
 } from '~/utils/types/skills'
@@ -61,26 +64,48 @@ const props = defineProps<{
 const { t } = useI18n()
 
 const storeDataSkills = useStoreDataSkills()
+const storeDataSkillsUnits = useStoreDataSkillsUnits()
 const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
-// const storeDataSkillsUnits = useStoreDataSkillsUnits()
 
 const availability = computed(
   () => storeDataUnitsAvailabilities.availabilitiesById[props.unit.id],
 )
-const skills = computed(() =>
+const unitSkills = computed(() =>
   compact(
     availability.value.skill_ids.map((id) => storeDataSkills.skillsById[id]),
   ),
 )
-const skillsSorted = computed(
-  () => orderBy(skills.value, 'tier'),
-  // orderBy(skills.value, (skill) =>
-  //   storeDataSkillsUnits.isLoaded
-  //     ? storeDataSkillsUnits.bySkillIdByUnitId[props.unit.id][skill.id].unlock
-  //     : 0,
-  // ),
+// refined weapons are not in the unit skills
+const refines = computed(() =>
+  flatMap(unitSkills.value, (skill) =>
+    skill.category === SKILL_WEAPON
+      ? storeDataSkills.refinesByBaseId[skill.id] || []
+      : [],
+  ),
 )
+const skills = computed(() => [...unitSkills.value, ...refines.value])
+
+const LINE_KEY_REFINE = 'refine'
+
+// remixes add new lines of skills, identified by their addition date
+// (original line first, with no addition date, refines last)
+function lineKey(skill: ISkill) {
+  if (skill.refine_kind) return LINE_KEY_REFINE
+
+  return (
+    storeDataSkillsUnits.bySkillIdByUnitId[props.unit.id]?.[skill.id]
+      ?.addition_date || ''
+  )
+}
+
+const skillsSorted = computed(() => orderBy(skills.value, [lineKey, 'tier']))
 const skillsByCategory = computed<GroupedBy<SkillCategory, ISkill>>(() =>
   groupBy(skillsSorted.value, 'category'),
 )
+
+function isLastOfLine(category: SkillCategory, index: number) {
+  const categorySkills = skillsByCategory.value[category]
+  const next = categorySkills[index + 1]
+  return !!next && lineKey(next) !== lineKey(categorySkills[index])
+}
 </script>

@@ -17,27 +17,6 @@
   <AppRenderOnceWhileActive :active="storeDataUnitsAvailabilities.isLoaded">
     <UnitTabFodderSettings />
 
-    <div class="mb-3">
-      {{ t('global.inpiredBy') }}
-      <!-- eslint-disable vue/html-closing-bracket-newline -->
-      <a
-        href="https://www.reddit.com/user/JabPerson/"
-        target="_blank"
-        class="text-decoration-none"
-      >
-        @JabPerson</a
-      >
-      Reddit
-      <!-- eslint-enable vue/html-closing-bracket-newline -->
-      <a
-        href="https://www.reddit.com/r/FireEmblemHeroes/comments/1gumcdt/can_you_inherit_all_their_fodder_in_one_go/"
-        target="_blank"
-        class="text-decoration-none"
-      >
-        {{ t('global.post') }}
-      </a>
-    </div>
-
     <v-table class="text-no-wrap">
       <UnitTabFodderThead :size="size" />
 
@@ -66,19 +45,30 @@
                   index === skillsMaxTierByCategory[category].length - 1,
               }"
             >
-              <NuxtLink
-                class="d-flex align-center"
-                href="#"
-                @click.prevent="storeGlobals.showSkill(skill.id, TAB_OWNERS)"
-              >
-                <SkillImg
-                  v-show="SKILL_CATEGORIES_WITH_ICON.includes(category)"
-                  :skill="skill"
-                  :size="size / 2"
-                  class="mr-2"
+              <div class="d-flex align-center">
+                <NuxtLink
+                  class="d-flex align-center"
+                  href="#"
+                  @click.prevent="
+                    storeGlobals.showSkill(
+                      storeDataSkills.refineOrSelf(skill).id,
+                      TAB_OWNERS,
+                    )
+                  "
+                >
+                  <SkillImg
+                    v-show="SKILL_CATEGORIES_WITH_ICON.includes(category)"
+                    :skill="storeDataSkills.refineOrSelf(skill)"
+                    :size="size / 2"
+                    class="mr-2"
+                  />
+                  {{ storeDataSkills.refineOrSelf(skill).name }}
+                </NuxtLink>
+                <SkillChipAddition
+                  :unit="unit"
+                  :skill="storeDataSkills.refineOrSelf(skill)"
                 />
-                {{ skill.name }}
-              </NuxtLink>
+              </div>
             </th>
             <td
               v-for="avail in storeFodderSettings.fodderAvailabilities"
@@ -194,6 +184,27 @@
         </tr>
       </AppRenderOnceWhileActive>
     </v-table>
+
+    <div class="mt-3">
+      {{ t('global.inpiredBy') }}
+      <!-- eslint-disable vue/html-closing-bracket-newline -->
+      <a
+        href="https://www.reddit.com/user/JabPerson/"
+        target="_blank"
+        class="text-decoration-none"
+      >
+        @JabPerson</a
+      >
+      Reddit
+      <!-- eslint-enable vue/html-closing-bracket-newline -->
+      <a
+        href="https://www.reddit.com/r/FireEmblemHeroes/comments/1gumcdt/can_you_inherit_all_their_fodder_in_one_go/"
+        target="_blank"
+        class="text-decoration-none"
+      >
+        {{ t('global.post') }}
+      </a>
+    </div>
   </AppRenderOnceWhileActive>
 </template>
 

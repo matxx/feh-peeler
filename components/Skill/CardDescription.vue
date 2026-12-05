@@ -1,31 +1,37 @@
 <template>
-  <v-card class="ma-1">
+  <v-card
+    elevation="4"
+    class="ma-3"
+  >
     <v-card-title class="d-flex justify-space-between align-center">
-      <AppLink
-        :disabled="SKILL_CATEGORIES_WITHOUT_NAME.includes(skill.category)"
-        class="d-flex align-center"
-        href="#"
-        @click.prevent="storeGlobals.showSkill(skill.id)"
-      >
-        <SkillImg
-          :skill="skill"
-          :size="size"
-          class="mr-2"
-        />
-        <span v-if="skill.category === SKILL_DUO">
-          {{ t('global.skillDuo') }}
-        </span>
-        <span v-else-if="skill.category === SKILL_HARMONIZED">
-          {{ t('global.skillHarmonized') }}
-        </span>
-        <span v-else-if="skill.category === SKILL_EMBLEM">
-          {{ t('global.skillEmblem') }}
-        </span>
-        <span v-else>
-          {{ skill.name }}
-        </span>
-      </AppLink>
-      <div>
+      <div class="d-flex align-center">
+        <AppLink
+          :disabled="SKILL_CATEGORIES_WITHOUT_NAME.includes(skill.category)"
+          class="d-flex align-center"
+          href="#"
+          @click.prevent="storeGlobals.showSkill(skill.id)"
+        >
+          <SkillImg
+            :skill="skill"
+            :size="size"
+            class="mr-2"
+          />
+          <span v-if="skill.category === SKILL_DUO">
+            {{ t('global.skillDuo') }}
+          </span>
+          <span v-else-if="skill.category === SKILL_HARMONIZED">
+            {{ t('global.skillHarmonized') }}
+          </span>
+          <span v-else-if="skill.category === SKILL_EMBLEM">
+            {{ t('global.skillEmblem') }}
+          </span>
+          <span v-else>
+            {{ skill.name }}
+          </span>
+        </AppLink>
+        <slot name="title-append" />
+      </div>
+      <div class="d-flex align-center">
         <SkillImgCategory
           :category="skill.category"
           :size="size"
