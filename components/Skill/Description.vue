@@ -1,15 +1,15 @@
 <template>
   <div v-if="description && description.full">
-    <AppTextWithBrToLines :text="description.base" />
+    <SkillDescriptionText :text="description.base" />
     <div
       v-if="description.base_keywords"
       v-show="storeSkillsKeywords.showKeywords"
     >
-      <AppTextWithBrToLines
+      <SkillDescriptionText
         v-for="(line, index) in description.base_keywords"
         :key="index"
         :text="line"
-        class="mt-3"
+        class="mt-3 text-info"
       />
     </div>
 
@@ -17,16 +17,16 @@
       v-if="description.upgrade"
       class="mt-3 text-success"
     >
-      <AppTextWithBrToLines :text="description.upgrade" />
+      <SkillDescriptionText :text="description.upgrade" />
       <div
         v-if="description.upgrade_keywords"
         v-show="storeSkillsKeywords.showKeywords"
       >
-        <AppTextWithBrToLines
+        <SkillDescriptionText
           v-for="(line, index) in description.upgrade_keywords"
           :key="index"
           :text="line"
-          class="mt-3"
+          class="mt-3 text-info"
         />
       </div>
     </div>
