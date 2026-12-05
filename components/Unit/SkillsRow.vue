@@ -28,6 +28,7 @@
         <SkillChipAddition
           :unit="unit"
           :skill="skill"
+          size="x-small"
         />
       </div>
     </td>
