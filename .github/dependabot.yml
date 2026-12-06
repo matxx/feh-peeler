@@ -11,6 +11,11 @@ updates:
       interval: weekly
     open-pull-requests-limit: 20
     ignore:
+      # When upgrading to nuxt 4, remove the `oxc-parser` devDependency:
+      # nuxt 3 never passes its own parser to oxc-walker, which then needs a
+      # top-level oxc-parser (or rolldown) or `nuxt prepare` fails with
+      # "could not resolve a `parseSync` implementation" (see #419).
+      # nuxt 4 requires rolldown as a peer, so the workaround is not needed.
       - dependency-name: 'nuxt'
         versions:
           - '>= 4'
