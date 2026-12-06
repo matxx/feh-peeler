@@ -16,6 +16,12 @@ on:
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
+# One run at a time (a manual run waits for a scheduled one, and vice
+# versa), so two runs cannot both find no open issue and open duplicates.
+concurrency:
+  group: typescript-7-canary
+  cancel-in-progress: false
+
 # No permissions by default: the canary job, which runs dependency code
 # (npm scripts, the latest typescript 7, nuxt build), only gets a read-only
 # token; issues: write is limited to the notify job, which checks out and
