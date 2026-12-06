@@ -1,0 +1,84 @@
+name: TypeScript 7 canary
+
+# Dependabot ignores typescript >= 7 (see .github/dependabot.yml and #386):
+# TS 7 (native port) drops the JS API (ts.sys) that @vue/compiler-sfc uses
+# to resolve imported prop types, so `nuxt build` fails with
+# "globalTypeFiles requires fs access".
+#
+# Every week this workflow installs the latest typescript 7 on top of the
+# lockfile and runs the production build. A failing build is the expected
+# state and keeps the run green (no failure emails). Once the build passes,
+# it opens an issue (once) saying the Dependabot ignore can be removed.
+# Delete this workflow together with that ignore.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    env:
+      ISSUE_TITLE: 'TypeScript 7 now builds: remove the Dependabot ignore'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install latest TypeScript 7
+        id: ts
+        run: |
+          npm install --no-save 'typescript@^7'
+          version=$(node -p "require('./node_modules/typescript/package.json').version")
+          echo "Installed typescript $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        id: build
+        continue-on-error: true
+        run: npm run build
+
+      - name: Typecheck
+        id: typecheck
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: npm run typecheck
+
+      - name: Open issue
+        if: steps.build.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TS_VERSION: ${{ steps.ts.outputs.version }}
+          TYPECHECK: ${{ steps.typecheck.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          existing=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number --jq 'length')
+          if [ "$existing" != "0" ]; then
+            echo "Issue already open, skipping"
+            exit 0
+          fi
+          gh issue create --title "$ISSUE_TITLE" --body "$(cat <<EOF
+          The weekly canary built the app with typescript $TS_VERSION: $RUN_URL
+
+          - \`nuxt build\`: success
+          - \`nuxi typecheck\`: $TYPECHECK
+
+          Next steps:
+          - remove the \`typescript >= 7\` ignore from \`.github/dependabot.yml\`
+          - delete \`.github/workflows/typescript-7-canary.yml\`
+          - let Dependabot open the typescript 7 PR (or bump it manually) and check the Cloudflare build
+
+          Context: #386
+          EOF
+          )"

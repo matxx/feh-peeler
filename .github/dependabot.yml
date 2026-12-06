@@ -14,6 +14,12 @@ updates:
       - dependency-name: 'nuxt'
         versions:
           - '>= 4'
+      # TS 7 (native port) drops the JS API (ts.sys) that @vue/compiler-sfc
+      # and vue-tsc rely on: build fails with "globalTypeFiles requires fs access".
+      # Remove once vue-tsc / @vue/compiler-sfc support typescript 7 (see #386).
+      - dependency-name: 'typescript'
+        versions:
+          - '>= 7'
     groups:
       eslint:
         patterns:
