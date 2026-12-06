@@ -3,9 +3,7 @@ import { updateSession } from 'h3'
 
 import getConfig from '~/server/utils/session-config'
 
-const requiredString = z
-  .string({ required_error: 'Champ manquant.' })
-  .min(1, { message: 'Champ manquant.' })
+const requiredString = z.string().min(1)
 
 const schema = z.object({
   selected: requiredString,
