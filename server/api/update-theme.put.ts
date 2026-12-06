@@ -3,9 +3,7 @@ import { updateSession } from 'h3'
 
 import getConfig from '~/server/utils/session-config'
 
-const requiredString = z
-  .string({ required_error: 'Champ manquant.' })
-  .min(1, { message: 'Champ manquant.' })
+const requiredString = z.string().min(1)
 
 const schema = z.object({
   selected: requiredString,
@@ -13,17 +11,7 @@ const schema = z.object({
 })
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody(event)
-
-  const result = await readValidatedBody(event, (body) =>
-    schema.safeParse(body),
-  )
-
-  if (!result.success) {
-    // TODO: better handle errors
-    console.log('result.error.issues', result.error.issues)
-    throw result.error.issues
-  }
+  const body = await readValidatedBody(event, schema.parse)
 
   const config = getConfig()
   const session = await getSession(event, config)
