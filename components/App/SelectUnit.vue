@@ -95,7 +95,6 @@ const modelUnitId = defineModel<null | UnitId>()
 const props = withDefaults(
   defineProps<{
     withoutThumbnail?: boolean
-    thumbnailClickable?: boolean
     clearable?: boolean
     itemTitle?: SelectItemKey
     forbiddenIds?: UnitId[]
@@ -103,7 +102,6 @@ const props = withDefaults(
   }>(),
   {
     withoutThumbnail: false,
-    thumbnailClickable: false,
     clearable: false,
     itemTitle: undefined,
     forbiddenIds: () => [],

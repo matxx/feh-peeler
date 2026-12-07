@@ -3,15 +3,23 @@
     <div
       v-for="(line, index) in lines"
       :key="index"
-      :class="{ 'text-warning': line.isStyle }"
+      :class="{ 'text-blue': line.isStyle }"
     >
       <template v-if="line.text">
-        <span
+        <template
           v-for="(part, partIndex) in line.parts"
           :key="partIndex"
-          :class="{ 'text-info': part.isKeyword }"
-          v-text="part.text"
-        />
+        >
+          <SkillKeyword
+            v-if="part.isKeyword"
+            :name="part.text"
+            :keywords="keywords"
+          />
+          <span
+            v-else
+            v-text="part.text"
+          />
+        </template>
       </template>
       <template v-else>&nbsp;</template>
     </div>
@@ -35,7 +43,11 @@ function toParts(text: string) {
     .map((part) => ({ text: part, isKeyword: KEYWORD.test(part) }))
 }
 
-const props = defineProps<{ text: string }>()
+// keywords : keyword name (ex: "【Some Keyword】") => its description
+const props = defineProps<{
+  text: string
+  keywords?: Record<string, string>
+}>()
 
 const lines = computed(() => {
   let isInStyle = false
