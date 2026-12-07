@@ -81,7 +81,8 @@
       </v-icon>
     </v-btn>
 
-    <v-btn
+    <!-- keywords are now shown as tooltips : toggle disabled for now -->
+    <!-- <v-btn
       v-show="!mobile"
       v-tooltip:bottom="t(storeSkillsKeywords.textKeyToUse)"
       icon
@@ -90,7 +91,7 @@
       <v-icon :height="SIZE">
         {{ storeSkillsKeywords.iconToUse }}
       </v-icon>
-    </v-btn>
+    </v-btn> -->
 
     <v-divider
       v-show="!mobile"
@@ -149,7 +150,7 @@ const { t } = useI18n()
 const route = useRoute()
 const storeTheme = useStoreTheme()
 const storeSearches = useStoreSearches()
-const storeSkillsKeywords = useStoreSkillsKeywords()
+// const storeSkillsKeywords = useStoreSkillsKeywords()
 
 const { title } = usePageTitle(t)
 

@@ -42,14 +42,15 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item @click="storeSkillsKeywords.toggle">
+      <!-- keywords are now shown as tooltips : toggle disabled for now -->
+      <!-- <v-list-item @click="storeSkillsKeywords.toggle">
         <template #prepend>
           <v-icon :size="SIZE">{{ storeSkillsKeywords.iconToUse }}</v-icon>
         </template>
         <v-list-item-title>
           {{ t(storeSkillsKeywords.textKeyToUse) }}
         </v-list-item-title>
-      </v-list-item>
+      </v-list-item> -->
     </v-list>
 
     <v-divider v-show="mobile" />
@@ -123,7 +124,7 @@ const { mobile } = useDisplay()
 const { mounted } = useMounted()
 const storeTheme = useStoreTheme()
 const storeSearches = useStoreSearches()
-const storeSkillsKeywords = useStoreSkillsKeywords()
+// const storeSkillsKeywords = useStoreSkillsKeywords()
 
 router.afterEach(() => {
   if (!mobile) return
