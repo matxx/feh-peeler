@@ -12,7 +12,7 @@
       :key="entry.key"
     >
       <v-timeline-item
-        v-if="entry.type === 'year'"
+        v-if="entry.type === ENTRY_YEAR"
         hide-dot
       >
         <div class="text-h6 font-weight-bold">
@@ -21,7 +21,7 @@
       </v-timeline-item>
 
       <v-timeline-item
-        v-else-if="entry.type === 'today'"
+        v-else-if="entry.type === ENTRY_TODAY"
         dot-color="error"
         size="x-small"
       >
@@ -33,11 +33,15 @@
       <v-timeline-item
         v-else
         :dot-color="STATUS_COLORS[entry.status]"
-        :icon="entry.status === 'ongoing' ? 'mdi-star' : undefined"
-        :size="entry.status === 'ongoing' ? 'small' : 'x-small'"
+        :icon="entry.status === BANNER_STATUS_ONGOING ? 'mdi-star' : undefined"
+        :size="entry.status === BANNER_STATUS_ONGOING ? 'small' : 'x-small'"
         fill-dot
       >
-        <div :class="{ 'text-medium-emphasis': entry.status === 'past' }">
+        <div
+          :class="{
+            'text-medium-emphasis': entry.status === BANNER_STATUS_PAST,
+          }"
+        >
           <a
             v-if="entry.occurrence.banner.fandom_id"
             :href="lFandom(entry.occurrence.banner.fandom_id)"
@@ -60,30 +64,34 @@
               tabindex="0"
               class="text-caption text-medium-emphasis d-inline-flex align-center ga-1 cursor-pointer"
             >
-              <v-chip
-                v-if="entry.status !== 'past'"
-                :color="STATUS_COLORS[entry.status]"
-                size="x-small"
-                label
-              >
-                {{ t(`units.show.banners.status.${entry.status}`) }}
-              </v-chip>
               <v-icon
                 icon="mdi-calendar-range"
                 size="small"
               />
               <span>
                 {{ entry.dates }}
-                <template v-if="entry.relative">
-                  <br v-if="mobile" />
-                  <template v-else> · </template>
-                  {{ entry.relative }}
-                </template>
               </span>
             </div>
           </template>
           {{ formatDate(entry.start) }} – {{ formatDate(entry.end) }}
         </v-tooltip>
+
+        <div
+          v-if="entry.status !== BANNER_STATUS_PAST || entry.relative"
+          class="text-caption text-medium-emphasis d-flex align-center ga-1"
+        >
+          <v-chip
+            v-if="entry.status !== BANNER_STATUS_PAST"
+            :color="STATUS_COLORS[entry.status]"
+            size="x-small"
+            label
+          >
+            {{ t(`units.show.banners.status.${entry.status}`) }}
+          </v-chip>
+          <span v-if="entry.relative">
+            {{ entry.relative }}
+          </span>
+        </div>
       </v-timeline-item>
     </template>
   </v-timeline>
@@ -97,29 +105,37 @@
 import orderBy from 'lodash-es/orderBy'
 import { DateTime } from 'luxon'
 
-import type { IBannerOccurrence } from '~/utils/types/banners'
+import {
+  BANNER_STATUS_ONGOING,
+  BANNER_STATUS_PAST,
+  BANNER_STATUS_UPCOMING,
+  type BannerStatus,
+  type IBannerOccurrence,
+} from '~/utils/types/banners'
 import type { IUnit } from '~/utils/types/units'
 
-type Status = 'past' | 'ongoing' | 'upcoming'
+const ENTRY_YEAR = 'year' as const
+const ENTRY_TODAY = 'today' as const
+const ENTRY_BANNER = 'banner' as const
 
 type Entry =
-  | { type: 'year'; key: string; year: number }
-  | { type: 'today'; key: string }
+  | { type: typeof ENTRY_YEAR; key: string; year: number }
+  | { type: typeof ENTRY_TODAY; key: string }
   | {
-      type: 'banner'
+      type: typeof ENTRY_BANNER
       key: string
       occurrence: IBannerOccurrence
       start: DateTime
       end: DateTime
-      status: Status
+      status: BannerStatus
       dates: string
       relative: string
     }
 
-const STATUS_COLORS: Record<Status, string> = {
-  past: 'grey',
-  ongoing: 'success',
-  upcoming: 'primary',
+const STATUS_COLORS: Record<BannerStatus, string> = {
+  [BANNER_STATUS_PAST]: 'grey',
+  [BANNER_STATUS_ONGOING]: 'success',
+  [BANNER_STATUS_UPCOMING]: 'primary',
 }
 
 const props = defineProps<{
@@ -127,7 +143,6 @@ const props = defineProps<{
 }>()
 
 const { t, locale } = useI18n()
-const { mobile } = useDisplay()
 const currentTime = useNow({
   scheduler: (callback) => useIntervalFn(callback, 60_000),
 })
@@ -150,27 +165,31 @@ const entries = computed<Entry[]>(() => {
   function pushYear(year: number) {
     if (year === currentYear) return
     currentYear = year
-    result.push({ type: 'year', key: `year-${year}`, year })
+    result.push({ type: ENTRY_YEAR, key: `year-${year}`, year })
   }
 
   function pushToday() {
     pushYear(now.year)
-    result.push({ type: 'today', key: 'today' })
+    result.push({ type: ENTRY_TODAY, key: ENTRY_TODAY })
     todayInserted = true
   }
 
   occurrencesSorted.value.forEach((occurrence, index) => {
     const start = DateTime.fromSQL(occurrence.start_time, { zone: 'utc' })
     const end = DateTime.fromSQL(occurrence.end_time, { zone: 'utc' })
-    const status: Status =
-      end < now ? 'past' : start > now ? 'upcoming' : 'ongoing'
+    const status: BannerStatus =
+      end < now
+        ? BANNER_STATUS_PAST
+        : start > now
+          ? BANNER_STATUS_UPCOMING
+          : BANNER_STATUS_ONGOING
 
-    if (!todayInserted && status === 'upcoming') pushToday()
+    if (!todayInserted && status === BANNER_STATUS_UPCOMING) pushToday()
 
     pushYear(start.year)
 
     result.push({
-      type: 'banner',
+      type: ENTRY_BANNER,
       key: `banner-${index}`,
       occurrence,
       start,
@@ -193,21 +212,21 @@ const entries = computed<Entry[]>(() => {
 })
 
 function relativeLabel(
-  status: Status,
+  status: BannerStatus,
   start: DateTime,
   end: DateTime,
   now: DateTime,
 ) {
   const options = { locale: locale.value, base: now }
   switch (status) {
-    case 'past':
+    case BANNER_STATUS_PAST:
       if (end < now.minus({ years: 1 })) return ''
       return end.toRelative(options) ?? ''
-    case 'ongoing':
+    case BANNER_STATUS_ONGOING:
       return t('units.show.banners.endsIn', {
         relative: end.toRelative(options),
       })
-    case 'upcoming':
+    case BANNER_STATUS_UPCOMING:
       return start.toRelative(options) ?? ''
   }
 }

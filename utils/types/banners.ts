@@ -23,3 +23,11 @@ export interface IBannerOccurrence {
   start_time: string
   end_time: string
 }
+
+export const BANNER_STATUS_PAST = 'past' as const
+export const BANNER_STATUS_ONGOING = 'ongoing' as const
+export const BANNER_STATUS_UPCOMING = 'upcoming' as const
+export type BannerStatus =
+  | typeof BANNER_STATUS_PAST
+  | typeof BANNER_STATUS_ONGOING
+  | typeof BANNER_STATUS_UPCOMING
