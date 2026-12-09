@@ -24,6 +24,8 @@
                 v-model="mode"
                 :true-value="MODE_MJOLNIR_STRIKE"
                 :false-value="MODE_ARENA"
+                color="primary"
+                base-color="primary"
                 density="compact"
                 hide-details
                 class="mx-3"
@@ -67,6 +69,8 @@
           v-model="mode"
           :true-value="MODE_MJOLNIR_STRIKE"
           :false-value="MODE_ARENA"
+          color="primary"
+          base-color="primary"
           density="compact"
           hide-details
           :label="
