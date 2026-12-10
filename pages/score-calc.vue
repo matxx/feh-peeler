@@ -24,12 +24,14 @@
                 v-model="mode"
                 :true-value="MODE_MJOLNIR_STRIKE"
                 :false-value="MODE_ARENA"
-                color="primary"
-                base-color="primary"
                 density="compact"
                 hide-details
                 class="mx-3"
-              />
+              >
+                <template #thumb>
+                  <div class="bg-primary w-100 h-100" />
+                </template>
+              </v-switch>
               <span>{{ t('scoreCalc.labels.mjolnirStrike') }}</span>
             </div>
           </div>
@@ -69,8 +71,6 @@
           v-model="mode"
           :true-value="MODE_MJOLNIR_STRIKE"
           :false-value="MODE_ARENA"
-          color="primary"
-          base-color="primary"
           density="compact"
           hide-details
           :label="
@@ -78,7 +78,11 @@
               ? t('scoreCalc.labels.mjolnirStrike')
               : t('scoreCalc.labels.arenaOrAA')
           "
-        />
+        >
+          <template #thumb>
+            <div class="bg-primary w-100 h-100" />
+          </template>
+        </v-switch>
       </v-col>
     </v-row>
 
