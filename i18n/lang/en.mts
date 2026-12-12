@@ -1,3 +1,4 @@
+import * as arenaTickets from '~/utils/types/arena-tickets'
 import * as availability from '~/utils/types/units-availabilities'
 import * as elements from '~/utils/types/elements'
 import * as grades from '~/utils/types/grades'
@@ -367,6 +368,7 @@ export default () => ({
       'units-grouped-by-stat': 'Units Grouped By Stat',
       'score-calc': 'Score Calculator',
       'catalog-of-heroes': 'Catalog of Heroes',
+      'arena-tickets': 'Arena Tickets',
 
       skills: 'Skills',
       'skills-lists': 'Skills Ratings',
@@ -385,6 +387,8 @@ export default () => ({
       'units-grouped-by-stat': 'compare/filter/sort units once grouped',
       'score-calc': '(for arena and other modes)',
       'catalog-of-heroes': 'check which heroes you are missing',
+      'arena-tickets':
+        'odds of getting the heroes you want\nin 4★ SR / 4★ SHSR pools',
 
       skills: 'compare/filter/sort skills',
       'skills-lists': 'compare skills ratings, restrictions, effects',
@@ -756,6 +760,22 @@ export default () => ({
       title: 'Tip for new players :',
       text: 'Units that you have never seen in a fight appear with a question mark at the end of your catalog. If you have a lot of them, it is almost impossible to use this page. First, try to clear up all your story missions and all paralogues (normal difficulty is enough). You should then have unlocked most of the units as shadows in your catalog. You can now work out which units you have never seen and where to find them.',
     },
+  },
+
+  arenaTickets: {
+    confirmReset: 'Your wishlists will be lost, are you sure ?',
+    modes: {
+      [arenaTickets.MODE_SKILLS]: 'Skills wishlist',
+      [arenaTickets.MODE_UNITS]: 'Units wishlist',
+    },
+    pools: {
+      [availability.U_AV_GENERIC_POOL_45]: '4★ SR pool',
+      [availability.U_AV_SPECIAL_POOL_45]: '4★ SHSR pool',
+    },
+    addSkill: 'Add a skill to your wishlist',
+    addUnit: 'Add a hero to your wishlist',
+    wishlist: 'Wishlist',
+    chance: 'Chance',
   },
 
   misc: {
