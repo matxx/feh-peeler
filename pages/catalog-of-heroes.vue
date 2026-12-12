@@ -676,6 +676,11 @@ updateOnMounted(updateData)
 function updateData(data: IPayloadToSaveV1) {
   if (data.version !== CURRENT_PAYLOAD_VERSION)
     throw new Error('unknown version')
+  if (
+    !Array.isArray(data.ownedUnitIds) ||
+    !data.ownedUnitIds.every((id) => typeof id === 'string')
+  )
+    throw new Error('invalid owned units')
 
   ownedUnitIds.value = new Set(data.ownedUnitIds)
 }
