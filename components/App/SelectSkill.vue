@@ -104,6 +104,8 @@ const props = withDefaults(
     clearable?: boolean
     size?: number
     itemTitle?: SelectItemKey
+    // restricts the selectable skills
+    allowedIds?: SkillId[]
   }>(),
   {
     withoutThumbnail: false,
@@ -112,6 +114,7 @@ const props = withDefaults(
     clearable: false,
     size: 20,
     itemTitle: undefined,
+    allowedIds: undefined,
   },
 )
 
@@ -145,9 +148,11 @@ const { regexp, hasError, errorMessages } = useSearch(searchText)
 
 const skillIds = computed(
   () =>
+    props.allowedIds ||
     (props.skillCategory
       ? storeDataSkills.sortedSkillIdsByCategory[props.skillCategory]
-      : storeDataSkills.sortedSkillIds) || [],
+      : storeDataSkills.sortedSkillIds) ||
+    [],
 )
 const skillIdsAvailable = computed(() =>
   props.unit
