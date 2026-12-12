@@ -140,16 +140,19 @@ export const TAB_DETAILS = 'details'
 export const TAB_OWNERS = 'owners'
 export const TAB_DOWNGRADES = 'downgrades'
 export const TAB_UPGRADES = 'upgrades'
+export const TAB_BANNERS = 'banners'
 export type SkillTab =
   | typeof TAB_DETAILS
   | typeof TAB_OWNERS
   | typeof TAB_DOWNGRADES
   | typeof TAB_UPGRADES
+  | typeof TAB_BANNERS
 export const SKILL_TABS: SkillTab[] = [
   TAB_DETAILS,
   TAB_OWNERS,
   TAB_DOWNGRADES,
   TAB_UPGRADES,
+  TAB_BANNERS,
 ]
 export const SKILL_DEFAULT_TAB = TAB_DETAILS
 

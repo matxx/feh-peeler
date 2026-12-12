@@ -159,6 +159,9 @@
                 :tile-size="OWNERS_TILE_SIZE"
               />
             </v-tabs-window-item>
+            <v-tabs-window-item :value="TAB_BANNERS">
+              <SkillTabBanners :skill="skill" />
+            </v-tabs-window-item>
           </v-tabs-window>
         </v-card-text>
       </template>
@@ -172,6 +175,7 @@ import {
   TAB_OWNERS,
   TAB_DOWNGRADES,
   TAB_UPGRADES,
+  TAB_BANNERS,
   SKILL_CATEGORIES_WITH_ICON,
   SKILL_PASSIVE_S,
 } from '~/utils/types/skills'
@@ -194,6 +198,7 @@ const { isLoading } = useDataStores([
   useStoreDataUnits(),
   useStoreDataUnitsAvailabilities(),
   useStoreDataSkillsUnits(),
+  useStoreDataBanners(),
 ])
 
 const skill = computed(() =>
@@ -212,6 +217,9 @@ const tabsDisplayed = computed(() => {
   }
   if (skill.value && storeDataSkills.upgradesOf(skill.value).length) {
     res.push(TAB_UPGRADES)
+  }
+  if (skill.value && skill.value.category !== SKILL_PASSIVE_S) {
+    res.push(TAB_BANNERS)
   }
   return res
 })

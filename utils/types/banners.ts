@@ -1,3 +1,5 @@
+import type { DateTime } from 'luxon'
+
 import type { UnitId } from '~/utils/types/units'
 import type { FandomId } from '~/utils/types/fandom'
 
@@ -31,3 +33,19 @@ export type BannerStatus =
   | typeof BANNER_STATUS_PAST
   | typeof BANNER_STATUS_ONGOING
   | typeof BANNER_STATUS_UPCOMING
+
+export const BANNER_STATUS_COLORS: Record<BannerStatus, string> = {
+  [BANNER_STATUS_PAST]: 'grey',
+  [BANNER_STATUS_ONGOING]: 'success',
+  [BANNER_STATUS_UPCOMING]: 'primary',
+}
+
+export interface IBannerTimelineEntry {
+  key: string
+  occurrence: IBannerOccurrence
+  start: DateTime
+  end: DateTime
+  status: BannerStatus
+  dates: string
+  relative: string
+}
