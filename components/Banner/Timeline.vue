@@ -160,15 +160,22 @@ const bannerEntries = computed<IBannerTimelineEntry[]>(() => {
   })
 })
 
-const firstNotPastIndex = computed(() => {
-  const index = bannerEntries.value.findIndex(
-    (entry) => entry.status !== BANNER_STATUS_PAST,
-  )
-  return index === -1 ? bannerEntries.value.length : index
-})
-const hiddenCount = computed(() =>
-  Math.max(0, firstNotPastIndex.value - pastLimit.value),
+// past banners are not all before ongoing ones (some last 2 years) :
+// hide the oldest past ones wherever they are
+const pastCount = computed(
+  () =>
+    bannerEntries.value.filter((entry) => entry.status === BANNER_STATUS_PAST)
+      .length,
 )
+const hiddenCount = computed(() =>
+  Math.max(0, pastCount.value - pastLimit.value),
+)
+const bannerEntriesShown = computed(() => {
+  let toHide = hiddenCount.value
+  return bannerEntries.value.filter(
+    (entry) => !(entry.status === BANNER_STATUS_PAST && toHide-- > 0),
+  )
+})
 
 const entries = computed<Entry[]>(() => {
   const result: Entry[] = []
@@ -187,7 +194,7 @@ const entries = computed<Entry[]>(() => {
     todayInserted = true
   }
 
-  bannerEntries.value.slice(hiddenCount.value).forEach((entry) => {
+  bannerEntriesShown.value.forEach((entry) => {
     if (!todayInserted && entry.status === BANNER_STATUS_UPCOMING) pushToday()
 
     pushYear(entry.start.year)

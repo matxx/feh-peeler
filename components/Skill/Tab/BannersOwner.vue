@@ -1,11 +1,16 @@
 <template>
-  <v-avatar
+  <button
     v-tooltip:top="unit.nameForDisplay"
-    :image="unit.image_url_for_portrait"
-    :size="size"
-    class="cursor-pointer"
+    type="button"
+    :aria-label="unit.nameForDisplay"
+    class="d-flex rounded-circle"
     @click="storeGlobals.showUnit(unit.id, TAB_BANNERS)"
-  />
+  >
+    <v-avatar
+      :image="unit.image_url_for_portrait"
+      :size="size"
+    />
+  </button>
 </template>
 
 <script setup lang="ts">
