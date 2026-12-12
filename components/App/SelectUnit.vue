@@ -98,6 +98,8 @@ const props = withDefaults(
     clearable?: boolean
     itemTitle?: SelectItemKey
     forbiddenIds?: UnitId[]
+    // restricts the selectable units
+    allowedIds?: UnitId[]
     onlyChosen?: boolean
   }>(),
   {
@@ -105,6 +107,7 @@ const props = withDefaults(
     clearable: false,
     itemTitle: undefined,
     forbiddenIds: () => [],
+    allowedIds: undefined,
     onlyChosen: false,
   },
 )
@@ -131,10 +134,12 @@ const searchIsActive = computed(
 )
 const { regexp, hasError, errorMessages } = useSearch(searchText)
 
-const unitIds = computed(() =>
-  props.onlyChosen
-    ? storeDataUnits.sortedChosenIds
-    : storeDataUnits.sortedUnitIds,
+const unitIds = computed(
+  () =>
+    props.allowedIds ||
+    (props.onlyChosen
+      ? storeDataUnits.sortedChosenIds
+      : storeDataUnits.sortedUnitIds),
 )
 const availableUnitIds = computed(() =>
   difference(unitIds.value, props.forbiddenIds),

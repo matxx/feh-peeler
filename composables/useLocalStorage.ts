@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nuxt'
 import debounce from 'lodash-es/debounce'
 
 interface Options {
@@ -36,9 +37,18 @@ export default function (localStorageKey: string, localOptions: Options = {}) {
     if (options.debug) console.log('retrieving data')
     const dataAsString = localStorage.getItem(localStorageKeyData)
     if (dataAsString) {
-      const data = JSON.parse(dataAsString)
-      if (options.debug) console.log('data retrieved')
-      cb(data)
+      // invalid stored data is ignored (and overwritten on next update)
+      // so that loading always settles
+      try {
+        const data = JSON.parse(dataAsString)
+        if (options.debug) console.log('data retrieved')
+        cb(data)
+      } catch (error) {
+        Sentry.captureException(error, {
+          tags: { locator: 'composables/useLocalStorage/update' },
+          extra: { localStorageKey },
+        })
+      }
     }
     isLoaded.value = true
     isLoading.value = false

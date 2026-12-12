@@ -429,50 +429,14 @@
       </v-row>
     </v-container>
 
-    <v-dialog
+    <UnitThumbnailsDialog
       v-model="isModalOpen"
-      width="auto"
-    >
-      <v-card>
-        <v-card-text class="ma-3 pa-0">
-          <!-- "scroller" class does not have any effect here -->
-          <!-- because "v-dialog" gets teleported in body -->
-          <!-- where the CSS variable for "v-bind('widthPx')" is not defined -->
-          <RecycleScroller
-            v-slot="{ item }"
-            ref="modalScroller"
-            :items="modalUnitsByLines"
-            :item-size="frameSize"
-            :style="{
-              width: modalUnitsWidthPx,
-              height: modalUnitsHeightPx,
-            }"
-          >
-            <div class="d-flex">
-              <!-- prettier-ignore -->
-              <CompoUnitThumbnailCatalog
-                v-for="unit in (item.units as IUnit[])"
-                :key="unit.id"
-                :unit="unit"
-                :rarity="
-                  storeDataUnitsAvailabilities.getUnitMinimumObtainableIntegerRarity(
-                    unit.id,
-                    // storeDataUnitsHeroicGrails.byId[unit.id],
-                  )
-                "
-                :frame-size="frameSize"
-                :thumbnail-size="thumbnailSize"
-                :checked="ownedUnitIds.has(unit.id)"
-                :crossed="!ownedUnitIds.has(unit.id)"
-                show-weapon
-                class="cursor-pointer"
-                @click="storeGlobals.showUnit(unit.id)"
-              />
-            </div>
-          </RecycleScroller>
-        </v-card-text>
-      </v-card>
-    </v-dialog>
+      :units="modalUnits"
+      :checked-ids="ownedUnitIds"
+      :frame-size="frameSize"
+      :thumbnail-size="thumbnailSize"
+      :columns-count="columnsCount"
+    />
   </div>
 </template>
 
@@ -553,12 +517,6 @@ const grailsScrollerWidthPx = computed(() =>
   numberToPx(frameSize.value * columnsCount.value + grailsScrollbarWidth.value),
 )
 
-const modalScroller = useTemplateRef('modalScroller')
-const modalContainer = computed<HTMLElement | undefined>(
-  () => modalScroller.value?.$el,
-)
-const { scrollbarWidth: modalScrollbarWidth } = useScroll(modalContainer)
-
 const sortOrders = computed(() =>
   SORT_ORDERS.map((order) => ({
     value: order,
@@ -582,7 +540,7 @@ const catalogLines = computed(() =>
   })),
 )
 
-const ownedUnitIds = ref(new Set())
+const ownedUnitIds = ref(new Set<UnitId>())
 const ownedCount = computed(() => ownedUnitIds.value.size)
 
 function confirmReset() {
@@ -700,30 +658,6 @@ const modalUnits = computed(() => {
     return storeDataUnits.units
   }
 })
-const modalUnitsByLines = computed(() =>
-  chunkMaxLength(
-    sortBy(modalUnits.value, ['origin', 'id_int']),
-    columnsCount.value,
-  ).map((line, index) => ({
-    id: index,
-    units: line,
-  })),
-)
-const modalUnitsColumnsShown = computed(() =>
-  Math.min(columnsCount.value, modalUnits.value.length),
-)
-const modalUnitsWidthPx = computed(() =>
-  numberToPx(
-    frameSize.value * modalUnitsColumnsShown.value + modalScrollbarWidth.value,
-  ),
-)
-const modalUnitsLinesShown = computed(() =>
-  Math.min(modalUnitsByLines.value.length, columnsCount.value),
-)
-const modalUnitsHeightPx = computed(() =>
-  numberToPx(frameSize.value * modalUnitsLinesShown.value),
-)
-
 // local storage
 
 const {
@@ -742,6 +676,11 @@ updateOnMounted(updateData)
 function updateData(data: IPayloadToSaveV1) {
   if (data.version !== CURRENT_PAYLOAD_VERSION)
     throw new Error('unknown version')
+  if (
+    !Array.isArray(data.ownedUnitIds) ||
+    !data.ownedUnitIds.every((id) => typeof id === 'string')
+  )
+    throw new Error('invalid owned units')
 
   ownedUnitIds.value = new Set(data.ownedUnitIds)
 }
