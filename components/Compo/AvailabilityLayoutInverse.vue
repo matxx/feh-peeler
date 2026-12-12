@@ -9,7 +9,9 @@
       <slot name="kind" />
     </div>
 
-    <div class="availability__sub">
+    <!-- "d-flex" so that the icon position does not depend on the font -->
+    <!-- (an inline image is put on the baseline of the line) -->
+    <div class="availability__sub d-flex">
       <AppIconRarity
         v-if="rarityToDisplay"
         :rarity="rarityToDisplay"
