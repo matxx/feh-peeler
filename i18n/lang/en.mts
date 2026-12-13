@@ -979,6 +979,8 @@ export default () => ({
     labels: {
       arenaOrAA: 'Arena / Allegiance Battles',
       mjolnirStrike: "Mjölnir's Strike",
+      modeSwitch:
+        "Use Mjölnir's Strike scores instead of Arena / Allegiance Battles scores",
 
       seasons: 'Seasons',
       hasBonusUnit: 'Bonus unit ?',
