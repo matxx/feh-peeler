@@ -457,6 +457,18 @@ export default () => ({
     },
   },
 
+  bannersTimeline: {
+    noBannersAssociated: 'No associated banners',
+    today: 'Today',
+    endsIn: 'Ends {relative}',
+    duration: '{n} day | {n} days',
+    showOlder: 'Show older banners ({n} hidden)',
+    status: {
+      ongoing: 'Now',
+      upcoming: 'Upcoming',
+    },
+  },
+
   units: {
     groupBy: {
       empty: 'None',
@@ -565,16 +577,6 @@ export default () => ({
         classicArts: 'Classic Arts',
         resplendentArts: 'Resplendent Arts',
       },
-      banners: {
-        noBannersAssociated: 'No associated banners',
-        today: 'Today',
-        endsIn: 'Ends {relative}',
-        duration: '{n} day | {n} days',
-        status: {
-          ongoing: 'Now',
-          upcoming: 'Upcoming',
-        },
-      },
     },
     filters: {
       resetFilters: 'Reset filters',
@@ -664,6 +666,7 @@ export default () => ({
         [skills.TAB_OWNERS]: 'Owners',
         [skills.TAB_DOWNGRADES]: 'Downgrades',
         [skills.TAB_UPGRADES]: 'Upgrades',
+        [skills.TAB_BANNERS]: 'Banners',
       },
       tier: 'Tier',
       cd: 'CD',

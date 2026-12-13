@@ -1,10 +1,6 @@
 import sortBy from 'lodash-es/sortBy'
 
-import {
-  chunkMaxLength,
-  groupBy,
-  type IndexedBy,
-} from '~/utils/functions/typeSafe'
+import { chunkMaxLength, type IndexedBy } from '~/utils/functions/typeSafe'
 import { getSortableName } from '~/utils/functions/bannerSortingVector'
 import type {
   IBannerData,
@@ -51,28 +47,36 @@ export const useStoreDataBanners = defineStore('data/banners', () => {
     })),
   )
 
+  const bannerOccurrences = computed<IBannerOccurrence[]>(() =>
+    banners.value.flatMap((banner) => [
+      {
+        banner,
+        start_time: banner.start_time,
+        end_time: banner.end_time,
+      },
+      ...(banner.reruns || []).map((rerun) => ({ banner, ...rerun })),
+    ]),
+  )
+
   const bannerOccurrencesByUnitId = computed<
     Partial<IndexedBy<UnitId, IBannerOccurrence[]>>
-  >(() =>
-    groupBy(
-      banners.value.flatMap((banner) =>
-        banner.unit_ids.flatMap((unitId) => [
-          {
-            unitId,
-            banner,
-            start_time: banner.start_time,
-            end_time: banner.end_time,
-          },
-          ...(banner.reruns || []).map((rerun) => ({
-            unitId,
-            banner,
-            ...rerun,
-          })),
-        ]),
-      ),
-      'unitId',
-    ),
-  )
+  >(() => {
+    const result: Partial<IndexedBy<UnitId, IBannerOccurrence[]>> = {}
+    bannerOccurrences.value.forEach((occurrence) =>
+      occurrence.banner.unit_ids.forEach((unitId) => {
+        ;(result[unitId] ||= []).push(occurrence)
+      }),
+    )
+    return result
+  })
+
+  // occurrences of banners featuring at least one of the given units
+  function bannerOccurrencesOfUnits(unitIds: UnitId[]) {
+    const ids = new Set(unitIds)
+    return bannerOccurrences.value.filter((occurrence) =>
+      occurrence.banner.unit_ids.some((id) => ids.has(id)),
+    )
+  }
 
   return {
     isLoading,
@@ -83,6 +87,7 @@ export const useStoreDataBanners = defineStore('data/banners', () => {
     selectedBanner,
     selectedBannerUnitsLines,
     bannerOccurrencesByUnitId,
+    bannerOccurrencesOfUnits,
   }
 })
 
