@@ -8,7 +8,7 @@ export default function useData(
   reference: Ref<any>, // eslint-disable-line @typescript-eslint/no-explicit-any
 ) {
   const { addToastWithGenericError } = useStoreSnackbar()
-  const runtimeConfig = useRuntimeConfig()
+  const commitHash = useCommitHash()
 
   const isLoading = ref(false)
   const isLoaded = ref(false)
@@ -18,9 +18,7 @@ export default function useData(
 
     isLoading.value = true
 
-    return $fetch(
-      `https://${DOMAIN}/commits/${runtimeConfig.public.COMMIT_HASH}/${filename}`,
-    )
+    return $fetch(`https://${DOMAIN}/commits/${commitHash.value}/${filename}`)
       .then(
         async (result) => {
           // when response headers is "content-type: text/plain; charset=utf-8"
