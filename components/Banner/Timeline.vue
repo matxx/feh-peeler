@@ -7,20 +7,6 @@
     truncate-line="both"
     class="pa-4"
   >
-    <v-timeline-item
-      v-if="hiddenCount > 0"
-      hide-dot
-    >
-      <v-btn
-        variant="tonal"
-        size="small"
-        prepend-icon="mdi-chevron-up"
-        @click="pastLimit += PAST_LIMIT_STEP"
-      >
-        {{ t('bannersTimeline.showOlder', { n: hiddenCount }) }}
-      </v-btn>
-    </v-timeline-item>
-
     <template
       v-for="entry in entries"
       :key="entry.key"
@@ -73,6 +59,20 @@
         </BannerTimelineItemBody>
       </v-timeline-item>
     </template>
+
+    <v-timeline-item
+      v-if="hiddenCount > 0"
+      hide-dot
+    >
+      <v-btn
+        variant="tonal"
+        size="small"
+        prepend-icon="mdi-chevron-down"
+        @click="pastLimit += PAST_LIMIT_STEP"
+      >
+        {{ t('bannersTimeline.showOlder', { n: hiddenCount }) }}
+      </v-btn>
+    </v-timeline-item>
   </v-timeline>
 
   <p v-else>
@@ -131,11 +131,11 @@ watch(
 const bannerEntries = computed<IBannerTimelineEntry[]>(() => {
   const now = DateTime.fromJSDate(currentTime.value, { zone: 'utc' })
 
-  return orderBy(props.occurrences, [
-    'start_time',
-    'end_time',
-    'banner.nameForSorting',
-  ]).map((occurrence) => {
+  return orderBy(
+    props.occurrences,
+    ['start_time', 'end_time', 'banner.nameForSorting'],
+    ['desc', 'desc', 'asc'],
+  ).map((occurrence) => {
     const start = DateTime.fromSQL(occurrence.start_time, { zone: 'utc' })
     const end = DateTime.fromSQL(occurrence.end_time, { zone: 'utc' })
     const status: BannerStatus =
@@ -160,7 +160,7 @@ const bannerEntries = computed<IBannerTimelineEntry[]>(() => {
   })
 })
 
-// past banners are not all before ongoing ones (some last 2 years) :
+// past banners are not all after ongoing ones (some last 2 years) :
 // hide the oldest past ones wherever they are
 const pastCount = computed(
   () =>
@@ -171,9 +171,9 @@ const hiddenCount = computed(() =>
   Math.max(0, pastCount.value - pastLimit.value),
 )
 const bannerEntriesShown = computed(() => {
-  let toHide = hiddenCount.value
+  let toShow = pastLimit.value
   return bannerEntries.value.filter(
-    (entry) => !(entry.status === BANNER_STATUS_PAST && toHide-- > 0),
+    (entry) => entry.status !== BANNER_STATUS_PAST || toShow-- > 0,
   )
 })
 
@@ -195,7 +195,7 @@ const entries = computed<Entry[]>(() => {
   }
 
   bannerEntriesShown.value.forEach((entry) => {
-    if (!todayInserted && entry.status === BANNER_STATUS_UPCOMING) pushToday()
+    if (!todayInserted && entry.status !== BANNER_STATUS_UPCOMING) pushToday()
 
     pushYear(entry.start.year)
 
