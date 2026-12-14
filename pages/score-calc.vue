@@ -26,6 +26,7 @@
                 :false-value="MODE_ARENA"
                 density="compact"
                 hide-details
+                :aria-label="t('scoreCalc.labels.modeSwitch')"
                 class="mx-3"
               >
                 <template #thumb>

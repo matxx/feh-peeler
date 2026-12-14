@@ -43,7 +43,7 @@
             <v-list-item-subtitle
               v-if="te(`home.subtitle.${item.link}`)"
               v-show="showSubtitles"
-              class="pl-5"
+              class="pl-5 text-pre-line"
             >
               {{ t(`home.subtitle.${item.link}`) }}
             </v-list-item-subtitle>
@@ -89,6 +89,7 @@ const COLUMNS = [
     { isItem: true, link: 'units-grouped-by-stat' },
     { isItem: true, link: 'score-calc' },
     { isItem: true, link: 'catalog-of-heroes' },
+    { isItem: true, link: 'arena-tickets' },
   ],
   [
     { isSubheader: true, text: t('home.subheader.events') },
