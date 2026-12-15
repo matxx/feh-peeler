@@ -43,35 +43,31 @@
             class="mt-2 mb-2"
             density="compact"
           >
-            <ul class="pl-5">
-              <li>
-                Units with PRF weapon +
-                <a
-                  :href="l('Category:Duel Passives' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  Duel (A Passive)
-                  <!-- <v-icon size="x-small">mdi-open-in-new</v-icon> -->
-                </a>
-                +
-                <a
-                  :href="l('Passives#List of B Passives' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  400SP B Passive
-                </a>
-                +
-                <a
-                  :href="l('Sacred Seals' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  300 SP seal
-                </a>
-              </li>
-            </ul>
+            Units with PRF weapon +
+            <a
+              :href="l('Category:Duel Passives' as FandomId)"
+              target="_blank"
+              class="text-decoration-none"
+            >
+              Duel (A Passive)
+              <!-- <v-icon size="x-small">mdi-open-in-new</v-icon> -->
+            </a>
+            +
+            <a
+              :href="l('Passives#List of B Passives' as FandomId)"
+              target="_blank"
+              class="text-decoration-none"
+            >
+              400SP B Passive
+            </a>
+            +
+            <a
+              :href="l('Sacred Seals' as FandomId)"
+              target="_blank"
+              class="text-decoration-none"
+            >
+              300 SP seal
+            </a>
           </v-alert>
 
           <v-alert
@@ -83,101 +79,30 @@
             class="mt-2 mb-2"
             density="compact"
           >
-            <ul class="pl-5">
-              <li>
-                Units without PRF weapon +
-                <a
-                  :href="l('Category:Duel Passives' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  Duel (A Passive)
-                </a>
-                +
-                <a
-                  :href="l('Passives#List of B Passives' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  400SP B Passive
-                </a>
-                +
-                <a
-                  :href="l('Sacred Seals' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  300 SP seal
-                </a>
-              </li>
-              <li>
-                Units with PRF weapon +
-                <a
-                  :href="l('Category:Duel Passives' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  Duel (A Passive)
-                </a>
-                +
-                <a
-                  :href="l('Passives#List of B Passives' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  400SP B Passive
-                </a>
-                +
-                <a
-                  :href="l('Sacred Seals' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  240 SP seal
-                </a>
-                (only applicable to beasts now)
-              </li>
-            </ul>
-          </v-alert>
-
-          <v-alert
-            v-else-if="score === '756'"
-            border="start"
-            type="warning"
-            variant="tonal"
-            elevation="2"
-            class="mt-2 mb-2"
-            density="compact"
-          >
-            <ul class="pl-5">
-              <li>
-                Units without PRF weapon +
-                <a
-                  :href="l('Category:Duel Passives' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  Duel (A Passive)
-                </a>
-                +
-                <a
-                  :href="l('Passives#List of B Passives' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  400SP B Passive
-                </a>
-                +
-                <a
-                  :href="l('Sacred Seals' as FandomId)"
-                  target="_blank"
-                  class="text-decoration-none"
-                >
-                  240 SP seal
-                </a>
-                (only applicable to beasts now)
-              </li>
-            </ul>
+            Units without PRF weapon +
+            <a
+              :href="l('Category:Duel Passives' as FandomId)"
+              target="_blank"
+              class="text-decoration-none"
+            >
+              Duel (A Passive)
+            </a>
+            +
+            <a
+              :href="l('Passives#List of B Passives' as FandomId)"
+              target="_blank"
+              class="text-decoration-none"
+            >
+              400SP B Passive
+            </a>
+            +
+            <a
+              :href="l('Sacred Seals' as FandomId)"
+              target="_blank"
+              class="text-decoration-none"
+            >
+              300 SP seal
+            </a>
           </v-alert>
         </div>
       </div>
