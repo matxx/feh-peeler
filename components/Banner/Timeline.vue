@@ -1,79 +1,77 @@
 <template>
-  <v-timeline
-    v-if="entries.length > 0"
-    side="end"
-    align="start"
-    density="compact"
-    truncate-line="both"
-    class="pa-4"
-  >
-    <template
-      v-for="entry in entries"
-      :key="entry.key"
+  <template v-if="entries.length > 0">
+    <v-timeline
+      side="end"
+      align="start"
+      density="compact"
+      truncate-line="both"
+      class="pa-4"
     >
-      <v-timeline-item
-        v-if="entry.type === ENTRY_YEAR"
-        hide-dot
+      <template
+        v-for="entry in entries"
+        :key="entry.key"
       >
-        <div class="text-h6 font-weight-bold">
-          {{ entry.year }}
-        </div>
-      </v-timeline-item>
-
-      <v-timeline-item
-        v-else-if="entry.type === ENTRY_TODAY"
-        dot-color="error"
-        size="x-small"
-      >
-        <div class="text-caption text-error font-weight-bold text-uppercase">
-          {{ t('bannersTimeline.today') }}
-        </div>
-      </v-timeline-item>
-
-      <v-timeline-item
-        v-else
-        :dot-color="STATUS_COLORS[entry.status]"
-        :icon="
-          !$slots.dot && entry.status === BANNER_STATUS_ONGOING
-            ? 'mdi-star'
-            : undefined
-        "
-        :size="dotSize(entry.status)"
-        fill-dot
-      >
-        <template
-          v-if="$slots.dot"
-          #icon
+        <v-timeline-item
+          v-if="entry.type === ENTRY_YEAR"
+          hide-dot
         >
-          <slot
-            name="dot"
-            :occurrence="entry.occurrence"
-          />
-        </template>
+          <div class="text-h6 font-weight-bold">
+            {{ entry.year }}
+          </div>
+        </v-timeline-item>
 
-        <BannerTimelineItemBody :entry="entry">
-          <slot
-            name="details"
-            :occurrence="entry.occurrence"
-          />
-        </BannerTimelineItemBody>
-      </v-timeline-item>
-    </template>
+        <v-timeline-item
+          v-else-if="entry.type === ENTRY_TODAY"
+          dot-color="error"
+          size="x-small"
+        >
+          <div class="text-caption text-error font-weight-bold text-uppercase">
+            {{ t('bannersTimeline.today') }}
+          </div>
+        </v-timeline-item>
 
-    <v-timeline-item
+        <v-timeline-item
+          v-else
+          :dot-color="STATUS_COLORS[entry.status]"
+          :icon="
+            !$slots.dot && entry.status === BANNER_STATUS_ONGOING
+              ? 'mdi-star'
+              : undefined
+          "
+          :size="dotSize(entry.status)"
+          fill-dot
+        >
+          <template
+            v-if="$slots.dot"
+            #icon
+          >
+            <slot
+              name="dot"
+              :occurrence="entry.occurrence"
+            />
+          </template>
+
+          <BannerTimelineItemBody :entry="entry">
+            <slot
+              name="details"
+              :occurrence="entry.occurrence"
+            />
+          </BannerTimelineItemBody>
+        </v-timeline-item>
+      </template>
+    </v-timeline>
+
+    <v-btn
       v-if="hiddenCount > 0"
-      hide-dot
+      variant="tonal"
+      size="small"
+      prepend-icon="mdi-chevron-down"
+      class="ms-4 mb-4"
+      @click="pastLimit += PAST_LIMIT_STEP"
     >
-      <v-btn
-        variant="tonal"
-        size="small"
-        prepend-icon="mdi-chevron-down"
-        @click="pastLimit += PAST_LIMIT_STEP"
-      >
-        {{ t('bannersTimeline.showOlder', { n: hiddenCount }) }}
-      </v-btn>
-    </v-timeline-item>
-  </v-timeline>
+      {{ t('bannersTimeline.showOlder', { n: hiddenCount }) }}
+    </v-btn>
+  </template>
 
   <p v-else>
     {{ t('bannersTimeline.noBannersAssociated') }}
