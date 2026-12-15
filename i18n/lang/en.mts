@@ -388,7 +388,7 @@ export default () => ({
       'score-calc': '(for arena and other modes)',
       'catalog-of-heroes': 'check which heroes you are missing',
       'arena-tickets':
-        'odds of getting the heroes you want\nin 4★ SR / 4★ SHSR pools',
+        'odds of getting the skills/units you want\nin 4★ SR / 4★ SHSR pools',
 
       skills: 'compare/filter/sort skills',
       'skills-lists': 'compare skills ratings, restrictions, effects',
