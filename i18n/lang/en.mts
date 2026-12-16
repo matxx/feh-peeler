@@ -468,7 +468,7 @@ export default () => ({
     duration: '{n} day | {n} days',
     showOlder: 'Show older banners ({n} hidden)',
     status: {
-      ongoing: 'Now',
+      ongoing: 'Ongoing',
       upcoming: 'Upcoming',
     },
   },
