@@ -37,7 +37,8 @@
         </span>
       </div>
     </template>
-    {{ formatDate(entry.start) }} – {{ formatDate(entry.end) }}
+    {{ formatDate(entry.start) }}
+    <template v-if="entry.end"> – {{ formatDate(entry.end) }}</template>
   </v-tooltip>
 
   <div

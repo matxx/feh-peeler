@@ -44,7 +44,8 @@ export interface IBannerTimelineEntry {
   key: string
   occurrence: IBannerOccurrence
   start: DateTime
-  end: DateTime
+  // "Free Summon" banners have no end date
+  end: DateTime | null
   status: BannerStatus
   dates: string
   relative: string

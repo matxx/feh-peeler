@@ -135,9 +135,11 @@ const bannerEntries = computed<IBannerTimelineEntry[]>(() => {
     ['desc', 'desc', 'asc'],
   ).map((occurrence) => {
     const start = DateTime.fromSQL(occurrence.start_time, { zone: 'utc' })
-    const end = DateTime.fromSQL(occurrence.end_time, { zone: 'utc' })
+    const end = occurrence.end_time
+      ? DateTime.fromSQL(occurrence.end_time, { zone: 'utc' })
+      : null
     const status: BannerStatus =
-      end < now
+      end && end < now
         ? BANNER_STATUS_PAST
         : start > now
           ? BANNER_STATUS_UPCOMING
@@ -151,8 +153,14 @@ const bannerEntries = computed<IBannerTimelineEntry[]>(() => {
       status,
       dates: [
         start.toFormat('yyyy-LL-dd'),
-        t('bannersTimeline.duration', Math.round(end.diff(start, 'days').days)),
-      ].join(' · '),
+        end &&
+          t(
+            'bannersTimeline.duration',
+            Math.round(end.diff(start, 'days').days),
+          ),
+      ]
+        .filter(Boolean)
+        .join(' · '),
       relative: relativeLabel(status, start, end, now),
     }
   })
@@ -213,15 +221,18 @@ function dotSize(status: BannerStatus) {
 function relativeLabel(
   status: BannerStatus,
   start: DateTime,
-  end: DateTime,
+  end: DateTime | null,
   now: DateTime,
 ) {
   const options = { locale: locale.value, base: now }
   switch (status) {
     case BANNER_STATUS_PAST:
-      if (end < now.minus({ years: 1 })) return ''
-      return end.toRelative(options) ?? ''
+      if (!end || end < now.minus({ years: 1 })) return ''
+      return t('bannersTimeline.ended', {
+        relative: end.toRelative(options),
+      })
     case BANNER_STATUS_ONGOING:
+      if (!end) return ''
       return t('bannersTimeline.endsIn', {
         relative: end.toRelative(options),
       })
