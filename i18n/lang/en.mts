@@ -465,7 +465,8 @@ export default () => ({
     noBannersAssociated: 'No associated banners',
     today: 'Today',
     endsIn: 'Ends {relative}',
-    duration: '{n} day | {n} days',
+    ended: 'Ended {relative}',
+    duration: 'for {n} day | for {n} days',
     showOlder: 'Show older banners ({n} hidden)',
     status: {
       ongoing: 'Ongoing',

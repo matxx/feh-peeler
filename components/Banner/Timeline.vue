@@ -228,7 +228,9 @@ function relativeLabel(
   switch (status) {
     case BANNER_STATUS_PAST:
       if (!end || end < now.minus({ years: 1 })) return ''
-      return end.toRelative(options) ?? ''
+      return t('bannersTimeline.ended', {
+        relative: end.toRelative(options),
+      })
     case BANNER_STATUS_ONGOING:
       if (!end) return ''
       return t('bannersTimeline.endsIn', {
