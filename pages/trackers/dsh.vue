@@ -29,7 +29,7 @@
           >
             <template
               v-for="(column, columnIndex) in columns"
-              :key="column.banner.name"
+              :key="column.banner.fandom_id"
             >
               <div
                 v-for="unit in column.units"

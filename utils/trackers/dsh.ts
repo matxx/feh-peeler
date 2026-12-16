@@ -45,7 +45,7 @@ export function getDshTrackerColumns(
     })
   })
 
-  const columnsByBannerName = new Map<string, IDshTrackerColumn>()
+  const columnsByFandomId = new Map<string, IDshTrackerColumn>()
 
   recentSpecialUnits.forEach((unit) => {
     const unitBanners = bannersByUnitId.get(unit.id) ?? []
@@ -58,15 +58,15 @@ export function getDshTrackerColumns(
     const releaseBanner = sortBy(unitBanners, 'start_time')[0]
     if (!releaseBanner) return
 
-    const column = columnsByBannerName.get(releaseBanner.name) ?? {
+    const column = columnsByFandomId.get(releaseBanner.fandom_id) ?? {
       banner: releaseBanner,
       units: [],
     }
     column.units.push(unit)
-    columnsByBannerName.set(releaseBanner.name, column)
+    columnsByFandomId.set(releaseBanner.fandom_id, column)
   })
 
-  return sortBy(Array.from(columnsByBannerName.values()), (column) =>
+  return sortBy(Array.from(columnsByFandomId.values()), (column) =>
     min(column.units.map((unit) => unit.releaseDate.toMillis())),
   ).map((column) => ({
     ...column,

@@ -146,7 +146,7 @@ const bannerEntries = computed<IBannerTimelineEntry[]>(() => {
           : BANNER_STATUS_ONGOING
 
     return {
-      key: `banner-${occurrence.banner.name}-${occurrence.start_time}`,
+      key: `banner-${occurrence.banner.fandom_id}-${occurrence.start_time}`,
       occurrence,
       start,
       end,

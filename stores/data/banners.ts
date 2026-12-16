@@ -1,3 +1,4 @@
+import countBy from 'lodash-es/countBy'
 import sortBy from 'lodash-es/sortBy'
 
 import { chunkMaxLength, type IndexedBy } from '~/utils/functions/typeSafe'
@@ -20,15 +21,37 @@ export const useStoreDataBanners = defineStore('data/banners', () => {
     bannersData,
   )
 
+  const countByBannerName = computed(() => countBy(bannersData.value, 'name'))
+  // some banners with the same name start in the same month
+  // (ex: 2 "Focus: Tempest Trials" every december) : they need the day too
+  const countByBannerNameAndMonth = computed(() =>
+    countBy(bannersData.value, bannerNameAndMonth),
+  )
+
   const banners = computed<IBanner[]>(() =>
     sortBy(
       bannersData.value.map((banner) => ({
         ...banner,
         nameForSorting: getSortableName(banner.name),
+        nameForSelect: nameForSelect(banner),
       })),
-      'nameForSorting',
+      ['nameForSorting', 'start_time'],
     ),
   )
+
+  function bannerNameAndMonth(banner: IBannerData) {
+    return `${banner.name} ${banner.start_time.slice(0, 7)}`
+  }
+
+  function nameForSelect(banner: IBannerData) {
+    if ((countByBannerName.value[banner.name] || 0) <= 1) return banner.name
+
+    const date =
+      (countByBannerNameAndMonth.value[bannerNameAndMonth(banner)] || 0) > 1
+        ? banner.start_time.slice(0, 10)
+        : banner.start_time.slice(0, 7)
+    return `${banner.name} (${date})`
+  }
 
   const selectedBanner = ref<IBanner>()
   const selectedBannerUnitIds = computed(
@@ -51,10 +74,15 @@ export const useStoreDataBanners = defineStore('data/banners', () => {
     banners.value.flatMap((banner) => [
       {
         banner,
+        name: banner.name,
         start_time: banner.start_time,
         end_time: banner.end_time,
       },
-      ...(banner.reruns || []).map((rerun) => ({ banner, ...rerun })),
+      ...(banner.reruns || []).map((rerun) => ({
+        banner,
+        ...rerun,
+        name: rerun.name || banner.name,
+      })),
     ]),
   )
 
@@ -84,6 +112,7 @@ export const useStoreDataBanners = defineStore('data/banners', () => {
     load,
 
     banners,
+    countByBannerName,
     selectedBanner,
     selectedBannerUnitsLines,
     bannerOccurrencesByUnitId,
