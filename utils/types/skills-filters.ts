@@ -35,6 +35,12 @@ export const CAN_USE_UNION = 'union' as const
 export const CAN_USE_INTERSECTION = 'intersection' as const
 export type CanUseMode = typeof CAN_USE_UNION | typeof CAN_USE_INTERSECTION
 
+export const CAN_USE_WEAPONS_TABLE_SIMPLIFIED = 'simplified' as const
+export const CAN_USE_WEAPONS_TABLE_COMPLETE = 'complete' as const
+export type CanUseWeaponsTable =
+  | typeof CAN_USE_WEAPONS_TABLE_SIMPLIFIED
+  | typeof CAN_USE_WEAPONS_TABLE_COMPLETE
+
 export interface IFilters {
   name: string | null
   description: string | null
@@ -50,6 +56,7 @@ export interface IFilters {
   canUseMode: {
     moves: CanUseMode
     weapons: CanUseMode
+    weaponsTable: CanUseWeaponsTable
   }
 
   hof: HoFChamber
@@ -86,6 +93,7 @@ export const createFilters = (
   canUseMode: {
     moves: CAN_USE_UNION,
     weapons: CAN_USE_UNION,
+    weaponsTable: CAN_USE_WEAPONS_TABLE_SIMPLIFIED,
   },
 
   hof: HOF_DISABLED,

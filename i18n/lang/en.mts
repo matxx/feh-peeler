@@ -713,6 +713,11 @@ export default () => ({
         examplePrefix: 'displays skills usable by',
         or: 'or',
         and: 'and',
+        weaponsTable: 'Weapons table',
+        simplified: 'Simplified',
+        complete: 'Complete',
+        weaponsTableHint:
+          'The simplified table groups some weapon types by class. It cannot find skills that allow or exclude only some colors of a class (feud, weapon triangle, impetus skills, …). Use the complete table for those. Switching tables clears the weapon selection.',
       },
       stats: {
         [skillsFilters.TIER]: 'Tier',

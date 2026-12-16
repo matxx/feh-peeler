@@ -485,6 +485,35 @@
               />
             </div>
           </div>
+          <div class="mt-3">
+            <div class="d-flex align-center">
+              <span
+                class="text-body-2"
+                style="width: 110px"
+              >
+                {{ t('skills.filters.canUseMode.weaponsTable') }}:
+              </span>
+              <v-switch
+                v-if="filters"
+                v-model="filters.canUseMode.weaponsTable"
+                :true-value="CAN_USE_WEAPONS_TABLE_COMPLETE"
+                :false-value="CAN_USE_WEAPONS_TABLE_SIMPLIFIED"
+                :label="
+                  filters.canUseMode.weaponsTable ===
+                  CAN_USE_WEAPONS_TABLE_COMPLETE
+                    ? t('skills.filters.canUseMode.complete')
+                    : t('skills.filters.canUseMode.simplified')
+                "
+                color="primary"
+                density="compact"
+                hide-details
+                class="ml-2 flex-grow-0"
+              />
+            </div>
+            <div class="mt-2 text-caption text-medium-emphasis">
+              {{ t('skills.filters.canUseMode.weaponsTableHint') }}
+            </div>
+          </div>
         </v-card-text>
       </v-card>
     </v-dialog>
@@ -511,7 +540,19 @@
       </v-btn-group>
     </div>
 
-    <div class="mt-1">
+    <div
+      v-if="filters.canUseMode.weaponsTable === CAN_USE_WEAPONS_TABLE_COMPLETE"
+      class="mt-1"
+    >
+      <AppFiltersWeaponTypes
+        v-model:weapons="filters.canUse.weapons"
+        :size="SIZE"
+      />
+    </div>
+    <div
+      v-else
+      class="mt-1"
+    >
       <v-btn-group
         v-for="(line, index) in WEAPONS_FOR_SKILLS_FILTERS"
         :key="index"
@@ -597,6 +638,8 @@ import {
   HOF_25,
   CAN_USE_UNION,
   CAN_USE_INTERSECTION,
+  CAN_USE_WEAPONS_TABLE_SIMPLIFIED,
+  CAN_USE_WEAPONS_TABLE_COMPLETE,
   type IFilters,
 } from '~/utils/types/skills-filters'
 import {
@@ -651,6 +694,17 @@ watch(isHofSelected, () => {
 
   filters.value.hof = isHofSelected.value ? HOF_25 : HOF_DISABLED
 })
+
+// the two tables don't offer the same weapon types:
+// a selection made in one would be meaningless in the other
+watch(
+  () => filters.value?.canUseMode.weaponsTable,
+  (table, oldTable) => {
+    if (!filters.value || !oldTable || table === oldTable) return
+
+    filters.value.canUse.weapons.clear()
+  },
+)
 
 function toggleAvailability(availability: Availability) {
   const val = filters.value
