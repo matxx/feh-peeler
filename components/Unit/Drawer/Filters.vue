@@ -484,97 +484,10 @@
     </div>
 
     <div class="mt-1">
-      <div class="d-flex">
-        <v-btn-group
-          density="compact"
-          variant="outlined"
-        >
-          <v-btn
-            size="small"
-            @click="filters.weapons = new Set()"
-          >
-            <v-icon>mdi-restart</v-icon>
-          </v-btn>
-        </v-btn-group>
-        <v-btn-group
-          color="primary"
-          density="compact"
-          variant="outlined"
-        >
-          <v-btn
-            v-for="weaponType in SORTED_WEAPON_COLORS"
-            :key="weaponType"
-            size="small"
-            class="text-primary"
-            :active="isWeaponAggregateActive[weaponType]"
-            @click="toggleWeaponColor(weaponType)"
-          >
-            <AppIconWeaponType
-              :weapon-type="weaponType"
-              :size="size"
-            />
-          </v-btn>
-        </v-btn-group>
-      </div>
-      <div
-        v-for="(line, index) in SORTED_WEAPONS_MATRIX_FOR_UNITS_FILTERS"
-        :key="index"
-      >
-        <v-btn-group
-          color="primary"
-          density="compact"
-          variant="outlined"
-        >
-          <v-btn
-            size="small"
-            class="text-primary"
-            :active="isWeaponAggregateActive[SORTED_WEAPON_FAMILY_TYPES[index]]"
-            @click="toggleWeaponFamily(SORTED_WEAPON_FAMILY_TYPES[index])"
-          >
-            <AppIconWeaponType
-              :weapon-type="SORTED_WEAPON_FAMILY_TYPES[index]"
-              :size="size"
-            />
-          </v-btn>
-        </v-btn-group>
-        <v-btn-group
-          color="primary"
-          density="compact"
-          variant="outlined"
-        >
-          <v-btn
-            v-for="weaponType in line"
-            :key="weaponType"
-            size="small"
-            class="text-primary"
-            :active="filters.weapons.has(weaponType)"
-            @click="toggleWeapon(weaponType)"
-          >
-            <AppIconWeaponType
-              :weapon-type="weaponType"
-              :size="size"
-            />
-          </v-btn>
-        </v-btn-group>
-        <v-btn-group
-          v-if="index === 0"
-          color="primary"
-          density="compact"
-          variant="outlined"
-        >
-          <v-btn
-            size="small"
-            class="text-primary"
-            :active="filters.weapons.has(WEAPON_C_ST)"
-            @click="toggleWeapon(WEAPON_C_ST)"
-          >
-            <AppIconWeaponType
-              :weapon-type="WEAPON_C_ST"
-              :size="size"
-            />
-          </v-btn>
-        </v-btn-group>
-      </div>
+      <AppFiltersWeaponTypes
+        v-model:weapons="filters.weapons"
+        :size="size"
+      />
     </div>
 
     <div class="mt-1">
@@ -687,25 +600,12 @@
 
 <script setup lang="ts">
 import sortBy from 'lodash-es/sortBy'
-import difference from 'lodash-es/difference'
 
 import * as UnitsFilters from '~/utils/types/units-filters'
 import type { IFilters, Trait } from '~/utils/types/units-filters'
 import { ELEMENTS_FOR_FILTERS, type Element } from '~/utils/types/elements'
-import { objectEntries, objectFromEntries } from '~/utils/functions/typeSafe'
 import { SORTED_MOVE_TYPES, type MoveType } from '~/utils/types/moves'
 import { GAME_ICON_INDEXES_FOR_FILTERS } from '~/utils/types/games'
-import {
-  WEAPON_C_ST,
-  SORTED_WEAPONS_MATRIX_FOR_UNITS_FILTERS,
-  SORTED_WEAPON_COLORS,
-  SORTED_WEAPON_FAMILY_TYPES,
-  WEAPON_AGGREGATIONS,
-  type WeaponType,
-  type WeaponColor,
-  type WeaponFamily,
-  type AggregatedWeaponType,
-} from '@/utils/types/weapons'
 import { STATS_AND_BST } from '~/utils/types/units-stats'
 import { cycleState } from '~/utils/functions/cycleState'
 import { iconForBool } from '~/utils/functions/iconFor'
@@ -731,18 +631,6 @@ withDefaults(
 )
 const { t } = useI18n()
 const storeDataConstants = useStoreDataConstants()
-
-const isWeaponAggregateActive = computed(() =>
-  objectFromEntries(
-    objectEntries(WEAPON_AGGREGATIONS).map(([aggregate, weaponTypes]) => [
-      aggregate,
-      filters.value
-        ? difference(weaponTypes, Array.from(filters.value.weapons)).length ===
-          0
-        : false,
-    ]),
-  ),
-)
 
 function toggleAvailability(availability: Availability) {
   if (!filters.value) return
@@ -771,15 +659,6 @@ function toggleMove(moveType: MoveType) {
     filters.value.moves.add(moveType)
   }
 }
-function toggleWeapon(weaponType: WeaponType) {
-  if (!filters.value) return
-
-  if (filters.value.weapons.has(weaponType)) {
-    filters.value.weapons.delete(weaponType)
-  } else {
-    filters.value.weapons.add(weaponType)
-  }
-}
 function toggleGame(gameIconIndex: number) {
   if (!filters.value) return
 
@@ -796,23 +675,6 @@ function toggleElement(element: Element) {
     filters.value.elements.delete(element)
   } else {
     filters.value.elements.add(element)
-  }
-}
-
-function toggleWeaponColor(weaponType: WeaponColor) {
-  toggleWeaponAggregate(weaponType)
-}
-function toggleWeaponFamily(weaponType: WeaponFamily) {
-  toggleWeaponAggregate(weaponType)
-}
-function toggleWeaponAggregate(aggregate: AggregatedWeaponType) {
-  if (!filters.value) return
-
-  const types = WEAPON_AGGREGATIONS[aggregate]
-  if (isWeaponAggregateActive.value[aggregate]) {
-    types.forEach((type) => filters.value!.weapons.delete(type))
-  } else {
-    types.forEach((type) => filters.value!.weapons.add(type))
   }
 }
 

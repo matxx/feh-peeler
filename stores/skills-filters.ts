@@ -31,6 +31,8 @@ import {
   HOF_25,
   HOF_25_SKILLS_VERSION_THRESHOLD,
   CAN_USE_INTERSECTION,
+  CAN_USE_WEAPONS_TABLE_COMPLETE,
+  type CanUseWeaponsTable,
   type IFilters,
 } from '~/utils/types/skills-filters'
 import {
@@ -146,54 +148,26 @@ function isSkillAvailableToUnitMoveType(
 
   return true
 }
-function isSkillAvailableToUnitWeaponType(
+function isSkillAvailableToWeaponType(
   restrictions: IRestrictions<ExtendedWeaponType>,
-  unit: IUnitData,
+  weaponType: w.WeaponType,
 ) {
   if (restrictions.none) return true
 
-  if (restrictions.can_use) {
-    if (restrictions.can_use.includes(unit.weapon_type)) {
-      return true
-    }
-    if (
-      restrictions.can_use.includes(w.WEAPON_FAMILY_FOR_TYPE[unit.weapon_type])
-    ) {
-      return true
-    }
-    if (
-      restrictions.can_use.includes(w.WEAPON_COLOR_FOR_TYPE[unit.weapon_type])
-    ) {
-      return true
-    }
+  const matches = (list: ExtendedWeaponType[]) =>
+    list.includes(weaponType) ||
+    list.includes(w.WEAPON_FAMILY_FOR_TYPE[weaponType]) ||
+    list.includes(w.WEAPON_COLOR_FOR_TYPE[weaponType])
 
-    return false
-  }
-
-  if (restrictions.can_not_use) {
-    if (restrictions.can_not_use.includes(unit.weapon_type)) {
-      return false
-    }
-    if (
-      restrictions.can_not_use.includes(
-        w.WEAPON_FAMILY_FOR_TYPE[unit.weapon_type],
-      )
-    ) {
-      return false
-    }
-    if (
-      restrictions.can_not_use.includes(
-        w.WEAPON_COLOR_FOR_TYPE[unit.weapon_type],
-      )
-    ) {
-      return false
-    }
-
-    return true
-  }
+  if (restrictions.can_use) return matches(restrictions.can_use)
+  if (restrictions.can_not_use) return !matches(restrictions.can_not_use)
 
   return true
 }
+
+const isWeaponType = (
+  weaponType: ExtendedWeaponType,
+): weaponType is w.WeaponType => weaponType in w.WEAPON_COLOR_FOR_TYPE
 
 // https://stackoverflow.com/a/78061467/5032734
 const f =
@@ -332,10 +306,22 @@ export const useStoreSkillsFilters = defineStore('skills-filters', () => {
     return false
   }
 
-  function filterCanUseWeaponType(weaponType: ExtendedWeaponType, s: ISkill) {
+  function filterCanUseWeaponType(
+    weaponType: ExtendedWeaponType,
+    s: ISkill,
+    table: CanUseWeaponsTable,
+  ) {
     if (s.is_prf) return false
     if (!s.restrictions) return true
     if (s.restrictions.weapons.none) return true
+
+    // complete table: only exact weapon types, checked like a unit's would be
+    if (table === CAN_USE_WEAPONS_TABLE_COMPLETE) {
+      return (
+        isWeaponType(weaponType) &&
+        isSkillAvailableToWeaponType(s.restrictions.weapons, weaponType)
+      )
+    }
 
     if (s.restrictions.weapons.can_use) {
       const canUse = new Set(s.restrictions.weapons.can_use)
@@ -521,9 +507,10 @@ export const useStoreSkillsFilters = defineStore('skills-filters', () => {
     if (!isFilterActiveOnCanUseWeapons.value) return true
 
     const weapons = [...filters.canUse.weapons]
+    const table = filters.canUseMode.weaponsTable
     return filters.canUseMode.weapons === CAN_USE_INTERSECTION
-      ? every(weapons, (wt) => filterCanUseWeaponType(wt, s))
-      : some(weapons, (wt) => filterCanUseWeaponType(wt, s))
+      ? every(weapons, (wt) => filterCanUseWeaponType(wt, s, table))
+      : some(weapons, (wt) => filterCanUseWeaponType(wt, s, table))
   }
 
   function filterStats(filters: IFilters, s: ISkill) {
@@ -828,7 +815,12 @@ export const useStoreSkillsFilters = defineStore('skills-filters', () => {
     if (!isSkillAvailableToUnitMoveType(skill.restrictions.moves, unit)) {
       return false
     }
-    if (!isSkillAvailableToUnitWeaponType(skill.restrictions.weapons, unit)) {
+    if (
+      !isSkillAvailableToWeaponType(
+        skill.restrictions.weapons,
+        unit.weapon_type,
+      )
+    ) {
       return false
     }
 
