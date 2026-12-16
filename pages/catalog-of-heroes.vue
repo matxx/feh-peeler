@@ -277,8 +277,8 @@
             v-model="storeDataBanners.selectedBanner"
             :loading="storeDataBanners.isLoading"
             :items="storeDataBanners.banners"
-            item-title="name"
-            item-value="name"
+            item-title="nameForSelect"
+            item-value="fandom_id"
             clearable
             class="mb-3"
           />

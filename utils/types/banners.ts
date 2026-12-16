@@ -4,6 +4,8 @@ import type { UnitId } from '~/utils/types/units'
 import type { FandomId } from '~/utils/types/fandom'
 
 export interface IBannerReoccurrence {
+  // only when it differs from the name of the first appearance
+  name?: string
   start_time: string
   end_time: string
 }
@@ -18,10 +20,15 @@ export interface IBannerData {
 }
 export interface IBanner extends IBannerData {
   nameForSorting: string
+  // names are not unique (ex: "Focus: Double Special Heroes") :
+  // the start date is appended to the ones shared by several banners
+  nameForSelect: string
 }
 
 export interface IBannerOccurrence {
   banner: IBanner
+  // a rerun can have a different name from the first appearance
+  name: string
   start_time: string
   end_time: string
 }
