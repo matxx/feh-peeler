@@ -104,6 +104,7 @@ const { t } = useI18n()
 
 interface IHallOfFormsDetails {
   number: number
+  start_date: string
   is_revival: boolean
   resources?: {
     PM1?: string | null
@@ -115,15 +116,16 @@ interface IHallOfFormsDetails {
 }
 
 const HALL_OF_FORMS_DETAILS: IHallOfFormsDetails = {
-  number: 64,
-  is_revival: true,
+  number: 85,
+  start_date: '2026-12-17',
+  is_revival: false,
   resources: {
     PM1: null,
-    FEHOLOGY: 'https://www.youtube.com/watch?v=R_fEX7oHvps',
+    FEHOLOGY: 'https://www.youtube.com/watch?v=xeTd0w34Zyg',
     TACHO: null,
     SATACHI: null,
     COOLEST_MAGICAL_CAT:
-      'https://www.reddit.com/r/FireEmblemHeroes/comments/1ydma2s/recommended_forma_skills_infographic_hall_of/',
+      'https://www.reddit.com/r/FireEmblemHeroes/comments/1yn4lzv/recommended_forma_skills_infographic_hall_of/',
   },
 }
 </script>
