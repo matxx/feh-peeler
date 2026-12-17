@@ -63,7 +63,7 @@
   },
   "overrides": {
     "js-yaml": "^4.3.2",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "vuetify": "< 4"
   }
 }
