@@ -120,7 +120,7 @@ const HALL_OF_FORMS_DETAILS: IHallOfFormsDetails = {
   start_date: '2026-12-17',
   is_revival: false,
   resources: {
-    PM1: null,
+    PM1: 'https://www.youtube.com/watch?v=MCQ2P9Tipe0',
     FEHOLOGY: 'https://www.youtube.com/watch?v=xeTd0w34Zyg',
     TACHO: null,
     SATACHI: null,
