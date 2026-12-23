@@ -31,7 +31,7 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-vue": "^10.13.0",
     "happy-dom": "^21.0.4",
-    "nuxt": "^3.21.11",
+    "nuxt": "^4.7.1",
     "oxc-parser": "^0.163.0",
     "prettier": "3.10.3",
     "sass": "^1.109.0",
