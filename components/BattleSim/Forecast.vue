@@ -18,7 +18,9 @@
           <span class="text-h5">{{ side.hpAfter }}</span>
         </div>
         <div>
-          <span v-if="side.aoeDamage !== null">{{ side.aoeDamage }} + </span>
+          <span v-if="side.aoeDamage !== null && !forecast.savior"
+            >{{ side.aoeDamage }} +
+          </span>
           <span v-if="side.damage === null">-</span>
           <span v-else>
             {{ side.damage
@@ -49,6 +51,22 @@
         </div>
       </v-col>
     </v-row>
+    <p
+      v-if="forecast.savior"
+      class="pa-2 text-center text-body-2"
+      data-test="savior"
+    >
+      {{
+        t('battleSimulator.forecast.savior', {
+          name: foe.name,
+          ally: protectedName,
+        })
+      }}
+      <span v-if="forecast.savior.hpAfter < forecast.savior.hpBefore">
+        ({{ forecast.savior.hpBefore }} → {{ forecast.savior.hpAfter }}
+        {{ t('battleSimulator.stats.hp') }})
+      </span>
+    </p>
 
     <v-card-text class="pa-2">
       <v-table density="compact">
@@ -142,6 +160,8 @@ const props = defineProps<{
   forecast: CombatForecast
   attacker: UnitState
   foe: UnitState
+  // the ally in whose place the foe fights
+  protectedName?: string
 }>()
 
 const sides = computed(() => [

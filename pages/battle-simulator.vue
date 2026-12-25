@@ -205,20 +205,19 @@
             </div>
 
             <BattleSimForecast
-              v-if="
-                battle.forecast.value && battle.selected.value && targetUnit
-              "
+              v-if="battle.forecast.value && battle.selected.value && defender"
               :forecast="battle.forecast.value"
               :attacker="battle.selected.value"
-              :foe="targetUnit"
+              :foe="defender"
+              :protected-name="targetUnit?.name"
             />
             <BattleSimUnitState
               v-if="battle.selected.value"
               :unit="battle.selected.value"
             />
             <BattleSimUnitState
-              v-if="targetUnit"
-              :unit="targetUnit"
+              v-if="defender ?? targetUnit"
+              :unit="(defender ?? targetUnit)!"
             />
             <BattleSimLog
               :events="events"
@@ -393,6 +392,12 @@ const targetUnit = computed(() => {
 
   return battle.state.value?.units.find((u) => u.id === target.unit)
 })
+// another unit than the target when Savior triggers
+const defender = computed(() =>
+  battle.state.value?.units.find(
+    (u) => u.id === battle.forecast.value?.defender.id,
+  ),
+)
 const confirmText = computed(() => {
   const { state, target, planned, selected } = battle
   if (target.value)

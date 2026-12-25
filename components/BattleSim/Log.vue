@@ -62,6 +62,8 @@ function describe(event: BattleEvent): string {
         from: spaceText(event.from),
         to: spaceText(event.to),
       })
+    case 'savior':
+      return say('savior', { ally: props.names[event.protects] })
     case 'combat': {
       const { attacker, defender } = event.forecast
       return say('combat', {

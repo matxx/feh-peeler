@@ -844,6 +844,7 @@ export default () => ({
       effective: 'Effective',
       potent: '+ {n}%',
       cooldown: 'Special {before} → {after}',
+      savior: '{name} takes the place of {ally} (Savior)',
       incomplete: 'This result may be wrong: {n} effect(s) not simulated',
     },
     missingEffects: '{n} effect(s) not simulated',
@@ -857,6 +858,7 @@ export default () => ({
         enemy: 'Turn {turn} - enemy phase',
       },
       moved: '{name} moves from {from} to {to}',
+      savior: '{name} takes the place of {ally} (Savior)',
       combat: '{attacker} ({attackerHp} HP) attacks {foe} ({foeHp} HP)',
       stats: {
         bonus: '{name} gets {stats}',
