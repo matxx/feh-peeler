@@ -1,0 +1,159 @@
+<template>
+  <v-card
+    class="mb-3"
+    data-test="forecast"
+  >
+    <v-row no-gutters>
+      <v-col
+        v-for="side in sides"
+        :key="side.id"
+        cols="6"
+        class="pa-2 text-center"
+        :class="`bg-${TEAM_COLORS[side.team]}`"
+      >
+        <div class="text-body-2 text-truncate">{{ side.name }}</div>
+        <div>
+          <span class="text-body-1">{{ side.hpBefore }}</span>
+          <v-icon size="small">mdi-arrow-right-thin</v-icon>
+          <span class="text-h5">{{ side.hpAfter }}</span>
+        </div>
+        <div>
+          <span v-if="side.aoeDamage !== null">{{ side.aoeDamage }} + </span>
+          <span v-if="side.damage === null">-</span>
+          <span v-else>
+            {{ side.damage
+            }}<template v-if="side.strikes > 1">×{{ side.strikes }}</template>
+          </span>
+          <v-chip
+            v-if="side.potent"
+            size="x-small"
+            class="ml-1"
+          >
+            {{ t('battleSimulator.forecast.potent', { n: side.potent }) }}
+          </v-chip>
+        </div>
+        <div class="text-caption">
+          <span v-if="side.triangle === 1">▲</span>
+          <span v-if="side.triangle === -1">▼</span>
+          <span v-if="side.effective">
+            {{ t('battleSimulator.forecast.effective') }}
+          </span>
+          <span v-if="side.cooldownBefore !== null">
+            {{
+              t('battleSimulator.forecast.cooldown', {
+                before: side.cooldownBefore,
+                after: side.cooldownAfter,
+              })
+            }}
+          </span>
+        </div>
+      </v-col>
+    </v-row>
+
+    <v-card-text class="pa-2">
+      <v-table density="compact">
+        <tbody>
+          <tr
+            v-for="stat in COMBAT_STATS"
+            :key="stat"
+          >
+            <td class="text-right">
+              {{ forecast.attacker.combatStats[stat] }}
+            </td>
+            <th
+              scope="row"
+              class="text-center"
+            >
+              {{ t(`battleSimulator.stats.${stat}`) }}
+            </th>
+            <td>{{ forecast.defender.combatStats[stat] }}</td>
+          </tr>
+        </tbody>
+      </v-table>
+
+      <div class="d-flex flex-wrap ga-1 mt-2">
+        <v-chip
+          v-for="(strike, index) in forecast.sequence"
+          :key="index"
+          size="small"
+          :color="
+            TEAM_COLORS[strike.by === attacker.id ? attacker.team : foe.team]
+          "
+          variant="flat"
+        >
+          <v-icon
+            v-if="strike.special"
+            start
+            size="small"
+          >
+            mdi-star-four-points
+          </v-icon>
+          <v-icon
+            v-if="strike.shield"
+            start
+            size="small"
+          >
+            mdi-shield
+          </v-icon>
+          {{ strike.damage }}
+        </v-chip>
+      </div>
+
+      <v-alert
+        v-if="missing.length > 0"
+        type="warning"
+        variant="tonal"
+        density="compact"
+        class="mt-2"
+      >
+        <details>
+          <summary>
+            {{
+              t('battleSimulator.forecast.incomplete', { n: missing.length })
+            }}
+          </summary>
+          <ul class="pl-4">
+            <li
+              v-for="(effect, index) in missing"
+              :key="index"
+              class="text-caption"
+            >
+              <b>{{ effect.skill }}</b>
+              : {{ effect.text }}
+            </li>
+          </ul>
+        </details>
+      </v-alert>
+    </v-card-text>
+  </v-card>
+</template>
+
+<script setup lang="ts">
+import {
+  COMBAT_STATS,
+  type CombatForecast,
+  type UnitState,
+} from 'feh-battle-simulator'
+
+import { TEAM_COLORS } from '~/utils/data/battle-simulator'
+
+const { t } = useI18n()
+const props = defineProps<{
+  forecast: CombatForecast
+  attacker: UnitState
+  foe: UnitState
+}>()
+
+const sides = computed(() => [
+  {
+    ...props.forecast.attacker,
+    name: props.attacker.name,
+    team: props.attacker.team,
+  },
+  { ...props.forecast.defender, name: props.foe.name, team: props.foe.team },
+])
+// "map" : no direct effect on this combat
+const missing = computed(() =>
+  props.forecast.ignored.filter((effect) => effect.kind !== 'map'),
+)
+</script>

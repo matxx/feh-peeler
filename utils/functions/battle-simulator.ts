@@ -1,0 +1,193 @@
+import {
+  TERRAINS,
+  type Action,
+  type BattleMap,
+  type BattleSetup,
+  type MoveType,
+  type Position,
+  type Reach,
+  type SkillSet,
+  type Team,
+  type Terrain,
+} from 'feh-battle-simulator'
+
+import {
+  MAP_HEIGHT,
+  MAP_SIZE_MAX,
+  MAP_SIZE_MIN,
+  MAP_WIDTH,
+  TEAMS,
+  TEAM_ENEMY,
+  TEAM_PLAYER,
+  type IFighter,
+  type IPayloadToSaveV1,
+  type Target,
+} from '~/utils/types/battle-simulator'
+
+export const isSamePosition = (a?: Position | null, b?: Position | null) =>
+  !!a && !!b && a.x === b.x && a.y === b.y
+
+export const getDistance = (a: Position, b: Position) =>
+  Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+
+export function createMap(width = MAP_WIDTH, height = MAP_HEIGHT): BattleMap {
+  return resizeMap({ width: 0, height: 0, terrain: [] }, width, height)
+}
+
+// new spaces are plains
+export function resizeMap(
+  map: BattleMap,
+  width: number,
+  height: number,
+): BattleMap {
+  return {
+    width,
+    height,
+    terrain: Array.from({ length: height }, (_row, y) =>
+      Array.from(
+        { length: width },
+        (_space, x): Terrain => map.terrain[y]?.[x] ?? 'plain',
+      ),
+    ),
+  }
+}
+
+export function canStandOn(
+  map: BattleMap,
+  { x, y }: Position,
+  moveType: MoveType,
+): boolean {
+  const terrain = map.terrain[y]?.[x]
+  return !!terrain && TERRAINS[terrain].cost[moveType] !== null
+}
+
+// player units start at the bottom, foes at the top
+export function getStartPosition(
+  map: BattleMap,
+  team: Team,
+  moveType: MoveType,
+  taken: Position[],
+): Position | undefined {
+  for (let row = 0; row < map.height; row++) {
+    const y = team === TEAM_PLAYER ? row : map.height - 1 - row
+    for (let x = 0; x < map.width; x++) {
+      const position = { x, y }
+      if (
+        canStandOn(map, position, moveType) &&
+        !taken.some((p) => isSamePosition(p, position))
+      )
+        return position
+    }
+  }
+  return undefined
+}
+
+export function isSameSkillSet(a: SkillSet, b: SkillSet): boolean {
+  const entries = (set: SkillSet) =>
+    Object.entries(set)
+      .filter(([, id]) => !!id)
+      .map(([slot, id]) => `${slot}:${id}`)
+      .sort()
+      .join()
+  return entries(a) === entries(b)
+}
+
+export function toBattleSetup(
+  map: BattleMap,
+  fighters: IFighter[],
+): BattleSetup {
+  const team = (name: Team) =>
+    fighters
+      .filter((fighter) => fighter.team === name)
+      .map(({ id, heroId, skills, position }) => ({
+        id,
+        heroId,
+        skills,
+        position,
+      }))
+  return { map, player: team(TEAM_PLAYER), enemy: team(TEAM_ENEMY) }
+}
+
+// the spaces from where a unit can reach a target
+export function getOrigins(reach: Reach, target: Target): Position[] {
+  switch (target.type) {
+    case 'attack':
+      return reach.attacks.find((a) => a.target === target.unit)?.from ?? []
+    case 'assist':
+      return reach.assists.find((a) => a.target === target.unit)?.from ?? []
+    case 'break':
+      return (
+        reach.breaks.find((b) => isSamePosition(b.at, target.at))?.from ?? []
+      )
+  }
+}
+
+// from the space already chosen when possible, else the nearest one
+export function chooseOrigin(
+  origins: Position[],
+  planned: Position,
+  current: Position,
+): Position | undefined {
+  return (
+    origins.find((p) => isSamePosition(p, planned)) ??
+    [...origins].sort(
+      (a, b) => getDistance(a, current) - getDistance(b, current),
+    )[0]
+  )
+}
+
+export function toAction(
+  unit: string,
+  to: Position,
+  target: Target | null,
+): Action {
+  switch (target?.type) {
+    case 'attack':
+    case 'assist':
+      return { type: target.type, unit, target: target.unit, to }
+    case 'break':
+      return { type: 'break', unit, at: target.at, to }
+    default:
+      return { type: 'move', unit, to }
+  }
+}
+
+// throws when the data is not a valid payload
+export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
+  if (data?.version !== 1) throw new Error('unknown version')
+
+  const { map, fighters } = data
+  const isSize = (size: unknown) =>
+    Number.isInteger(size) &&
+    (size as number) >= MAP_SIZE_MIN &&
+    (size as number) <= MAP_SIZE_MAX
+  if (
+    !isSize(map?.width) ||
+    !isSize(map.height) ||
+    !Array.isArray(map.terrain) ||
+    map.terrain.length !== map.height ||
+    map.terrain.some(
+      (row) =>
+        !Array.isArray(row) ||
+        row.length !== map.width ||
+        row.some((terrain) => !Object.hasOwn(TERRAINS, terrain)),
+    )
+  )
+    throw new Error('invalid map')
+  if (
+    !Array.isArray(fighters) ||
+    fighters.some(
+      (fighter) =>
+        typeof fighter?.id !== 'string' ||
+        typeof fighter.heroId !== 'string' ||
+        !TEAMS.includes(fighter.team) ||
+        !Number.isInteger(fighter.position?.x) ||
+        !Number.isInteger(fighter.position?.y) ||
+        typeof fighter.skills !== 'object' ||
+        fighter.skills === null,
+    )
+  )
+    throw new Error('invalid fighters')
+
+  return data
+}

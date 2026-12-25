@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest'
+import type { Reach } from 'feh-battle-simulator'
+
+import {
+  chooseOrigin,
+  createMap,
+  getOrigins,
+  getStartPosition,
+  isSameSkillSet,
+  parsePayload,
+  resizeMap,
+  toAction,
+  toBattleSetup,
+} from '~/utils/functions/battle-simulator'
+import type { IFighter, IPayloadToSaveV1 } from '~/utils/types/battle-simulator'
+import type { UnitId } from '~/utils/types/units'
+
+const fighter = (id: string, team: 'player' | 'enemy'): IFighter => ({
+  id,
+  team,
+  heroId: 'PID_test' as UnitId,
+  skills: {},
+  position: { x: 0, y: 0 },
+})
+
+describe('map', () => {
+  it('keeps the terrain when its size changes', () => {
+    const map = createMap(3, 3)
+    map.terrain[1]![2] = 'forest'
+    const larger = resizeMap(map, 4, 4)
+    expect(larger.terrain[1]).toEqual(['plain', 'plain', 'forest', 'plain'])
+    expect(larger.terrain).toHaveLength(4)
+    expect(resizeMap(larger, 2, 2).terrain).toEqual([
+      ['plain', 'plain'],
+      ['plain', 'plain'],
+    ])
+  })
+
+  it('places a team on its side, where the unit can stand', () => {
+    const map = createMap()
+    map.terrain[0]![0] = 'mountain'
+    const taken = [{ x: 1, y: 0 }]
+    const start = (...args: ['player' | 'enemy', 'Infantry' | 'Flying']) =>
+      getStartPosition(map, ...args, taken)
+    expect(start('player', 'Infantry')).toEqual({ x: 2, y: 0 })
+    expect(start('player', 'Flying')).toEqual({ x: 0, y: 0 })
+    expect(start('enemy', 'Infantry')).toEqual({ x: 0, y: 7 })
+  })
+})
+
+it('compares skills whatever their order, without the empty slots', () => {
+  expect(
+    isSameSkillSet(
+      { weapon: 'a', assist: 'b' },
+      { assist: 'b', special: undefined, weapon: 'a' },
+    ),
+  ).toBe(true)
+  expect(isSameSkillSet({ weapon: 'a' }, { weapon: 'b' })).toBe(false)
+})
+
+it('splits the fighters into two teams', () => {
+  const setup = toBattleSetup(createMap(), [
+    fighter('a', 'player'),
+    fighter('b', 'enemy'),
+  ])
+  expect(setup.player.map((u) => u.id)).toEqual(['a'])
+  expect(setup.enemy.map((u) => u.id)).toEqual(['b'])
+})
+
+describe('target', () => {
+  const near = { x: 0, y: 1 }
+  const far = { x: 3, y: 3 }
+  const reach: Reach = {
+    movement: 2,
+    moves: [],
+    attacks: [{ target: 'foe', from: [far, near] }],
+    assists: [],
+    breaks: [{ at: { x: 5, y: 5 }, from: [far] }],
+  }
+
+  it('finds from where it can be reached', () => {
+    expect(getOrigins(reach, { type: 'attack', unit: 'foe' })).toHaveLength(2)
+    expect(getOrigins(reach, { type: 'assist', unit: 'foe' })).toEqual([])
+    expect(getOrigins(reach, { type: 'break', at: { x: 5, y: 5 } })).toEqual([
+      far,
+    ])
+  })
+
+  it('keeps the space already chosen, else takes the nearest', () => {
+    const current = { x: 0, y: 0 }
+    expect(chooseOrigin([far, near], far, current)).toEqual(far)
+    expect(chooseOrigin([far, near], current, current)).toEqual(near)
+    expect(chooseOrigin([], current, current)).toBeUndefined()
+  })
+
+  it('makes the action', () => {
+    expect(toAction('a', near, null)).toEqual({
+      type: 'move',
+      unit: 'a',
+      to: near,
+    })
+    expect(toAction('a', near, { type: 'assist', unit: 'b' })).toEqual({
+      type: 'assist',
+      unit: 'a',
+      target: 'b',
+      to: near,
+    })
+  })
+})
+
+describe('saved data', () => {
+  const payload = (): IPayloadToSaveV1 => ({
+    version: 1,
+    map: createMap(),
+    fighters: [fighter('a', 'player')],
+  })
+
+  it('accepts what the page saves', () => {
+    const data = JSON.parse(JSON.stringify(payload()))
+    expect(parsePayload(data)).toEqual(payload())
+  })
+
+  it.each([
+    ['version', { version: 2 }],
+    ['map', { map: { width: 6, height: 8, terrain: [] } }],
+    ['terrain', { map: { ...createMap(3, 3), terrain: [['a'], [], []] } }],
+    ['fighters', { fighters: [{ id: 'a' }] }],
+  ])('refuses another %s', (_name, change) => {
+    expect(() =>
+      parsePayload({ ...payload(), ...change } as IPayloadToSaveV1),
+    ).toThrow()
+  })
+})

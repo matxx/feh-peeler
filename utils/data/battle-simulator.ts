@@ -1,0 +1,37 @@
+import type { Team, Terrain } from 'feh-battle-simulator'
+
+export const TERRAIN_COLORS: Record<Terrain, string> = {
+  plain: 'bg-light-green-lighten-3',
+  forest: 'bg-green-darken-1',
+  trench: 'bg-brown-lighten-3',
+  mountain: 'bg-brown-darken-1',
+  water: 'bg-blue-lighten-2',
+  wall: 'bg-grey-darken-3',
+  breakable: 'bg-grey-lighten-1',
+  breakable_2: 'bg-grey',
+  defensive: 'bg-amber-lighten-3',
+  defensive_forest: 'bg-green-darken-1',
+  defensive_trench: 'bg-brown-lighten-3',
+}
+
+export const TERRAIN_ICONS: Partial<Record<Terrain, string>> = {
+  forest: 'mdi-pine-tree',
+  trench: 'mdi-dots-grid',
+  mountain: 'mdi-image-filter-hdr',
+  water: 'mdi-waves',
+  wall: 'mdi-wall',
+  breakable: 'mdi-numeric-1-box-outline',
+  breakable_2: 'mdi-numeric-2-box-outline',
+  defensive: 'mdi-shield-outline',
+  defensive_forest: 'mdi-shield',
+  defensive_trench: 'mdi-shield',
+}
+
+export const TEAM_COLORS: Record<Team, string> = {
+  player: 'blue-darken-2',
+  enemy: 'red-darken-2',
+}
+export const TEAM_TEXT_COLORS: Record<Team, string> = {
+  player: 'text-blue-darken-3',
+  enemy: 'text-red-darken-3',
+}

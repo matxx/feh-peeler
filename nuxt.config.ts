@@ -250,6 +250,15 @@ export default defineNuxtConfig({
     // },
   },
 
+  vite: {
+    server: {
+      fs: {
+        // linked by npm, outside of this repo
+        allow: ['../feh-battle-simulator/dist'],
+      },
+    },
+  },
+
   compatibilityDate: '2026-02-05',
   nitro: {
     preset: 'cloudflare_module',

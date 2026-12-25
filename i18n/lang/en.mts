@@ -370,6 +370,7 @@ export default () => ({
       'score-calc': 'Score Calculator',
       'catalog-of-heroes': 'Catalog of Heroes',
       'arena-tickets': 'Arena Tickets',
+      'battle-simulator': 'Battle Simulator',
 
       skills: 'Skills',
       'skills-lists': 'Skills Ratings',
@@ -390,6 +391,8 @@ export default () => ({
       'catalog-of-heroes': 'check which heroes you are missing',
       'arena-tickets':
         'odds of getting the skills/units you want\nin 4★ SR / 4★ SHSR pools',
+
+      'battle-simulator': 'make two teams, draw a map and play the turns',
 
       skills: 'compare/filter/sort skills',
       'skills-lists': 'compare skills ratings, restrictions, effects',
@@ -769,6 +772,110 @@ export default () => ({
     tipForNewPlayers: {
       title: 'Tip for new players :',
       text: 'Units that you have never seen in a fight appear with a question mark at the end of your catalog. If you have a lot of them, it is almost impossible to use this page. First, try to clear up all your story missions and all paralogues (normal difficulty is enough). You should then have unlocked most of the units as shadows in your catalog. You can now work out which units you have never seen and where to find them.',
+    },
+  },
+
+  battleSimulator: {
+    confirmReset: 'Your teams and your map will be lost, are you sure ?',
+    noData: 'The data needed for the battles could not be loaded.',
+    start: 'Start the battle',
+    edit: 'Edit teams & map',
+    undo: 'Undo',
+    endPhase: 'End phase',
+
+    addUnit: 'Add a hero',
+    remove: 'Remove',
+    skills: 'Skills',
+    placeUnits: 'Place units',
+    noFreeSpace: 'There is no free space for this hero on the map.',
+    misplaced: 'These heroes cannot stand on their space: {names}',
+    width: 'Width',
+    height: 'Height',
+
+    help: {
+      place: 'Select a hero, then click the space where it should start.',
+      paint: 'Click the spaces to change their terrain.',
+      play: 'Click a hero to see where it can go. Click a foe to see what it threatens.',
+      canto: 'Canto: choose a space, or stay here.',
+    },
+
+    teams: {
+      player: 'Player',
+      enemy: 'Enemy',
+    },
+    kits: {
+      weapon: { label: 'Weapon', help: 'Only its PRF weapon' },
+      prfs: { label: 'PRFs', help: 'All its PRF skills' },
+      base: { label: 'Base', help: 'The skills it comes with' },
+    },
+    stats: {
+      hp: 'HP',
+      atk: 'Atk',
+      spd: 'Spd',
+      def: 'Def',
+      res: 'Res',
+    },
+    terrains: {
+      plain: 'Plain',
+      forest: 'Forest',
+      trench: 'Trench',
+      mountain: 'Mountain',
+      water: 'Water',
+      wall: 'Wall',
+      breakable: 'Breakable (1 hit)',
+      breakable_2: 'Breakable (2 hits)',
+      defensive: 'Defensive',
+      defensive_forest: 'Defensive forest',
+      defensive_trench: 'Defensive trench',
+    },
+    vein: 'Divine Vein ({name})',
+    cooldown: 'Special',
+    acted: 'Has acted',
+
+    actions: {
+      attack: 'Attack {name}',
+      assist: 'Help {name}',
+      break: 'Break',
+      move: 'Move here',
+      wait: 'Wait',
+      stay: 'Stay here',
+    },
+    forecast: {
+      effective: 'Effective',
+      potent: '+ {n}%',
+      cooldown: 'Special {before} → {after}',
+      incomplete: 'This result may be wrong: {n} effect(s) not simulated',
+    },
+    missingEffects: '{n} effect(s) not simulated',
+    missingEffectsHelp:
+      'The simulator does not know these parts of the skills:',
+
+    log: {
+      title: 'History',
+      phase: {
+        player: 'Turn {turn} - player phase',
+        enemy: 'Turn {turn} - enemy phase',
+      },
+      moved: '{name} moves from {from} to {to}',
+      combat: '{attacker} ({attackerHp} HP) attacks {foe} ({foeHp} HP)',
+      stats: {
+        bonus: '{name} gets {stats}',
+        penalty: '{name} gets {stats}',
+        great_talent: '{name} gets {stats} (Great Talent)',
+      },
+      status: '{name} gets {status}',
+      hpChanged: '{name}: {from} → {to} HP',
+      cooldownChanged: '{name}: Special {from} → {to}',
+      cleansed: '{name} loses penalties',
+      transformed: '{name} transforms',
+      reverted: '{name} reverts',
+      canto: '{name} can move again (Canto)',
+      assist: '{name} helps {target}',
+      anotherAction: '{name} can act again',
+      broken: '{by} hits the structure in {at}',
+      vein: '{by} applies Divine Vein ({vein}) on {n} space(s)',
+      veinBroken: '{by} destroys Divine Vein ({vein}) in {at}',
+      defeated: '{name} is defeated',
     },
   },
 

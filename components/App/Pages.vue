@@ -90,6 +90,7 @@ const COLUMNS = [
     { isItem: true, link: 'score-calc' },
     { isItem: true, link: 'catalog-of-heroes' },
     { isItem: true, link: 'arena-tickets' },
+    { isItem: true, link: 'battle-simulator' },
   ],
   [
     { isSubheader: true, text: t('home.subheader.events') },

@@ -16,6 +16,13 @@ npm install
 
 2. Create an `.env` file as shown in `.env.example`
 
+### Battle simulator
+
+The page `/battle-simulator` needs two other projects, cloned next to this one:
+
+1. `feh-battle-simulator`, the engine, linked by npm: build it with `npm install && npm run build` before `npm install` here
+2. `feh-skill-effects`, the effects of the skills: export them, then launch `./bin/copy_skill_effects.sh`
+
 ## Development Server
 
 Start the development server on `http://localhost:3000`:

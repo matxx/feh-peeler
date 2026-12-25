@@ -31,3 +31,6 @@ logs
 
 # Sentry Config File
 .env.sentry-build-plugin
+
+# Copied by bin/copy_skill_effects.sh
+public/skill-effects.min.json

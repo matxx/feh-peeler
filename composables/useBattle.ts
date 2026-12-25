@@ -1,0 +1,187 @@
+import type {
+  Action,
+  BattleEvent,
+  BattleSetup,
+  BattleState,
+  Engine,
+  Position,
+} from 'feh-battle-simulator'
+import { IllegalActionError } from 'feh-battle-simulator'
+
+import type { Target } from '~/utils/types/battle-simulator'
+import {
+  chooseOrigin,
+  getOrigins,
+  isSamePosition,
+  toAction,
+} from '~/utils/functions/battle-simulator'
+
+interface Step {
+  state: BattleState
+  events: BattleEvent[]
+}
+
+// a battle under way : its states, and what the player is about to do
+export default function useBattle(engine: Ref<Engine | undefined>) {
+  const steps = shallowRef<Step[]>([])
+  const errorMessage = ref<string>()
+
+  const state = computed(() => steps.value.at(-1)?.state)
+  const canUndo = computed(() => steps.value.length > 1)
+
+  const selectedId = ref<string>()
+  const planned = ref<Position>()
+  const target = ref<Target | null>(null)
+
+  const selected = computed(() =>
+    state.value?.units.find((u) => u.id === selectedId.value && u.hp > 0),
+  )
+  const isPlayable = computed(() => {
+    if (!state.value || !selected.value) return false
+    if (state.value.canto) return state.value.canto.unit === selected.value.id
+    return selected.value.team === state.value.phase && !selected.value.acted
+  })
+  const reach = computed(() =>
+    engine.value && state.value && selected.value
+      ? engine.value.reach(state.value, selected.value.id)
+      : undefined,
+  )
+  const forecast = computed(() => {
+    if (!engine.value || !state.value || !selected.value || !planned.value)
+      return
+    if (target.value?.type !== 'attack') return
+
+    return engine.value.preview(state.value, {
+      type: 'attack',
+      unit: selected.value.id,
+      target: target.value.unit,
+      to: planned.value,
+    })
+  })
+
+  function select(id?: string) {
+    selectedId.value = id
+    target.value = null
+    planned.value = selected.value && { ...selected.value.position }
+  }
+
+  // rules of the game which forbid something are told, everything else is a bug
+  function attempt(run: () => Step): Step | undefined {
+    errorMessage.value = undefined
+    try {
+      return run()
+    } catch (error) {
+      if (!(error instanceof IllegalActionError)) throw error
+      errorMessage.value = error.message
+    }
+  }
+
+  function start(setup: BattleSetup): boolean {
+    const step = attempt(() => engine.value!.createBattle(setup))
+    if (!step) return false
+
+    steps.value = [step]
+    select()
+    return true
+  }
+  function stop() {
+    steps.value = []
+    errorMessage.value = undefined
+    select()
+  }
+
+  function play(action: Action) {
+    const step = attempt(() => engine.value!.apply(state.value!, action))
+    if (!step) return
+
+    steps.value = [...steps.value, step]
+    select(step.state.canto?.unit)
+  }
+  function confirm() {
+    if (!isPlayable.value || !planned.value) return
+
+    play(toAction(selected.value!.id, { ...planned.value }, target.value))
+  }
+  function endPhase() {
+    play({ type: 'end_phase' })
+  }
+  function undo() {
+    if (!canUndo.value) return
+
+    steps.value = steps.value.slice(0, -1)
+    errorMessage.value = undefined
+    select(state.value?.canto?.unit)
+  }
+
+  function aim(newTarget: Target): boolean {
+    if (!isPlayable.value || !reach.value) return false
+
+    const origin = chooseOrigin(
+      getOrigins(reach.value, newTarget),
+      planned.value!,
+      selected.value!.position,
+    )
+    if (!origin) return false
+
+    planned.value = origin
+    target.value = newTarget
+    return true
+  }
+
+  function clickSpace(at: Position) {
+    if (!state.value) return
+
+    // the selected unit is drawn where it is about to go
+    const there = state.value.units.find(
+      (u) =>
+        u.hp > 0 &&
+        isSamePosition(
+          u.id === selectedId.value ? planned.value : u.position,
+          at,
+        ),
+    )
+    if (there && there.id === selectedId.value) {
+      if (target.value) target.value = null
+      else if (!state.value.canto) select()
+      return
+    }
+    if (there) {
+      const type = there.team === selected.value?.team ? 'assist' : 'attack'
+      if (aim({ type, unit: there.id })) return
+      // Canto has to end first
+      if (!state.value.canto) select(there.id)
+      return
+    }
+    if (aim({ type: 'break', at })) return
+    if (
+      isPlayable.value &&
+      reach.value?.moves.some(({ to }) => isSamePosition(to, at))
+    ) {
+      planned.value = { ...at }
+      target.value = null
+      return
+    }
+    if (!state.value.canto) select()
+  }
+
+  return {
+    steps,
+    state,
+    errorMessage,
+
+    selected,
+    planned,
+    target,
+    isPlayable,
+    reach,
+    forecast,
+
+    start,
+    stop,
+    confirm,
+    endPhase,
+    canUndo,
+    undo,
+    clickSpace,
+  }
+}
