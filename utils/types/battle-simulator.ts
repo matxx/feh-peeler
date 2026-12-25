@@ -1,5 +1,6 @@
 import type {
   BattleMap,
+  Build,
   KitName,
   Position,
   SkillSet,
@@ -46,6 +47,8 @@ export interface IFighter {
   team: Team
   heroId: UnitId
   skills: SkillSet
+  // neutral without merges when absent
+  build?: Build
   position: Position
 }
 

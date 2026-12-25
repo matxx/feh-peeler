@@ -785,7 +785,14 @@ export default () => ({
 
     addUnit: 'Add a hero',
     remove: 'Remove',
-    skills: 'Skills',
+    skills: 'Build & skills',
+    build: {
+      merges: 'Merges',
+      dragonflowers: 'Dragonflowers',
+      traits: 'Boon & bane',
+      neutral: 'Neutral',
+      ascended: 'Ascended boon',
+    },
     placeUnits: 'Place units',
     noFreeSpace: 'There is no free space for this hero on the map.',
     misplaced: 'These heroes cannot stand on their space: {names}',

@@ -258,6 +258,7 @@
               @select="selectFighter(fighter.id)"
               @remove="removeFighter(fighter.id)"
               @update:skills="fighter.skills = $event"
+              @update:build="fighter.build = $event"
             />
           </v-col>
         </template>
@@ -269,7 +270,13 @@
 <script setup lang="ts">
 import range from 'lodash-es/range'
 import { v4 as uuidv4 } from 'uuid'
-import type { BattleMap, Position, Team, Terrain } from 'feh-battle-simulator'
+import {
+  buildError,
+  type BattleMap,
+  type Position,
+  type Team,
+  type Terrain,
+} from 'feh-battle-simulator'
 
 import type { IToken, Mark } from '~/components/BattleSim/Board.vue'
 import type { UnitId } from '~/utils/types/units'
@@ -527,7 +534,7 @@ function updateData(data: IPayloadToSaveV1) {
   selectedFighterId.value = undefined
 }
 
-// units or skills which are no more in the data
+// units or skills which are no more in the data, builds which are not allowed
 watch(
   [database, fighters],
   () => {
@@ -539,6 +546,11 @@ watch(
       Object.values(fighter.skills).every((id) => skills.has(id))
     if (!fighters.value.every(isKnown))
       fighters.value = fighters.value.filter(isKnown)
+    fighters.value.forEach((fighter) => {
+      const hero = heroes.get(fighter.heroId)
+      if (hero && fighter.build && buildError(hero, fighter.build))
+        fighter.build = undefined
+    })
   },
   { immediate: true, flush: 'sync' },
 )

@@ -6,9 +6,11 @@ import {
   createMap,
   getOrigins,
   getStartPosition,
+  getTraits,
   isSameSkillSet,
   parsePayload,
   resizeMap,
+  setTraits,
   toAction,
   toBattleSetup,
 } from '~/utils/functions/battle-simulator'
@@ -108,6 +110,21 @@ describe('target', () => {
   })
 })
 
+describe('boon and bane', () => {
+  it('are chosen and cleared together', () => {
+    const build = setTraits({ merges: 2 }, 'atk/def')
+    expect(build).toEqual({ merges: 2, boon: 'atk', bane: 'def' })
+    expect(getTraits(build)).toBe('atk/def')
+    expect(setTraits(build, null)).toEqual({ merges: 2 })
+    expect(getTraits({ merges: 2 })).toBeNull()
+  })
+
+  it('remove an ascended boon on the same stat', () => {
+    expect(setTraits({ ascended: 'atk' }, 'atk/def').ascended).toBeUndefined()
+    expect(setTraits({ ascended: 'spd' }, 'atk/def').ascended).toBe('spd')
+  })
+})
+
 describe('saved data', () => {
   const payload = (): IPayloadToSaveV1 => ({
     version: 1,
@@ -125,6 +142,7 @@ describe('saved data', () => {
     ['map', { map: { width: 6, height: 8, terrain: [] } }],
     ['terrain', { map: { ...createMap(3, 3), terrain: [['a'], [], []] } }],
     ['fighters', { fighters: [{ id: 'a' }] }],
+    ['build', { fighters: [{ ...fighter('a', 'player'), build: 'a' }] }],
   ])('refuses another %s', (_name, change) => {
     expect(() =>
       parsePayload({ ...payload(), ...change } as IPayloadToSaveV1),

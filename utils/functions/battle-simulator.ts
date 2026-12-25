@@ -1,12 +1,15 @@
 import {
+  STATS,
   TERRAINS,
   type Action,
   type BattleMap,
   type BattleSetup,
+  type Build,
   type MoveType,
   type Position,
   type Reach,
   type SkillSet,
+  type Stat,
   type Team,
   type Terrain,
 } from 'feh-battle-simulator'
@@ -92,6 +95,25 @@ export function isSameSkillSet(a: SkillSet, b: SkillSet): boolean {
   return entries(a) === entries(b)
 }
 
+// a boon always comes with a bane: they are chosen together, as "atk/def"
+export const TRAITS = STATS.flatMap((boon) =>
+  STATS.filter((bane) => bane !== boon).map((bane) => `${boon}/${bane}`),
+)
+
+export const getTraits = ({ boon, bane }: Build) =>
+  boon && bane ? `${boon}/${bane}` : null
+
+export function setTraits(build: Build, traits: string | null): Build {
+  const { boon: _boon, bane: _bane, ascended, ...others } = build
+  const [boon, bane] = (traits?.split('/') ?? []) as Stat[]
+  return {
+    ...others,
+    ...(boon && bane && { boon, bane }),
+    // never the same stat as the boon
+    ...(ascended && ascended !== boon && { ascended }),
+  }
+}
+
 export function toBattleSetup(
   map: BattleMap,
   fighters: IFighter[],
@@ -99,10 +121,11 @@ export function toBattleSetup(
   const team = (name: Team) =>
     fighters
       .filter((fighter) => fighter.team === name)
-      .map(({ id, heroId, skills, position }) => ({
+      .map(({ id, heroId, skills, build, position }) => ({
         id,
         heroId,
         skills,
+        build,
         position,
       }))
   return { map, player: team(TEAM_PLAYER), enemy: team(TEAM_ENEMY) }
@@ -184,7 +207,9 @@ export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
         !Number.isInteger(fighter.position?.x) ||
         !Number.isInteger(fighter.position?.y) ||
         typeof fighter.skills !== 'object' ||
-        fighter.skills === null,
+        fighter.skills === null ||
+        !['object', 'undefined'].includes(typeof fighter.build) ||
+        fighter.build === null,
     )
   )
     throw new Error('invalid fighters')
