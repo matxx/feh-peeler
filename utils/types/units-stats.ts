@@ -60,7 +60,7 @@ export interface IUnitStat {
 
   // base vector ID: selects the growth vectors, so the levels where the stats increase
   // (missing in older data)
-  bv_id?: number
+  bv_id?: number | null
 
   level40_hp: number
   level40_atk: number

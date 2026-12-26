@@ -1,3 +1,5 @@
+import isNil from 'lodash-es/isNil'
+
 // copy of files/assets/Common/SRPG/Grow.json from feh-assets-json
 // (on the wiki: https://feheroes.fandom.com/wiki/Module:StatTable/data)
 import growthVectors from '~/utils/data/growth-vectors.json'
@@ -68,7 +70,7 @@ function growthAtLevel(
   neutralLevel1Stat5Stars: number,
   appliedRate: number,
   level: number,
-  bvId: number | undefined,
+  bvId: number | null | undefined,
 ) {
   const growthValue = Math.floor((LEVEL_UPS * appliedRate) / 100)
 
@@ -76,7 +78,7 @@ function growthAtLevel(
   // same result for all growth vectors
   if (level > LEVEL_UPS) return growthValue
   // unknown growth vector: use the average growth
-  if (bvId === undefined) return Math.floor(((level - 1) * appliedRate) / 100)
+  if (isNil(bvId)) return Math.floor(((level - 1) * appliedRate) / 100)
 
   const id =
     3 * neutralLevel1Stat5Stars +

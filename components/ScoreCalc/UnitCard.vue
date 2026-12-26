@@ -460,6 +460,7 @@
 <script setup lang="ts">
 import max from 'lodash-es/max'
 import uniq from 'lodash-es/uniq'
+import isNil from 'lodash-es/isNil'
 import filter from 'lodash-es/filter'
 import compact from 'lodash-es/compact'
 import orderBy from 'lodash-es/orderBy'
@@ -583,7 +584,7 @@ const isLoaded = computed(
 const isClosable = computed(() => smAndDown.value)
 // w/o `bv_id`, stats are only known at levels 1 and 40
 const isLevelDisabled = computed(
-  () => !!unit.value && unitStat.value?.bv_id === undefined,
+  () => !!unit.value && isNil(unitStat.value?.bv_id),
 )
 const isBlessingDisabled = computed(() => !unit.value || !!unit.value.element)
 
