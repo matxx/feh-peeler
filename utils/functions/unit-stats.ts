@@ -64,6 +64,16 @@ export function neutralLevel1Stats(
   )
 }
 
+// the 3 stats which get +1 with the first merge of a neutral unit
+// (verified in the game, see the [IN-GAME] tests in test/utils/unitStats.test.ts)
+// (ties are resolved in the order HP > Atk > Spd > Def > Res)
+export function top3StatsAtLevel1(unitStat: IUnitStat): Stat[] {
+  // these are the same 3 stats for all rarities
+  return [...STATS]
+    .sort((a, b) => unitStat[`level1_${b}`] - unitStat[`level1_${a}`])
+    .slice(0, 3)
+}
+
 // points gained between level 1 and `level`
 function growthAtLevel(
   stat: Stat,

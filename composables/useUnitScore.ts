@@ -6,7 +6,10 @@ import compact from 'lodash-es/compact'
 import intersection from 'lodash-es/intersection'
 
 import { objectEntries, objectFromEntries } from '~/utils/functions/typeSafe'
-import { unitStatsAtLevel } from '~/utils/functions/unit-stats'
+import {
+  top3StatsAtLevel1,
+  unitStatsAtLevel,
+} from '~/utils/functions/unit-stats'
 import {
   SCORE_RARITY_CONSTANTS,
   DUEL_SKILL_SCORES,
@@ -113,7 +116,7 @@ export default function useUnitScore(
   })
 
   // neutral (no boon, no bane) units merged at least once
-  // get +1 on their 3 highest stats
+  // get +1 on their 3 highest stats at level 1, whatever their current level
   // https://feheroes.fandom.com/wiki/Merge_Allies
   const isNeutralAndMerged = computed(
     () =>
@@ -122,11 +125,9 @@ export default function useUnitScore(
       !unitInstance.value.bane,
   )
   const stats = computed(() => {
-    if (!isNeutralAndMerged.value) return rawStats.value
+    if (!unitStat.value || !isNeutralAndMerged.value) return rawStats.value
 
-    const top3Stats = [...STATS]
-      .sort((a, b) => rawStats.value[b] - rawStats.value[a])
-      .slice(0, 3)
+    const top3Stats = top3StatsAtLevel1(unitStat.value)
 
     return objectFromEntries(
       STATS.map((stat) => [
