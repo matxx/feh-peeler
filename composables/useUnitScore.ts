@@ -6,6 +6,7 @@ import compact from 'lodash-es/compact'
 import intersection from 'lodash-es/intersection'
 
 import { objectEntries, objectFromEntries } from '~/utils/functions/typeSafe'
+import { unitStatsAtLevel } from '~/utils/functions/unit-stats'
 import {
   SCORE_RARITY_CONSTANTS,
   DUEL_SKILL_SCORES,
@@ -15,7 +16,6 @@ import {
   MAX_LEVEL,
   MAX_RARITY,
   // MAX_MERGES,
-  GROWTH_RATE_DIFF,
   getEmptyUnitInstanceSkillSPs,
   type IUnitInstanceInScoreCalc,
   type ScoreContextOut,
@@ -25,17 +25,6 @@ import { BANE, BOON, STATS } from '~/utils/types/units-stats'
 import { MOVE_A } from '~/utils/types/moves'
 import { getEmptyUnitInstanceSkillIds } from '~/utils/types/units'
 import { SORTED_LEGENDARY_ELEMENTS } from '~/utils/types/elements'
-
-// https://feheroes.fandom.com/wiki/Stat_growth#General_level_up_formula
-const statAtLevel = (
-  statLevel1: number,
-  level: number,
-  rarity: number,
-  growthRate: number,
-) => {
-  const appliedGrowthRate = Math.floor(growthRate * (0.79 + 0.07 * rarity))
-  return statLevel1 + Math.floor(((level - 1) * appliedGrowthRate) / 100)
-}
 
 export default function useUnitScore(
   unitInstance: Ref<IUnitInstanceInScoreCalc>,
@@ -108,42 +97,20 @@ export default function useUnitScore(
     unit.value ? unit.value.bst + (hasSuperBoon.value ? 4 : 3) : 0,
   )
 
-  // TODO: stats are only correct at level40...
-  // implement the correct formulas, available at
-  // https://feheroes.fandom.com/wiki/module:StatTable?action=edit
-  // but needs to have BVIDs in the data...
-  // https://feheroes.fandom.com/wiki/Special:CargoTables/HeroBVIDs
-  const rawStats = computed(() =>
-    objectFromEntries(
-      STATS.map((stat) => {
-        if (!unitStat.value) return [stat, 0]
+  const rawStats = computed(() => {
+    if (!unitStat.value) {
+      return objectFromEntries(STATS.map((stat) => [stat, 0]))
+    }
 
-        let level1 = unitStat.value[`level1_${stat}`]
-        let growthRate = unitStat.value[`growth_rate_${stat}`]
-        if (unitInstance.value.boon === stat) {
-          level1 += 1
-          growthRate += GROWTH_RATE_DIFF
-        }
-        if (
-          unitInstance.value.bane === stat &&
-          unitInstance.value.merges === 0
-        ) {
-          level1 -= 1
-          growthRate -= GROWTH_RATE_DIFF
-        }
-
-        return [
-          stat,
-          statAtLevel(
-            level1,
-            unitInstance.value.level,
-            unitInstance.value.rarity,
-            growthRate,
-          ),
-        ]
-      }),
-    ),
-  )
+    const { level, rarity, merges, boon, bane } = unitInstance.value
+    return unitStatsAtLevel(unitStat.value, {
+      level,
+      rarity,
+      boon,
+      // merged units have no bane
+      bane: merges === 0 ? bane : null,
+    })
+  })
 
   // neutral (no boon, no bane) units merged at least once
   // get +1 on their 3 highest stats
@@ -448,6 +415,7 @@ export default function useUnitScore(
 
   return {
     unit,
+    unitStat,
     superBoons,
     superBanes,
 
