@@ -358,10 +358,11 @@ export default () => ({
     },
     title: {
       index: 'Home',
-      assets: 'Assets',
-      'sprite-sheets': 'Sprite Sheets',
-      'sprite-sheets-nested': 'Sprite Sheet (Nested)',
-      'skills-tree': 'Skills Tree',
+      'dev-assets': 'Assets',
+      'dev-sprite-sheets': 'Sprite Sheets',
+      'dev-sprite-sheets-nested': 'Sprite Sheet (Nested)',
+      'dev-skills-tree': 'Skills Tree',
+      'dev-unit-stats': 'Unit Stats (any level)',
 
       units: 'Units',
       'units-maximum-scores': 'Units By Max Scores',

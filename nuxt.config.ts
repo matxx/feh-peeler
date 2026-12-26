@@ -173,17 +173,17 @@ export default defineNuxtConfig({
     langDir: 'lang',
     customRoutes: 'config',
     pages: {
-      assets: {
-        // fr: '/assets',
-        en: '/assets',
+      'dev/assets': {
+        // fr: '/dev/assets',
+        en: '/dev/assets',
       },
-      'sprite-sheets': {
-        // fr: '/sprite-sheets',
-        en: '/sprite-sheets',
+      'dev/sprite-sheets': {
+        // fr: '/dev/sprite-sheets',
+        en: '/dev/sprite-sheets',
       },
-      'sprite-sheets-nested': {
-        // fr: '/sprite-sheets-nested',
-        en: '/sprite-sheets-nested',
+      'dev/sprite-sheets-nested': {
+        // fr: '/dev/sprite-sheets-nested',
+        en: '/dev/sprite-sheets-nested',
       },
 
       units: {

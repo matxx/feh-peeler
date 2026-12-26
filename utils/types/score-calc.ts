@@ -20,8 +20,6 @@ export const MAX_RARITY = 5
 export const MAX_LEVEL = 40
 export const MAX_MERGES = 10
 
-export const GROWTH_RATE_DIFF = 5
-
 export interface IUnitInstanceInScoreCalcV1 extends IUnitInstance {
   rarity: number
   level: number

@@ -73,10 +73,11 @@ const localePath = useLocalePath()
 const { xs } = useDisplay()
 
 const devLinks = [
-  { link: 'assets' },
-  { link: 'sprite-sheets' },
-  { link: 'sprite-sheets-nested' },
-  { link: 'skills-tree' },
+  { link: 'dev-assets' },
+  { link: 'dev-sprite-sheets' },
+  { link: 'dev-sprite-sheets-nested' },
+  { link: 'dev-skills-tree' },
+  { link: 'dev-unit-stats' },
 ]
 
 const COLUMNS = [

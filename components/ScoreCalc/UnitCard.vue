@@ -284,9 +284,8 @@
               :value="unitInstance.rarity"
               name="rarity"
             >
-              <v-number-input
+              <AppNumberInput
                 :model-value="unitInstance.rarity"
-                disabled
                 required
                 :min="1"
                 :max="MAX_RARITY"
@@ -310,9 +309,9 @@
               :value="unitInstance.level"
               name="level"
             >
-              <v-number-input
+              <AppNumberInput
                 :model-value="unitInstance.level"
-                disabled
+                :disabled="isLevelDisabled"
                 required
                 :min="1"
                 :max="MAX_LEVEL"
@@ -455,6 +454,7 @@
 <script setup lang="ts">
 import max from 'lodash-es/max'
 import uniq from 'lodash-es/uniq'
+import isNil from 'lodash-es/isNil'
 import filter from 'lodash-es/filter'
 import compact from 'lodash-es/compact'
 import orderBy from 'lodash-es/orderBy'
@@ -558,6 +558,7 @@ const {
   visibleFinalScore,
 
   superBoons,
+  unitStat,
   hasAccessToDuelSkill,
   needsDuelSkill,
 } = useUnitScore(toRef(props, 'unitInstance'), toRef(props, 'scoreContext'))
@@ -575,6 +576,10 @@ const isLoaded = computed(
 )
 
 const isClosable = computed(() => smAndDown.value)
+// w/o `bv_id`, stats are only known at levels 1 and 40
+const isLevelDisabled = computed(
+  () => !!unit.value && isNil(unitStat.value?.bv_id),
+)
 const isBlessingDisabled = computed(() => !unit.value || !!unit.value.element)
 
 const unitCode = computed(() =>
@@ -589,6 +594,22 @@ const showScoreTooltip = computed(() =>
 function updateUnit(key: keyof IUnitInstanceInScoreCalc, value: any) {
   emit('update-unit', { key, value })
 }
+
+// the level may have been set before selecting the unit, or come from a saved unit
+// (`unitStat` is only defined once the data is loaded: until then, keep the level)
+const isLevelInexact = computed(
+  () =>
+    !!unitStat.value &&
+    isNil(unitStat.value.bv_id) &&
+    ![1, MAX_LEVEL].includes(props.unitInstance.level),
+)
+watch(
+  isLevelInexact,
+  () => {
+    if (isLevelInexact.value) updateUnit('level', MAX_LEVEL)
+  },
+  { immediate: true },
+)
 
 function loadMaxScore() {
   if (!unit.value) return
