@@ -595,6 +595,22 @@ function updateUnit(key: keyof IUnitInstanceInScoreCalc, value: any) {
   emit('update-unit', { key, value })
 }
 
+// the level may have been set before selecting the unit, or come from a saved unit
+// (`unitStat` is only defined once the data is loaded: until then, keep the level)
+const isLevelInexact = computed(
+  () =>
+    !!unitStat.value &&
+    isNil(unitStat.value.bv_id) &&
+    ![1, MAX_LEVEL].includes(props.unitInstance.level),
+)
+watch(
+  isLevelInexact,
+  () => {
+    if (isLevelInexact.value) updateUnit('level', MAX_LEVEL)
+  },
+  { immediate: true },
+)
+
 function loadMaxScore() {
   if (!unit.value) return
 
