@@ -66,7 +66,7 @@
         <v-spacer />
         <BattleSimMissingEffects
           :database="database"
-          :skill-ids="Object.values(fighter.skills)"
+          :skill-ids="skillIds"
         />
       </div>
 
@@ -77,8 +77,18 @@
         <BattleSimBuild
           :build="build"
           :hero="database.hero(fighter.heroId)"
+          :database="database"
+          :taken-emblems="takenEmblems"
           class="mb-2"
           @update:build="$emit('update:build', $event)"
+        />
+        <BattleSimPartner
+          :fighter-id="fighter.id"
+          :support="support"
+          :items-for-partners="itemsForPartners"
+          :ranks="supportRanks"
+          class="mb-2"
+          @update:support="$emit('update:support', $event)"
         />
         <AppSelectSkill
           v-for="category in SKILL_CATEGORIES"
@@ -99,6 +109,7 @@
 <script setup lang="ts">
 import {
   STATS,
+  type AllySupport,
   type Build,
   type Database,
   type Engine,
@@ -106,6 +117,7 @@ import {
   type SkillSet,
   type Slot,
   type Stats,
+  type SupportRank,
 } from 'feh-battle-simulator'
 
 import { KITS, type IFighter } from '~/utils/types/battle-simulator'
@@ -123,6 +135,7 @@ const emit = defineEmits<{
   remove: []
   'update:skills': [skills: SkillSet]
   'update:build': [build: Build]
+  'update:support': [support?: AllySupport]
 }>()
 const props = defineProps<{
   fighter: IFighter
@@ -130,6 +143,11 @@ const props = defineProps<{
   engine: Engine
   // from the Legendary and Mythic heroes of its team
   allyBoosts: Stats
+  takenEmblems: string[]
+  // with its support partner
+  support?: AllySupport
+  itemsForPartners: { value: string; title: string }[]
+  supportRanks: SupportRank[]
   selected: boolean
 }>()
 
@@ -142,6 +160,14 @@ const kits = computed<Record<KitName, SkillSet>>(() =>
   ),
 )
 const build = computed<Build>(() => props.fighter.build ?? {})
+// an Emblem Hero enhances a Special
+const skillIds = computed(() => {
+  const { skills } = props.fighter
+  const { engage } = build.value
+  const emblemSkill =
+    skills.special && engage && props.database.hero(engage.hero).emblemSkill
+  return [...Object.values(skills), ...(emblemSkill ? [emblemSkill] : [])]
+})
 const statsText = computed(() => {
   const { heroId, skills } = props.fighter
   const stats = props.engine.stats(heroId, skills, build.value)

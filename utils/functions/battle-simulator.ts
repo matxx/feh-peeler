@@ -1,8 +1,10 @@
 import {
   ELEMENTS,
   STATS,
+  SUPPORT_RANKS,
   TERRAINS,
   type Action,
+  type AllySupport,
   type BattleMap,
   type BattleSetup,
   type Build,
@@ -116,10 +118,41 @@ export function setTraits(build: Build, traits: string | null): Build {
   }
 }
 
+// the partner of a fighter, on both sides: the previous partners lose theirs
+export function setSupport(
+  supports: AllySupport[],
+  fighterId: string,
+  support?: AllySupport,
+): AllySupport[] {
+  const changed = [fighterId, ...(support?.units ?? [])]
+  return [
+    ...supports.filter(
+      ({ units }) => !units.some((id) => changed.includes(id)),
+    ),
+    ...(support ? [support] : []),
+  ]
+}
+
+// only between fighters who are still there; S+ needs an Entwined Hero, or a Bouquet
+export function getActiveSupports(
+  supports: AllySupport[],
+  fighters: IFighter[],
+  isEntwined: (fighter: IFighter) => boolean,
+): AllySupport[] {
+  return supports.flatMap(({ units, rank }) => {
+    const pair = units.flatMap((id) => fighters.find((f) => f.id === id) ?? [])
+    if (pair.length < 2 || pair[0]!.team !== pair[1]!.team) return []
+
+    const isAllowed = rank !== 'S+' || pair.some(isEntwined)
+    return [{ units: [units[0], units[1]], rank: isAllowed ? rank : 'S' }]
+  })
+}
+
 export function toBattleSetup(
   map: BattleMap,
   fighters: IFighter[],
   seasons: Element[] = [],
+  supports: AllySupport[] = [],
 ): BattleSetup {
   const team = (name: Team) =>
     fighters
@@ -134,6 +167,7 @@ export function toBattleSetup(
   return {
     map,
     seasons,
+    supports,
     player: team(TEAM_PLAYER),
     enemy: team(TEAM_ENEMY),
   }
@@ -187,7 +221,7 @@ export function toAction(
 export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
   if (data?.version !== 1) throw new Error('unknown version')
 
-  const { map, fighters, seasons = [] } = data
+  const { map, fighters, seasons = [], supports = [] } = data
   const isSize = (size: unknown) =>
     Number.isInteger(size) &&
     (size as number) >= MAP_SIZE_MIN &&
@@ -226,6 +260,16 @@ export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
     seasons.some((element) => !ELEMENTS.includes(element))
   )
     throw new Error('invalid seasons')
+  if (
+    !Array.isArray(supports) ||
+    supports.some(
+      (support) =>
+        !Array.isArray(support?.units) ||
+        support.units.length !== 2 ||
+        !SUPPORT_RANKS.includes(support.rank),
+    )
+  )
+    throw new Error('invalid supports')
 
   return data
 }

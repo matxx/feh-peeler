@@ -267,11 +267,18 @@
               :database="database"
               :engine="engine"
               :ally-boosts="allyBoosts[fighter.id]!"
+              :taken-emblems="takenEmblems(fighter)"
+              :support="supportOf(fighter.id)"
+              :items-for-partners="itemsForPartners(fighter)"
+              :support-ranks="supportRanks(fighter)"
               :selected="fighter.id === selectedFighterId"
               @select="selectFighter(fighter.id)"
               @remove="removeFighter(fighter.id)"
               @update:skills="fighter.skills = $event"
               @update:build="fighter.build = $event"
+              @update:support="
+                supports = setSupport(activeSupports, fighter.id, $event)
+              "
             />
           </v-col>
         </template>
@@ -285,6 +292,9 @@ import range from 'lodash-es/range'
 import { v4 as uuidv4 } from 'uuid'
 import {
   buildError,
+  entwinedOf,
+  SUPPORT_RANKS,
+  type AllySupport,
   type BattleMap,
   type Element,
   type Position,
@@ -309,11 +319,13 @@ import { TEAM_COLORS, TERRAIN_ICONS } from '~/utils/data/battle-simulator'
 import {
   canStandOn,
   createMap,
+  getActiveSupports,
   getDistance,
   getStartPosition,
   isSamePosition,
   parsePayload,
   resizeMap,
+  setSupport,
   toBattleSetup,
 } from '~/utils/functions/battle-simulator'
 
@@ -338,6 +350,7 @@ const map = ref<BattleMap>(createMap())
 const fighters = ref<IFighter[]>([])
 // for the blessings
 const seasons = ref<Element[]>([])
+const supports = ref<AllySupport[]>([])
 const selectedFighterId = ref<string>()
 // terrain painted by a click, or undefined to place the units
 const brush = ref<Terrain>()
@@ -359,6 +372,35 @@ const allyBoosts = computed(() =>
     ]),
   ),
 )
+
+const alliesOf = (fighter: IFighter) =>
+  fightersOf(fighter.team).filter(({ id }) => id !== fighter.id)
+
+const takenEmblems = (fighter: IFighter) =>
+  alliesOf(fighter).flatMap(({ build }) => build?.engage?.hero ?? [])
+
+const isEntwined = ({ heroId, build }: IFighter) =>
+  entwinedOf(database.value!.hero(heroId), build ?? {}) !== null
+const activeSupports = computed(() =>
+  database.value
+    ? getActiveSupports(supports.value, fighters.value, isEntwined)
+    : supports.value,
+)
+const supportOf = (id: string) =>
+  activeSupports.value.find(({ units }) => units.includes(id))
+const itemsForPartners = (fighter: IFighter) =>
+  alliesOf(fighter).map(({ id, heroId }) => ({
+    value: id,
+    title: unitName(heroId),
+  }))
+// S+ needs an Entwined Hero, or a Bouquet
+function supportRanks(fighter: IFighter) {
+  const units: string[] = supportOf(fighter.id)?.units ?? []
+  const canBeBest = fighters.value.some(
+    (other) => units.includes(other.id) && isEntwined(other),
+  )
+  return SUPPORT_RANKS.filter((rank) => canBeBest || rank !== 'S+')
+}
 
 function addFighter(team: Team, heroId?: UnitId | null) {
   selectKey.value += 1
@@ -407,6 +449,7 @@ function confirmReset() {
   map.value = createMap()
   fighters.value = []
   seasons.value = []
+  supports.value = []
 }
 
 // battle
@@ -421,7 +464,14 @@ const canStart = computed(
 )
 function start() {
   selectedFighterId.value = undefined
-  battle.start(toBattleSetup(toRaw(map.value), toRaw(fighters.value), [...seasons.value]))
+  battle.start(
+    toBattleSetup(
+      toRaw(map.value),
+      toRaw(fighters.value),
+      [...seasons.value],
+      activeSupports.value,
+    ),
+  )
 }
 
 const targetUnit = computed(() => {
@@ -555,6 +605,7 @@ const payloadToSave = computed<IPayloadToSaveV1>(() => ({
   map: map.value,
   fighters: fighters.value,
   seasons: seasons.value,
+  supports: activeSupports.value,
 }))
 storeOnUpdate(payloadToSave)
 updateOnMounted(updateData)
@@ -564,6 +615,7 @@ function updateData(data: IPayloadToSaveV1) {
   map.value = payload.map
   fighters.value = payload.fighters
   seasons.value = payload.seasons ?? []
+  supports.value = payload.supports ?? []
   selectedFighterId.value = undefined
 }
 
@@ -581,7 +633,7 @@ watch(
       fighters.value = fighters.value.filter(isKnown)
     fighters.value.forEach((fighter) => {
       const hero = heroes.get(fighter.heroId)
-      if (hero && fighter.build && buildError(hero, fighter.build))
+      if (hero && fighter.build && buildError(hero, fighter.build, heroes))
         fighter.build = undefined
     })
   },

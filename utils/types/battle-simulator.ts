@@ -1,4 +1,5 @@
 import type {
+  AllySupport,
   BattleMap,
   Build,
   Element,
@@ -59,6 +60,8 @@ export interface IPayloadToSaveV1 {
   fighters: IFighter[]
   // none when absent
   seasons?: Element[]
+  // none when absent
+  supports?: AllySupport[]
 }
 
 // what the selected unit is about to do

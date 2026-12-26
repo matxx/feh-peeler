@@ -98,15 +98,60 @@
         @update:model-value="update({ resplendent: $event || undefined })"
       />
     </div>
+    <div class="d-flex ga-2 mt-2">
+      <v-select
+        :model-value="build.engage?.hero ?? null"
+        :items="itemsForEmblems"
+        :label="t('battleSimulator.build.engage')"
+        clearable
+        density="compact"
+        hide-details
+        @update:model-value="
+          update({
+            engage: $event ? { ...build.engage, hero: $event } : undefined,
+          })
+        "
+      />
+      <v-number-input
+        v-if="build.engage"
+        :model-value="build.engage.merges ?? 0"
+        :label="t('battleSimulator.build.engageMerges')"
+        :min="0"
+        :max="MAX_MERGES"
+        control-variant="stacked"
+        density="compact"
+        hide-details
+        @update:model-value="
+          update({
+            engage: {
+              ...build.engage,
+              merges: toCount($event, MAX_MERGES),
+            },
+          })
+        "
+      />
+      <v-select
+        v-if="!ENTWINED_BOOSTS[hero.id]"
+        :model-value="build.bouquet ?? null"
+        :items="itemsForBouquets"
+        :label="t('battleSimulator.build.bouquet')"
+        clearable
+        density="compact"
+        hide-details
+        @update:model-value="update({ bouquet: $event ?? undefined })"
+      />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import {
+  ENTWINED_BOOSTS,
   MAX_MERGES,
   STATS,
   SUPPORT_RANKS,
   type Build,
+  type Database,
   type Hero,
 } from 'feh-battle-simulator'
 
@@ -120,7 +165,13 @@ const { t } = useI18n()
 const { itemsForElements } = useSelects()
 
 const emit = defineEmits<{ 'update:build': [build: Build] }>()
-const props = defineProps<{ build: Build; hero: Hero }>()
+const props = defineProps<{
+  build: Build
+  hero: Hero
+  database: Database
+  // the Emblem Heroes engaged with its allies
+  takenEmblems: string[]
+}>()
 
 const statName = (stat: string) => t(`battleSimulator.stats.${stat}`)
 const itemsForTraits = TRAITS.map((value) => {
@@ -134,6 +185,21 @@ const itemsForAscended = computed(() =>
   })),
 )
 
+const toItem = ({ id, name }: Hero) => ({ value: id, title: name })
+const itemsForEmblems = computed(() =>
+  [...props.database.heroes.values()]
+    .filter(
+      ({ id, emblemSkill }) =>
+        emblemSkill && id !== props.hero.id && !props.takenEmblems.includes(id),
+    )
+    .map(toItem),
+)
+const itemsForBouquets = computed(() =>
+  [...props.database.heroes.values()]
+    .filter(({ id }) => ENTWINED_BOOSTS[id])
+    .map(toItem),
+)
+
 function update(change: Partial<Build>) {
   emit('update:build', { ...props.build, ...change })
 }
@@ -142,7 +208,9 @@ function updateCount(
   value: number | null,
   max: number,
 ) {
-  const count = Math.min(Math.max(Math.trunc(value ?? 0), 0), max)
-  update({ [key]: count })
+  update({ [key]: toCount(value, max) })
+}
+function toCount(value: number | null, max: number) {
+  return Math.min(Math.max(Math.trunc(value ?? 0), 0), max)
 }
 </script>

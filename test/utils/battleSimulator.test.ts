@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import type { Reach } from 'feh-battle-simulator'
+import type { AllySupport, Reach, SupportRank } from 'feh-battle-simulator'
 
 import {
   chooseOrigin,
   createMap,
+  getActiveSupports,
   getOrigins,
   getStartPosition,
   getTraits,
   isSameSkillSet,
   parsePayload,
   resizeMap,
+  setSupport,
   setTraits,
   toAction,
   toBattleSetup,
@@ -125,6 +127,35 @@ describe('boon and bane', () => {
   })
 })
 
+describe('support partners', () => {
+  const team = [
+    fighter('a', 'player'),
+    fighter('b', 'player'),
+    fighter('c', 'player'),
+    fighter('d', 'enemy'),
+  ]
+  const pair = (a: string, b: string, rank: SupportRank = 'S') => ({
+    units: [a, b] as [string, string],
+    rank,
+  })
+
+  it('leave their previous partner', () => {
+    const supports = setSupport([pair('a', 'b')], 'c', pair('c', 'a'))
+    expect(supports).toEqual([pair('c', 'a')])
+    expect(setSupport(supports, 'a')).toEqual([])
+  })
+
+  it('are two fighters of a team, with a rank they can have', () => {
+    const active = (support: AllySupport, isEntwined = false) =>
+      getActiveSupports([support], team, () => isEntwined)
+    expect(active(pair('a', 'b'))).toEqual([pair('a', 'b')])
+    expect(active(pair('a', 'd'))).toEqual([])
+    expect(active(pair('a', 'removed'))).toEqual([])
+    expect(active(pair('a', 'b', 'S+'))).toEqual([pair('a', 'b')])
+    expect(active(pair('a', 'b', 'S+'), true)).toEqual([pair('a', 'b', 'S+')])
+  })
+})
+
 describe('saved data', () => {
   const payload = (): IPayloadToSaveV1 => ({
     version: 1,
@@ -143,6 +174,7 @@ describe('saved data', () => {
     ['terrain', { map: { ...createMap(3, 3), terrain: [['a'], [], []] } }],
     ['fighters', { fighters: [{ id: 'a' }] }],
     ['season', { seasons: ['Ice'] }],
+    ['supports', { supports: [{ units: ['a'], rank: 'S' }] }],
     ['build', { fighters: [{ ...fighter('a', 'player'), build: 'a' }] }],
   ])('refuses another %s', (_name, change) => {
     expect(() =>
