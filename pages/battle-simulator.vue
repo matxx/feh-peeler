@@ -541,7 +541,7 @@ const confirmText = computed(() => {
     return t(`battleSimulator.actions.${target.value.type}`, {
       name: targetUnit.value?.name,
     })
-  if (state.value?.cadenza) return t('battleSimulator.actions.giveUp')
+  if (state.value?.cadenza) return t('battleSimulator.actions.endCadenza')
   if (isSamePosition(planned.value, selected.value?.position))
     return t(`battleSimulator.actions.${state.value?.canto ? 'stay' : 'wait'}`)
   return t('battleSimulator.actions.move')

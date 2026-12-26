@@ -825,7 +825,7 @@ export default () => ({
       arena:
         'In season, a Chosen Hero boosts the hero of the player it has chosen when it has weapon-triangle advantage, and also gives its blessing.',
       canto: 'Canto: choose a space, or stay here.',
-      cadenza: 'Cadenza: choose a foe to attack again, or give up.',
+      cadenza: 'Cadenza: choose a foe to attack again, or end Cadenza.',
       style:
         'The Style is only used with a target. Click its button again to cancel it.',
     },
@@ -870,7 +870,7 @@ export default () => ({
       move: 'Move here',
       wait: 'Wait',
       stay: 'Stay here',
-      giveUp: 'Do not attack again',
+      endCadenza: 'End Cadenza',
     },
     forecast: {
       effective: 'Effective',
