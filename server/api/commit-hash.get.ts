@@ -1,6 +1,6 @@
 // Commit hash of the feh-data files served by the app.
 //
-// feh-data's nightly workflow (bin/4_upload_and_update_hash_commit.sh)
+// feh-data's scrap workflow (bin/4_upload_and_update_hash_commit.sh)
 // uploads the files of each new commit to commits/<hash>/ and then points
 // commits/latest.json to it. Reading the hash here, rather than from a
 // Cloudflare secret, means a data update needs no redeploy of the Worker.
