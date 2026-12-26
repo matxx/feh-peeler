@@ -284,7 +284,7 @@
               :value="unitInstance.rarity"
               name="rarity"
             >
-              <v-number-input
+              <AppNumberInput
                 :model-value="unitInstance.rarity"
                 required
                 :min="1"
@@ -296,9 +296,6 @@
                 :error-messages="errors"
                 @update:model-value="
                   ($event) => {
-                    // the input is empty
-                    if (!$event) return
-
                     updateUnit('rarity', $event)
                     handleChange($event)
                   }
@@ -312,7 +309,7 @@
               :value="unitInstance.level"
               name="level"
             >
-              <v-number-input
+              <AppNumberInput
                 :model-value="unitInstance.level"
                 :disabled="isLevelDisabled"
                 required
@@ -325,9 +322,6 @@
                 :error-messages="errors"
                 @update:model-value="
                   ($event) => {
-                    // the input is empty
-                    if (!$event) return
-
                     updateUnit('level', $event)
                     handleChange($event)
                   }

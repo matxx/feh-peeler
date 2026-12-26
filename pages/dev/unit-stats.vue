@@ -16,30 +16,28 @@
         cols="6"
         md="2"
       >
-        <v-number-input
-          :model-value="rarity"
+        <AppNumberInput
+          v-model="rarity"
           :min="1"
           :max="MAX_RARITY"
           control-variant="stacked"
           density="compact"
           hide-details
           label="Rarity"
-          @update:model-value="rarity = $event || rarity"
         />
       </v-col>
       <v-col
         cols="6"
         md="2"
       >
-        <v-number-input
-          :model-value="level"
+        <AppNumberInput
+          v-model="level"
           :min="1"
           :max="MAX_LEVEL"
           control-variant="stacked"
           density="compact"
           hide-details
           label="Level"
-          @update:model-value="level = $event || level"
         />
       </v-col>
       <v-col
