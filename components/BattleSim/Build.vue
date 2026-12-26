@@ -1,6 +1,30 @@
 <template>
   <div>
     <div class="d-flex ga-2 mb-2">
+      <AppNumberInput
+        :model-value="build.rarity ?? MAX_RARITY"
+        :label="t('battleSimulator.build.rarity')"
+        :min="1"
+        :max="MAX_RARITY"
+        control-variant="stacked"
+        density="compact"
+        hide-details
+        @update:model-value="updateCount('rarity', $event, MAX_RARITY, 1)"
+      />
+      <!-- the stats at the other levels need the base vector of the hero -->
+      <AppNumberInput
+        :model-value="build.level ?? MAX_LEVEL"
+        :label="t('battleSimulator.build.level')"
+        :disabled="hero.baseVector === undefined"
+        :min="1"
+        :max="MAX_LEVEL"
+        control-variant="stacked"
+        density="compact"
+        hide-details
+        @update:model-value="updateCount('level', $event, MAX_LEVEL, 1)"
+      />
+    </div>
+    <div class="d-flex ga-2 mb-2">
       <v-number-input
         :model-value="build.merges ?? 0"
         :label="t('battleSimulator.build.merges')"
@@ -180,7 +204,9 @@
 <script setup lang="ts">
 import {
   ENTWINED_BOOSTS,
+  MAX_LEVEL,
   MAX_MERGES,
+  MAX_RARITY,
   STATS,
   SUPPORT_RANKS,
   type Build,
@@ -249,13 +275,14 @@ function update(change: Partial<Build>) {
   emit('update:build', { ...props.build, ...change })
 }
 function updateCount(
-  key: 'merges' | 'dragonflowers' | 'vignettes',
+  key: 'rarity' | 'level' | 'merges' | 'dragonflowers' | 'vignettes',
   value: number | null,
   max: number,
+  min = 0,
 ) {
-  update({ [key]: toCount(value, max) })
+  update({ [key]: toCount(value, max, min) })
 }
-function toCount(value: number | null, max: number) {
-  return Math.min(Math.max(Math.trunc(value ?? 0), 0), max)
+function toCount(value: number | null, max: number, min = 0) {
+  return Math.min(Math.max(Math.trunc(value ?? min), min), max)
 }
 </script>

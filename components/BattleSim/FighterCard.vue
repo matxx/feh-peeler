@@ -25,6 +25,12 @@
             {{ unit.nameForDisplay }}
             <span v-if="build.merges">+{{ build.merges }}</span>
           </span>
+          <span
+            v-if="isBelowMax"
+            class="d-block text-caption"
+          >
+            {{ t('battleSimulator.rarityAndLevel', { rarity, level }) }}
+          </span>
           <span class="text-caption text-medium-emphasis">{{ statsText }}</span>
         </button>
         <v-btn
@@ -109,6 +115,8 @@
 
 <script setup lang="ts">
 import {
+  MAX_LEVEL,
+  MAX_RARITY,
   STATS,
   type AllySupport,
   type Build,
@@ -162,6 +170,11 @@ const kits = computed<Record<KitName, SkillSet>>(() =>
   ),
 )
 const build = computed<Build>(() => props.fighter.build ?? {})
+const rarity = computed(() => build.value.rarity ?? MAX_RARITY)
+const level = computed(() => build.value.level ?? MAX_LEVEL)
+const isBelowMax = computed(
+  () => rarity.value < MAX_RARITY || level.value < MAX_LEVEL,
+)
 // an Emblem Hero enhances a Special
 const skillIds = computed(() => {
   const { skills } = props.fighter

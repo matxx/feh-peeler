@@ -786,7 +786,10 @@ export default () => ({
     addUnit: 'Add a hero',
     remove: 'Remove',
     skills: 'Build & skills',
+    rarityAndLevel: '{rarity}★ Lv. {level}',
     build: {
+      rarity: 'Rarity',
+      level: 'Level',
       merges: 'Merges',
       dragonflowers: 'Dragonflowers',
       traits: 'Boon & bane',
