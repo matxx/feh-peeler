@@ -792,7 +792,13 @@ export default () => ({
       traits: 'Boon & bane',
       neutral: 'Neutral',
       ascended: 'Ascended boon',
+      support: 'Support rank',
+      blessing: 'Blessing',
+      vignettes: 'Vignettes',
+      essence: "Aide's Essence",
+      resplendent: 'Resplendent',
     },
+    seasons: 'Seasons',
     placeUnits: 'Place units',
     noFreeSpace: 'There is no free space for this hero on the map.',
     misplaced: 'These heroes cannot stand on their space: {names}',
@@ -803,6 +809,8 @@ export default () => ({
       place: 'Select a hero, then click the space where it should start.',
       paint: 'Click the spaces to change their terrain.',
       play: 'Click a hero to see where it can go. Click a foe to see what it threatens.',
+      seasons:
+        'Legendary and Mythic Heroes of these elements raise the stats of their blessed allies.',
       canto: 'Canto: choose a space, or stay here.',
     },
 

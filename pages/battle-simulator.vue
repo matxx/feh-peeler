@@ -171,6 +171,18 @@
                 @update:model-value="map = resizeMap(map, map.width, $event)"
               />
             </div>
+            <v-select
+              v-model="seasons"
+              :items="itemsForElements"
+              :label="t('battleSimulator.seasons')"
+              :hint="t('battleSimulator.help.seasons')"
+              persistent-hint
+              multiple
+              chips
+              clearable
+              density="compact"
+              class="mt-3"
+            />
           </div>
         </v-col>
 
@@ -254,6 +266,7 @@
               :fighter="fighter"
               :database="database"
               :engine="engine"
+              :ally-boosts="allyBoosts[fighter.id]!"
               :selected="fighter.id === selectedFighterId"
               @select="selectFighter(fighter.id)"
               @remove="removeFighter(fighter.id)"
@@ -273,6 +286,7 @@ import { v4 as uuidv4 } from 'uuid'
 import {
   buildError,
   type BattleMap,
+  type Element,
   type Position,
   type Team,
   type Terrain,
@@ -306,6 +320,7 @@ import {
 const MAP_SIZES = range(MAP_SIZE_MIN, MAP_SIZE_MAX + 1)
 
 const { t } = useI18n()
+const { itemsForElements } = useSelects()
 const storeDataUnits = useStoreDataUnits()
 const storeSnackbar = useStoreSnackbar()
 
@@ -321,6 +336,8 @@ const unitName = (id: UnitId) =>
 
 const map = ref<BattleMap>(createMap())
 const fighters = ref<IFighter[]>([])
+// for the blessings
+const seasons = ref<Element[]>([])
 const selectedFighterId = ref<string>()
 // terrain painted by a click, or undefined to place the units
 const brush = ref<Terrain>()
@@ -329,6 +346,19 @@ const selectKey = ref(0)
 
 const fightersOf = (team: Team) =>
   fighters.value.filter((fighter) => fighter.team === team)
+
+const allyBoosts = computed(() =>
+  Object.fromEntries(
+    fighters.value.map((fighter) => [
+      fighter.id,
+      engine.value!.allyBoosts(
+        fighter,
+        fightersOf(fighter.team).filter(({ id }) => id !== fighter.id),
+        seasons.value,
+      ),
+    ]),
+  ),
+)
 
 function addFighter(team: Team, heroId?: UnitId | null) {
   selectKey.value += 1
@@ -376,6 +406,7 @@ function confirmReset() {
 
   map.value = createMap()
   fighters.value = []
+  seasons.value = []
 }
 
 // battle
@@ -390,7 +421,7 @@ const canStart = computed(
 )
 function start() {
   selectedFighterId.value = undefined
-  battle.start(toBattleSetup(toRaw(map.value), toRaw(fighters.value)))
+  battle.start(toBattleSetup(toRaw(map.value), toRaw(fighters.value), [...seasons.value]))
 }
 
 const targetUnit = computed(() => {
@@ -523,6 +554,7 @@ const payloadToSave = computed<IPayloadToSaveV1>(() => ({
   version: CURRENT_PAYLOAD_VERSION,
   map: map.value,
   fighters: fighters.value,
+  seasons: seasons.value,
 }))
 storeOnUpdate(payloadToSave)
 updateOnMounted(updateData)
@@ -531,6 +563,7 @@ function updateData(data: IPayloadToSaveV1) {
   const payload = parsePayload(data)
   map.value = payload.map
   fighters.value = payload.fighters
+  seasons.value = payload.seasons ?? []
   selectedFighterId.value = undefined
 }
 

@@ -142,6 +142,7 @@ describe('saved data', () => {
     ['map', { map: { width: 6, height: 8, terrain: [] } }],
     ['terrain', { map: { ...createMap(3, 3), terrain: [['a'], [], []] } }],
     ['fighters', { fighters: [{ id: 'a' }] }],
+    ['season', { seasons: ['Ice'] }],
     ['build', { fighters: [{ ...fighter('a', 'player'), build: 'a' }] }],
   ])('refuses another %s', (_name, change) => {
     expect(() =>

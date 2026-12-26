@@ -1,10 +1,12 @@
 import {
+  ELEMENTS,
   STATS,
   TERRAINS,
   type Action,
   type BattleMap,
   type BattleSetup,
   type Build,
+  type Element,
   type MoveType,
   type Position,
   type Reach,
@@ -117,6 +119,7 @@ export function setTraits(build: Build, traits: string | null): Build {
 export function toBattleSetup(
   map: BattleMap,
   fighters: IFighter[],
+  seasons: Element[] = [],
 ): BattleSetup {
   const team = (name: Team) =>
     fighters
@@ -128,7 +131,12 @@ export function toBattleSetup(
         build,
         position,
       }))
-  return { map, player: team(TEAM_PLAYER), enemy: team(TEAM_ENEMY) }
+  return {
+    map,
+    seasons,
+    player: team(TEAM_PLAYER),
+    enemy: team(TEAM_ENEMY),
+  }
 }
 
 // the spaces from where a unit can reach a target
@@ -179,7 +187,7 @@ export function toAction(
 export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
   if (data?.version !== 1) throw new Error('unknown version')
 
-  const { map, fighters } = data
+  const { map, fighters, seasons = [] } = data
   const isSize = (size: unknown) =>
     Number.isInteger(size) &&
     (size as number) >= MAP_SIZE_MIN &&
@@ -213,6 +221,11 @@ export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
     )
   )
     throw new Error('invalid fighters')
+  if (
+    !Array.isArray(seasons) ||
+    seasons.some((element) => !ELEMENTS.includes(element))
+  )
+    throw new Error('invalid seasons')
 
   return data
 }

@@ -1,6 +1,7 @@
 import type {
   BattleMap,
   Build,
+  Element,
   KitName,
   Position,
   SkillSet,
@@ -56,6 +57,8 @@ export interface IPayloadToSaveV1 {
   version: 1
   map: BattleMap
   fighters: IFighter[]
+  // none when absent
+  seasons?: Element[]
 }
 
 // what the selected unit is about to do

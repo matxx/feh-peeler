@@ -74,52 +74,12 @@
         v-if="isOpen"
         class="mt-2"
       >
-        <div class="d-flex ga-2 mb-2">
-          <v-number-input
-            :model-value="build.merges ?? 0"
-            :label="t('battleSimulator.build.merges')"
-            :min="0"
-            :max="MAX_MERGES"
-            control-variant="stacked"
-            density="compact"
-            hide-details
-            @update:model-value="updateCount('merges', $event, MAX_MERGES)"
-          />
-          <v-number-input
-            :model-value="build.dragonflowers ?? 0"
-            :label="t('battleSimulator.build.dragonflowers')"
-            :min="0"
-            :max="maxDragonflowers"
-            control-variant="stacked"
-            density="compact"
-            hide-details
-            @update:model-value="
-              updateCount('dragonflowers', $event, maxDragonflowers)
-            "
-          />
-        </div>
-        <div class="d-flex ga-2 mb-2">
-          <v-select
-            :model-value="getTraits(build)"
-            :items="itemsForTraits"
-            :label="t('battleSimulator.build.traits')"
-            :placeholder="t('battleSimulator.build.neutral')"
-            persistent-placeholder
-            clearable
-            density="compact"
-            hide-details
-            @update:model-value="$emit('update:build', setTraits(build, $event))"
-          />
-          <v-select
-            :model-value="build.ascended ?? null"
-            :items="itemsForAscended"
-            :label="t('battleSimulator.build.ascended')"
-            clearable
-            density="compact"
-            hide-details
-            @update:model-value="updateAscended"
-          />
-        </div>
+        <BattleSimBuild
+          :build="build"
+          :hero="database.hero(fighter.heroId)"
+          class="mb-2"
+          @update:build="$emit('update:build', $event)"
+        />
         <AppSelectSkill
           v-for="category in SKILL_CATEGORIES"
           :key="category"
@@ -138,7 +98,6 @@
 
 <script setup lang="ts">
 import {
-  MAX_MERGES,
   STATS,
   type Build,
   type Database,
@@ -146,18 +105,13 @@ import {
   type KitName,
   type SkillSet,
   type Slot,
-  type Stat,
+  type Stats,
 } from 'feh-battle-simulator'
 
 import { KITS, type IFighter } from '~/utils/types/battle-simulator'
 import { TEAM_COLORS } from '~/utils/data/battle-simulator'
 import { SKILL_CATEGORIES, type SkillId } from '~/utils/types/skills'
-import {
-  getTraits,
-  isSameSkillSet,
-  setTraits,
-  TRAITS,
-} from '~/utils/functions/battle-simulator'
+import { isSameSkillSet } from '~/utils/functions/battle-simulator'
 import { objectFromEntries } from '~/utils/functions/typeSafe'
 
 const { t } = useI18n()
@@ -174,6 +128,8 @@ const props = defineProps<{
   fighter: IFighter
   database: Database
   engine: Engine
+  // from the Legendary and Mythic heroes of its team
+  allyBoosts: Stats
   selected: boolean
 }>()
 
@@ -186,44 +142,15 @@ const kits = computed<Record<KitName, SkillSet>>(() =>
   ),
 )
 const build = computed<Build>(() => props.fighter.build ?? {})
-const maxDragonflowers = computed(
-  () => props.database.hero(props.fighter.heroId).maxDragonflowers,
-)
-const statName = (stat: string) => t(`battleSimulator.stats.${stat}`)
-const itemsForTraits = TRAITS.map((value) => {
-  const [boon, bane] = value.split('/')
-  return { value, title: `+${statName(boon!)} −${statName(bane!)}` }
+const statsText = computed(() => {
+  const { heroId, skills } = props.fighter
+  const stats = props.engine.stats(heroId, skills, build.value)
+  return STATS.map((stat) => stats[stat] + props.allyBoosts[stat]).join(' / ')
 })
-const itemsForAscended = computed(() =>
-  STATS.filter((stat) => stat !== build.value.boon).map((stat) => ({
-    value: stat,
-    title: `+${statName(stat)}`,
-  })),
-)
-const statsText = computed(() =>
-  Object.values(
-    props.engine.stats(
-      props.fighter.heroId,
-      props.fighter.skills,
-      build.value,
-    ),
-  ).join(' / '),
-)
 
 const skillIn = (slot: Slot) =>
   props.fighter.skills[slot] as SkillId | undefined
 
-function updateCount(
-  key: 'merges' | 'dragonflowers',
-  value: number | null,
-  max: number,
-) {
-  const count = Math.min(Math.max(Math.trunc(value ?? 0), 0), max)
-  emit('update:build', { ...build.value, [key]: count })
-}
-function updateAscended(ascended: Stat | null) {
-  emit('update:build', { ...build.value, ascended: ascended ?? undefined })
-}
 function updateSkill(slot: Slot, skillId?: SkillId | null) {
   const { [slot]: _previous, ...others } = props.fighter.skills
   emit('update:skills', skillId ? { ...others, [slot]: skillId } : others)
