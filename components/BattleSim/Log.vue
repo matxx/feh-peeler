@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import type { BattleEvent, CombatStat } from 'feh-battle-simulator'
+import type { BattleEvent, CombatStat, Database } from 'feh-battle-simulator'
 
 import type { SkillId } from '~/utils/types/skills'
 
@@ -30,6 +30,7 @@ const storeDataSkills = useStoreDataSkills()
 const props = defineProps<{
   events: BattleEvent[]
   names: Record<string, string>
+  database: Database
 }>()
 
 const lines = computed(() =>
@@ -50,7 +51,7 @@ function describe(event: BattleEvent): string {
     const skill = 'skillId' in event && event.skillId
     const text = t(`battleSimulator.log.${key}`, { name, by, ...more })
     return skill
-      ? `${text} [${storeDataSkills.skillsById[skill as SkillId]?.name ?? skill}]`
+      ? `${text} [${storeDataSkills.skillsById[skill as SkillId]?.name ?? props.database.skill(skill).name}]`
       : text
   }
 
@@ -97,6 +98,14 @@ function describe(event: BattleEvent): string {
       return say('canto')
     case 'assist':
       return say('assist', { target: props.names[event.target] })
+    case 'duo':
+      return say('duo')
+    case 'duo_ready':
+      return say('duoReady')
+    case 'stripped':
+      return say('stripped')
+    case 'action_ended':
+      return say('actionEnded')
     case 'another_action':
       return say('anotherAction')
     case 'broken':

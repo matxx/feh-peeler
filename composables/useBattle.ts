@@ -46,6 +46,8 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
       ? engine.value.reach(state.value, selected.value.id)
       : undefined,
   )
+  // even by a unit which has already acted
+  const canUseDuoSkill = computed(() => !!reach.value?.duo)
   const forecast = computed(() => {
     if (!engine.value || !state.value || !selected.value || !planned.value)
       return
@@ -101,6 +103,14 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
     if (!isPlayable.value || !planned.value) return
 
     play(toAction(selected.value!.id, { ...planned.value }, target.value))
+  }
+  // the unit can still act
+  function useDuoSkill() {
+    if (!canUseDuoSkill.value) return
+
+    const { id } = selected.value!
+    play({ type: 'duo', unit: id })
+    if (!state.value?.canto) select(id)
   }
   function endPhase() {
     play({ type: 'end_phase' })
@@ -175,10 +185,12 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
     isPlayable,
     reach,
     forecast,
+    canUseDuoSkill,
 
     start,
     stop,
     confirm,
+    useDuoSkill,
     endPhase,
     canUndo,
     undo,

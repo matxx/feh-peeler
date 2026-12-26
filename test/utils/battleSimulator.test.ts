@@ -79,6 +79,7 @@ describe('target', () => {
     moves: [],
     attacks: [{ target: 'foe', from: [far, near] }],
     assists: [],
+    duo: false,
     breaks: [{ at: { x: 5, y: 5 }, from: [far] }],
   }
 

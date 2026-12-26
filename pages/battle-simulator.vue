@@ -205,14 +205,23 @@
             </p>
 
             <div
-              v-if="battle.isPlayable.value"
-              class="mb-3"
+              v-if="battle.isPlayable.value || battle.canUseDuoSkill.value"
+              class="d-flex flex-wrap ga-2 mb-3"
             >
               <v-btn
+                v-if="battle.isPlayable.value"
                 color="primary"
                 @click="battle.confirm"
               >
                 {{ confirmText }}
+              </v-btn>
+              <v-btn
+                v-if="battle.canUseDuoSkill.value"
+                color="secondary"
+                prepend-icon="mdi-account-multiple"
+                @click="battle.useDuoSkill"
+              >
+                {{ duoSkillName }}
               </v-btn>
             </div>
 
@@ -234,6 +243,7 @@
             <BattleSimLog
               :events="events"
               :names="names"
+              :database="database"
             />
           </v-col>
         </template>
@@ -495,6 +505,12 @@ const confirmText = computed(() => {
   if (isSamePosition(planned.value, selected.value?.position))
     return t(`battleSimulator.actions.${state.value?.canto ? 'stay' : 'wait'}`)
   return t('battleSimulator.actions.move')
+})
+
+// "Duo Skill" or "Harmonized Skill"
+const duoSkillName = computed(() => {
+  const id = battle.selected.value?.duoSkill
+  return id ? database.value?.skill(id).name : undefined
 })
 
 const events = computed(() => battle.steps.value.flatMap((step) => step.events))
