@@ -206,6 +206,8 @@ export interface ISkillData {
   refines_max_sp?: number
 
   image_url?: string
+  // index of the icon on the Skill_Passive{N}.png sprite sheets
+  icon_id?: number
 
   is_prf?: true
   is_arcane?: true
