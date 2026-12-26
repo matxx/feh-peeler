@@ -44,15 +44,23 @@ const lines = computed(() =>
 
 const spaceText = ({ x, y }: { x: number; y: number }) => `(${x + 1}, ${y + 1})`
 
+// a status can also be the source of an event : it only has a name
+function skillName(id: string): string {
+  const { skills } = props.database
+  return (
+    storeDataSkills.skillsById[id as SkillId]?.name ??
+    skills.get(id)?.name ??
+    id
+  )
+}
+
 function describe(event: BattleEvent): string {
   const say = (key: string, more: Record<string, unknown> = {}) => {
     const name = 'unit' in event ? props.names[event.unit] : undefined
     const by = 'by' in event ? props.names[event.by] : undefined
     const skill = 'skillId' in event && event.skillId
     const text = t(`battleSimulator.log.${key}`, { name, by, ...more })
-    return skill
-      ? `${text} [${storeDataSkills.skillsById[skill as SkillId]?.name ?? props.database.skill(skill).name}]`
-      : text
+    return skill ? `${text} [${skillName(skill)}]` : text
   }
 
   switch (event.type) {
@@ -100,6 +108,8 @@ function describe(event: BattleEvent): string {
       return say('assist', { target: props.names[event.target] })
     case 'duo':
       return say('duo')
+    case 'style':
+      return say('style', { style: event.style })
     case 'duo_ready':
       return say('duoReady')
     case 'stripped':
