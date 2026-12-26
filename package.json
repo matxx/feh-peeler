@@ -29,7 +29,7 @@
     "@vueuse/nuxt": "^15.1.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-vue": "^10.13.0",
+    "eslint-plugin-vue": "^10.14.0",
     "happy-dom": "^21.0.4",
     "nuxt": "^3.21.11",
     "oxc-parser": "^0.163.0",
