@@ -77,6 +77,7 @@ const devLinks = [
   { link: 'dev-sprite-sheets' },
   { link: 'dev-sprite-sheets-nested' },
   { link: 'dev-skills-tree' },
+  { link: 'dev-unit-stats' },
 ]
 
 const COLUMNS = [

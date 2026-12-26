@@ -362,6 +362,7 @@ export default () => ({
       'dev-sprite-sheets': 'Sprite Sheets',
       'dev-sprite-sheets-nested': 'Sprite Sheet (Nested)',
       'dev-skills-tree': 'Skills Tree',
+      'dev-unit-stats': 'Unit Stats (any level)',
 
       units: 'Units',
       'units-maximum-scores': 'Units By Max Scores',
