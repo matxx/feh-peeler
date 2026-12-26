@@ -32,6 +32,7 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
   const selectedId = ref<string>()
   const planned = ref<Position>()
   const target = ref<Target | null>(null)
+  const isStyleActive = ref(false)
 
   const selected = computed(() =>
     state.value?.units.find((u) => u.id === selectedId.value && u.hp > 0),
@@ -41,13 +42,21 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
     if (state.value.canto) return state.value.canto.unit === selected.value.id
     return selected.value.team === state.value.phase && !selected.value.acted
   })
-  const reach = computed(() =>
+  const fullReach = computed(() =>
     engine.value && state.value && selected.value
       ? engine.value.reach(state.value, selected.value.id)
       : undefined,
   )
+  const style = computed(() => fullReach.value?.style ?? undefined)
+  const canUseStyle = computed(() => isPlayable.value && !!style.value?.ready)
+  // what the unit can do, with its Style once it is chosen
+  const reach = computed(() =>
+    fullReach.value && style.value && isStyleActive.value
+      ? { ...fullReach.value, ...style.value }
+      : fullReach.value,
+  )
   // even by a unit which has already acted
-  const canUseDuoSkill = computed(() => !!reach.value?.duo)
+  const canUseDuoSkill = computed(() => !!fullReach.value?.duo)
   const forecast = computed(() => {
     if (!engine.value || !state.value || !selected.value || !planned.value)
       return
@@ -58,13 +67,23 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
       unit: selected.value.id,
       target: target.value.unit,
       to: planned.value,
+      ...(isStyleActive.value && { style: true }),
     })
   })
 
   function select(id?: string) {
     selectedId.value = id
     target.value = null
+    isStyleActive.value = false
     planned.value = selected.value && { ...selected.value.position }
+  }
+
+  function toggleStyle() {
+    if (!canUseStyle.value) return
+
+    const isActive = !isStyleActive.value
+    select(selected.value!.id)
+    isStyleActive.value = isActive
   }
 
   // rules of the game which forbid something are told, everything else is a bug
@@ -102,7 +121,14 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
   function confirm() {
     if (!isPlayable.value || !planned.value) return
 
-    play(toAction(selected.value!.id, { ...planned.value }, target.value))
+    play(
+      toAction(
+        selected.value!.id,
+        { ...planned.value },
+        target.value,
+        isStyleActive.value,
+      ),
+    )
   }
   // the unit can still act
   function useDuoSkill() {
@@ -186,11 +212,15 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
     reach,
     forecast,
     canUseDuoSkill,
+    style,
+    canUseStyle,
+    isStyleActive,
 
     start,
     stop,
     confirm,
     useDuoSkill,
+    toggleStyle,
     endPhase,
     canUndo,
     undo,

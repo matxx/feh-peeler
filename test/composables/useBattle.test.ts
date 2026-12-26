@@ -27,6 +27,69 @@ function setup(duo: boolean) {
   return { battle, state, apply }
 }
 
+describe('Style', () => {
+  const unit = { id: 'a', team: 'player', hp: 40, acted: false, position }
+  const foe = { id: 'd', team: 'enemy', hp: 40, position: { x: 0, y: 3 } }
+  const state = {
+    units: [unit, foe],
+    phase: 'player',
+    canto: null,
+  } as unknown as BattleState
+  const step = { state, events: [] }
+  const nothing = { moves: [], attacks: [], assists: [], breaks: [] }
+
+  function select(ready: boolean) {
+    const style = {
+      ...nothing,
+      name: 'Test Style',
+      ready,
+      attacks: [{ target: 'd', from: [position] }],
+    }
+    const apply = vi.fn(() => step)
+    const engine = {
+      createBattle: () => step,
+      reach: () => ({ ...nothing, duo: false, style }),
+      apply,
+    } as unknown as Engine
+    const battle = useBattle(shallowRef(engine))
+    battle.start({ player: [], enemy: [] })
+    battle.clickSpace(position)
+    return { battle, apply }
+  }
+
+  it('changes what the unit can attack, for one action', () => {
+    const { battle, apply } = select(true)
+    battle.toggleStyle()
+    expect(battle.reach.value?.attacks).toHaveLength(1)
+    battle.clickSpace(foe.position)
+    battle.confirm()
+    expect(apply).toHaveBeenCalledWith(state, {
+      type: 'attack',
+      unit: 'a',
+      target: 'd',
+      to: position,
+      style: true,
+    })
+    expect(battle.isStyleActive.value).toBe(false)
+  })
+
+  it('forgets the target when it is cancelled', () => {
+    const { battle } = select(true)
+    battle.toggleStyle()
+    battle.clickSpace(foe.position)
+    battle.toggleStyle()
+    expect(battle.target.value).toBeNull()
+    expect(battle.reach.value?.attacks).toEqual([])
+  })
+
+  it('is not used when it is not ready', () => {
+    const { battle } = select(false)
+    expect(battle.canUseStyle.value).toBe(false)
+    battle.toggleStyle()
+    expect(battle.isStyleActive.value).toBe(false)
+  })
+})
+
 describe('Duo Skill', () => {
   it('can be used after the action of the unit, which stays selected', () => {
     const { battle, state, apply } = setup(true)

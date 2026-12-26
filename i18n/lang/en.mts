@@ -817,6 +817,8 @@ export default () => ({
       seasons:
         'Legendary and Mythic Heroes of these elements raise the stats of their blessed allies.',
       canto: 'Canto: choose a space, or stay here.',
+      style:
+        'The Style is only used with a target. Click its button again to cancel it.',
     },
 
     teams: {
@@ -894,6 +896,7 @@ export default () => ({
       canto: '{name} can move again (Canto)',
       assist: '{name} helps {target}',
       duo: '{name} calls on their partner',
+      style: '{name} uses {style}',
       duoReady: '{name} can call on their partner again',
       stripped: '{name} loses bonuses',
       actionEnded: "{name}'s action ends",

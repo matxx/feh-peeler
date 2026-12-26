@@ -80,6 +80,7 @@ describe('target', () => {
     attacks: [{ target: 'foe', from: [far, near] }],
     assists: [],
     duo: false,
+    style: null,
     breaks: [{ at: { x: 5, y: 5 }, from: [far] }],
   }
 
@@ -110,6 +111,13 @@ describe('target', () => {
       target: 'b',
       to: near,
     })
+  })
+
+  it('uses the Style with a target only', () => {
+    const attack = { type: 'attack', unit: 'b' } as const
+    expect(toAction('a', near, attack, true)).toMatchObject({ style: true })
+    expect(toAction('a', near, attack)).not.toHaveProperty('style')
+    expect(toAction('a', near, null, true)).not.toHaveProperty('style')
   })
 })
 

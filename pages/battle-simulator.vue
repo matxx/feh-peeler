@@ -198,6 +198,12 @@
               {{ t('battleSimulator.help.play') }}
             </p>
             <p
+              v-else-if="battle.isStyleActive.value"
+              class="mb-3"
+            >
+              {{ t('battleSimulator.help.style') }}
+            </p>
+            <p
               v-else-if="battle.state.value.canto"
               class="mb-3"
             >
@@ -214,6 +220,16 @@
                 @click="battle.confirm"
               >
                 {{ confirmText }}
+              </v-btn>
+              <v-btn
+                v-if="battle.canUseStyle.value"
+                color="secondary"
+                prepend-icon="mdi-swap-horizontal-bold"
+                :variant="battle.isStyleActive.value ? 'flat' : 'outlined'"
+                :aria-pressed="battle.isStyleActive.value"
+                @click="battle.toggleStyle"
+              >
+                {{ battle.style.value?.name }}
               </v-btn>
               <v-btn
                 v-if="battle.canUseDuoSkill.value"

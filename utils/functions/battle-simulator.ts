@@ -205,13 +205,15 @@ export function toAction(
   unit: string,
   to: Position,
   target: Target | null,
+  withStyle = false,
 ): Action {
+  const style = withStyle && { style: true }
   switch (target?.type) {
     case 'attack':
     case 'assist':
-      return { type: target.type, unit, target: target.unit, to }
+      return { type: target.type, unit, target: target.unit, to, ...style }
     case 'break':
-      return { type: 'break', unit, at: target.at, to }
+      return { type: 'break', unit, at: target.at, to, ...style }
     default:
       return { type: 'move', unit, to }
   }
