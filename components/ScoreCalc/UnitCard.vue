@@ -286,7 +286,6 @@
             >
               <v-number-input
                 :model-value="unitInstance.rarity"
-                disabled
                 required
                 :min="1"
                 :max="MAX_RARITY"
@@ -297,6 +296,9 @@
                 :error-messages="errors"
                 @update:model-value="
                   ($event) => {
+                    // the input is empty
+                    if (!$event) return
+
                     updateUnit('rarity', $event)
                     handleChange($event)
                   }
@@ -312,7 +314,7 @@
             >
               <v-number-input
                 :model-value="unitInstance.level"
-                disabled
+                :disabled="isLevelDisabled"
                 required
                 :min="1"
                 :max="MAX_LEVEL"
@@ -323,6 +325,9 @@
                 :error-messages="errors"
                 @update:model-value="
                   ($event) => {
+                    // the input is empty
+                    if (!$event) return
+
                     updateUnit('level', $event)
                     handleChange($event)
                   }
@@ -558,6 +563,7 @@ const {
   visibleFinalScore,
 
   superBoons,
+  unitStat,
   hasAccessToDuelSkill,
   needsDuelSkill,
 } = useUnitScore(toRef(props, 'unitInstance'), toRef(props, 'scoreContext'))
@@ -575,6 +581,10 @@ const isLoaded = computed(
 )
 
 const isClosable = computed(() => smAndDown.value)
+// w/o `bv_id`, stats are only known at levels 1 and 40
+const isLevelDisabled = computed(
+  () => !!unit.value && unitStat.value?.bv_id === undefined,
+)
 const isBlessingDisabled = computed(() => !unit.value || !!unit.value.element)
 
 const unitCode = computed(() =>
