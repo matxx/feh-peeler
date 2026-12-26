@@ -217,6 +217,12 @@
             >
               {{ t('battleSimulator.help.canto') }}
             </p>
+            <p
+              v-else-if="battle.state.value.cadenza"
+              class="mb-3"
+            >
+              {{ t('battleSimulator.help.cadenza') }}
+            </p>
 
             <div
               v-if="battle.isPlayable.value || battle.canUseDuoSkill.value"
@@ -255,6 +261,7 @@
               :attacker="battle.selected.value"
               :foe="defender"
               :protected-name="targetUnit?.name"
+              :names="names"
             />
             <BattleSimUnitState
               v-if="battle.selected.value"
@@ -534,6 +541,7 @@ const confirmText = computed(() => {
     return t(`battleSimulator.actions.${target.value.type}`, {
       name: targetUnit.value?.name,
     })
+  if (state.value?.cadenza) return t('battleSimulator.actions.giveUp')
   if (isSamePosition(planned.value, selected.value?.position))
     return t(`battleSimulator.actions.${state.value?.canto ? 'stay' : 'wait'}`)
   return t('battleSimulator.actions.move')
@@ -577,7 +585,7 @@ const tokens = computed<IToken[]>(() => {
         unit.id === battle.selected.value?.id && battle.planned.value
           ? battle.planned.value
           : unit.position,
-      acted: unit.acted && battle.state.value!.canto?.unit !== unit.id,
+      acted: unit.acted && battle.busyId.value !== unit.id,
       hp: unit.hp,
       hpPercent: (100 * unit.hp) / unit.stats.hp,
       cooldown: unit.cooldown ?? undefined,

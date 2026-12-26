@@ -27,6 +27,10 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
   const errorMessage = ref<string>()
 
   const state = computed(() => steps.value.at(-1)?.state)
+  // the only unit which can play now, to end its Canto or its Cadenza
+  const busyId = computed(
+    () => state.value?.canto?.unit ?? state.value?.cadenza?.unit,
+  )
   const canUndo = computed(() => steps.value.length > 1)
 
   const selectedId = ref<string>()
@@ -39,7 +43,7 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
   )
   const isPlayable = computed(() => {
     if (!state.value || !selected.value) return false
-    if (state.value.canto) return state.value.canto.unit === selected.value.id
+    if (busyId.value) return busyId.value === selected.value.id
     return selected.value.team === state.value.phase && !selected.value.acted
   })
   const fullReach = computed(() =>
@@ -116,7 +120,7 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
     if (!step) return
 
     steps.value = [...steps.value, step]
-    select(step.state.canto?.unit)
+    select(busyId.value)
   }
   function confirm() {
     if (!isPlayable.value || !planned.value) return
@@ -136,7 +140,7 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
 
     const { id } = selected.value!
     play({ type: 'duo', unit: id })
-    if (!state.value?.canto) select(id)
+    if (!busyId.value) select(id)
   }
   function endPhase() {
     play({ type: 'end_phase' })
@@ -146,7 +150,7 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
 
     steps.value = steps.value.slice(0, -1)
     errorMessage.value = undefined
-    select(state.value?.canto?.unit)
+    select(busyId.value)
   }
 
   function aim(newTarget: Target): boolean {
@@ -178,14 +182,14 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
     )
     if (there && there.id === selectedId.value) {
       if (target.value) target.value = null
-      else if (!state.value.canto) select()
+      else if (!busyId.value) select()
       return
     }
     if (there) {
       const type = there.team === selected.value?.team ? 'assist' : 'attack'
       if (aim({ type, unit: there.id })) return
-      // Canto has to end first
-      if (!state.value.canto) select(there.id)
+      // Canto and Cadenza have to end first
+      if (!busyId.value) select(there.id)
       return
     }
     if (aim({ type: 'break', at })) return
@@ -197,13 +201,14 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
       target.value = null
       return
     }
-    if (!state.value.canto) select()
+    if (!busyId.value) select()
   }
 
   return {
     steps,
     state,
     errorMessage,
+    busyId,
 
     selected,
     planned,

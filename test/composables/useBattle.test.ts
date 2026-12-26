@@ -107,3 +107,60 @@ describe('Duo Skill', () => {
     expect(apply).not.toHaveBeenCalled()
   })
 })
+
+describe('Cadenza', () => {
+  const unit = { id: 'a', team: 'player', hp: 40, acted: true, position }
+  const other = { ...unit, id: 'b', acted: false, position: { x: 1, y: 0 } }
+  const foe = { id: 'd', team: 'enemy', hp: 40, position: { x: 0, y: 3 } }
+  const state = {
+    units: [unit, other, foe],
+    phase: 'player',
+    canto: null,
+    cadenza: { unit: 'a', targets: ['d'] },
+  } as unknown as BattleState
+  const step = { state, events: [] }
+
+  function start() {
+    const apply = vi.fn(() => step)
+    const engine = {
+      createBattle: () => step,
+      reach: () => ({
+        moves: [{ to: position }],
+        attacks: [{ target: 'd', from: [position] }],
+        assists: [],
+        breaks: [],
+        duo: false,
+        style: null,
+      }),
+      apply,
+    } as unknown as Engine
+    const battle = useBattle(shallowRef(engine))
+    battle.start({ player: [], enemy: [] })
+    // any action before it
+    battle.endPhase()
+    return { battle, apply }
+  }
+
+  it('is given up without a target', () => {
+    const { battle, apply } = start()
+    battle.confirm()
+    expect(apply).toHaveBeenCalledWith(state, {
+      type: 'move',
+      unit: 'a',
+      to: position,
+    })
+  })
+
+  it('keeps the unit selected until it attacks or gives up', () => {
+    const { battle, apply } = start()
+    expect(battle.selected.value?.id).toBe('a')
+    battle.clickSpace(other.position)
+    expect(battle.selected.value?.id).toBe('a')
+    battle.clickSpace(foe.position)
+    battle.confirm()
+    expect(apply).toHaveBeenLastCalledWith(
+      state,
+      expect.objectContaining({ type: 'attack', unit: 'a', target: 'd' }),
+    )
+  })
+})

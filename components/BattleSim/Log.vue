@@ -104,6 +104,8 @@ function describe(event: BattleEvent): string {
       return say(event.transformed ? 'transformed' : 'reverted')
     case 'canto':
       return say('canto')
+    case 'cadenza':
+      return say('cadenza')
     case 'assist':
       return say('assist', { target: props.names[event.target] })
     case 'duo':

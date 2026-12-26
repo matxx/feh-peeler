@@ -67,6 +67,21 @@
         {{ t('battleSimulator.stats.hp') }})
       </span>
     </p>
+    <p
+      v-if="forecast.splash.length > 0"
+      class="pa-2 text-center text-body-2"
+      data-test="splash"
+    >
+      {{ t('battleSimulator.forecast.splash') }}
+      <span
+        v-for="hit in forecast.splash"
+        :key="hit.unit"
+        class="d-block"
+      >
+        {{ names[hit.unit] }} ({{ hit.hpBefore }} → {{ hit.hpAfter }}
+        {{ t('battleSimulator.stats.hp') }})
+      </span>
+    </p>
 
     <v-card-text class="pa-2">
       <v-table density="compact">
@@ -162,6 +177,8 @@ const props = defineProps<{
   foe: UnitState
   // the ally in whose place the foe fights
   protectedName?: string
+  // by unit id
+  names: Record<string, string>
 }>()
 
 const sides = computed(() => [
