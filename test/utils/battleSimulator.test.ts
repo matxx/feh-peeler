@@ -183,6 +183,7 @@ describe('saved data', () => {
     ['terrain', { map: { ...createMap(3, 3), terrain: [['a'], [], []] } }],
     ['fighters', { fighters: [{ id: 'a' }] }],
     ['season', { seasons: ['Ice'] }],
+    ['arena', { arena: 'yes' }],
     ['supports', { supports: [{ units: ['a'], rank: 'S' }] }],
     ['build', { fighters: [{ ...fighter('a', 'player'), build: 'a' }] }],
   ])('refuses another %s', (_name, change) => {

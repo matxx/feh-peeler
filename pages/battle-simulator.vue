@@ -183,6 +183,14 @@
               density="compact"
               class="mt-3"
             />
+            <v-checkbox
+              v-model="isArena"
+              :label="t('battleSimulator.arena')"
+              :hint="t('battleSimulator.help.arena')"
+              persistent-hint
+              density="compact"
+              class="mt-3"
+            />
           </div>
         </v-col>
 
@@ -294,6 +302,7 @@
               :engine="engine"
               :ally-boosts="allyBoosts[fighter.id]!"
               :taken-emblems="takenEmblems(fighter)"
+              :taken-chosen="takenChosen(fighter)"
               :support="supportOf(fighter.id)"
               :items-for-partners="itemsForPartners(fighter)"
               :support-ranks="supportRanks(fighter)"
@@ -374,8 +383,9 @@ const unitName = (id: UnitId) =>
 
 const map = ref<BattleMap>(createMap())
 const fighters = ref<IFighter[]>([])
-// for the blessings
+// for the blessings and the Chosen Heroes
 const seasons = ref<Element[]>([])
+const isArena = ref(false)
 const supports = ref<AllySupport[]>([])
 const selectedFighterId = ref<string>()
 // terrain painted by a click, or undefined to place the units
@@ -394,6 +404,7 @@ const allyBoosts = computed(() =>
         fighter,
         fightersOf(fighter.team).filter(({ id }) => id !== fighter.id),
         seasons.value,
+        isArena.value,
       ),
     ]),
   ),
@@ -404,6 +415,9 @@ const alliesOf = (fighter: IFighter) =>
 
 const takenEmblems = (fighter: IFighter) =>
   alliesOf(fighter).flatMap(({ build }) => build?.engage?.hero ?? [])
+
+const takenChosen = (fighter: IFighter) =>
+  alliesOf(fighter).flatMap(({ build }) => build?.chosenBy?.hero ?? [])
 
 const isEntwined = ({ heroId, build }: IFighter) =>
   entwinedOf(database.value!.hero(heroId), build ?? {}) !== null
@@ -475,6 +489,7 @@ function confirmReset() {
   map.value = createMap()
   fighters.value = []
   seasons.value = []
+  isArena.value = false
   supports.value = []
 }
 
@@ -496,6 +511,7 @@ function start() {
       toRaw(fighters.value),
       [...seasons.value],
       activeSupports.value,
+      isArena.value,
     ),
   )
 }
@@ -637,6 +653,7 @@ const payloadToSave = computed<IPayloadToSaveV1>(() => ({
   map: map.value,
   fighters: fighters.value,
   seasons: seasons.value,
+  arena: isArena.value,
   supports: activeSupports.value,
 }))
 storeOnUpdate(payloadToSave)
@@ -647,6 +664,7 @@ function updateData(data: IPayloadToSaveV1) {
   map.value = payload.map
   fighters.value = payload.fighters
   seasons.value = payload.seasons ?? []
+  isArena.value = payload.arena ?? false
   supports.value = payload.supports ?? []
   selectedFighterId.value = undefined
 }

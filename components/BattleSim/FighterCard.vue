@@ -79,6 +79,7 @@
           :hero="database.hero(fighter.heroId)"
           :database="database"
           :taken-emblems="takenEmblems"
+          :taken-chosen="takenChosen"
           class="mb-2"
           @update:build="$emit('update:build', $event)"
         />
@@ -144,6 +145,7 @@ const props = defineProps<{
   // from the Legendary and Mythic heroes of its team
   allyBoosts: Stats
   takenEmblems: string[]
+  takenChosen: string[]
   // with its support partner
   support?: AllySupport
   itemsForPartners: { value: string; title: string }[]

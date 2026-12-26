@@ -60,6 +60,7 @@ export interface IPayloadToSaveV1 {
   fighters: IFighter[]
   // none when absent
   seasons?: Element[]
+  arena?: boolean
   // none when absent
   supports?: AllySupport[]
 }

@@ -153,6 +153,7 @@ export function toBattleSetup(
   fighters: IFighter[],
   seasons: Element[] = [],
   supports: AllySupport[] = [],
+  arena = false,
 ): BattleSetup {
   const team = (name: Team) =>
     fighters
@@ -167,6 +168,7 @@ export function toBattleSetup(
   return {
     map,
     seasons,
+    arena,
     supports,
     player: team(TEAM_PLAYER),
     enemy: team(TEAM_ENEMY),
@@ -223,7 +225,7 @@ export function toAction(
 export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
   if (data?.version !== 1) throw new Error('unknown version')
 
-  const { map, fighters, seasons = [], supports = [] } = data
+  const { map, fighters, seasons = [], arena = false, supports = [] } = data
   const isSize = (size: unknown) =>
     Number.isInteger(size) &&
     (size as number) >= MAP_SIZE_MIN &&
@@ -262,6 +264,7 @@ export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
     seasons.some((element) => !ELEMENTS.includes(element))
   )
     throw new Error('invalid seasons')
+  if (typeof arena !== 'boolean') throw new Error('invalid arena')
   if (
     !Array.isArray(supports) ||
     supports.some(

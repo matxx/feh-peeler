@@ -800,10 +800,13 @@ export default () => ({
       engage: 'Engaged with',
       engageMerges: 'Emblem merges',
       bouquet: 'Bouquet',
+      chosenBy: 'Chosen by',
+      chosenMerges: 'Chosen merges',
     },
     partner: 'Support partner',
     partnerRank: 'Partner rank',
     seasons: 'Seasons',
+    arena: 'Arena',
     placeUnits: 'Place units',
     noFreeSpace: 'There is no free space for this hero on the map.',
     misplaced: 'These heroes cannot stand on their space: {names}',
@@ -816,6 +819,8 @@ export default () => ({
       play: 'Click a hero to see where it can go. Click a foe to see what it threatens.',
       seasons:
         'Legendary and Mythic Heroes of these elements raise the stats of their blessed allies.',
+      arena:
+        'In season, a Chosen Hero boosts the hero of the player it has chosen when it has weapon-triangle advantage, and also gives its blessing.',
       canto: 'Canto: choose a space, or stay here.',
       style:
         'The Style is only used with a target. Click its button again to cancel it.',

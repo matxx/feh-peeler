@@ -141,6 +141,39 @@
         @update:model-value="update({ bouquet: $event ?? undefined })"
       />
     </div>
+    <div class="d-flex ga-2 mt-2">
+      <v-select
+        :model-value="build.chosenBy?.hero ?? null"
+        :items="itemsForChosen"
+        :label="t('battleSimulator.build.chosenBy')"
+        clearable
+        density="compact"
+        hide-details
+        @update:model-value="
+          update({
+            chosenBy: $event ? { ...build.chosenBy, hero: $event } : undefined,
+          })
+        "
+      />
+      <v-number-input
+        v-if="build.chosenBy"
+        :model-value="build.chosenBy.merges ?? 0"
+        :label="t('battleSimulator.build.chosenMerges')"
+        :min="0"
+        :max="MAX_MERGES"
+        control-variant="stacked"
+        density="compact"
+        hide-details
+        @update:model-value="
+          update({
+            chosenBy: {
+              ...build.chosenBy,
+              merges: toCount($event, MAX_MERGES),
+            },
+          })
+        "
+      />
+    </div>
   </div>
 </template>
 
@@ -171,6 +204,8 @@ const props = defineProps<{
   database: Database
   // the Emblem Heroes engaged with its allies
   takenEmblems: string[]
+  // the Chosen Heroes which grant their powers to its allies
+  takenChosen: string[]
 }>()
 
 const statName = (stat: string) => t(`battleSimulator.stats.${stat}`)
@@ -191,6 +226,16 @@ const itemsForEmblems = computed(() =>
     .filter(
       ({ id, emblemSkill }) =>
         emblemSkill && id !== props.hero.id && !props.takenEmblems.includes(id),
+    )
+    .map(toItem),
+)
+const itemsForChosen = computed(() =>
+  [...props.database.heroes.values()]
+    .filter(
+      ({ id, kind }) =>
+        kind === 'chosen' &&
+        id !== props.hero.id &&
+        !props.takenChosen.includes(id),
     )
     .map(toItem),
 )
