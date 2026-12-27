@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { AllySupport, Reach, SupportRank } from 'feh-battle-simulator'
+import type {
+  AllySupport,
+  CombatSide,
+  Reach,
+  SupportRank,
+} from 'feh-battle-simulator'
 
 import {
   chooseOrigin,
@@ -13,6 +18,7 @@ import {
   resizeMap,
   setSupport,
   setTraits,
+  shownDamage,
   toAction,
   toBattleSetup,
 } from '~/utils/functions/battle-simulator'
@@ -25,6 +31,31 @@ const fighter = (id: string, team: 'player' | 'enemy'): IFighter => ({
   heroId: 'PID_test' as UnitId,
   skills: {},
   position: { x: 0, y: 0 },
+})
+
+describe('shownDamage', () => {
+  const side = (more: Partial<CombatSide>) =>
+    ({
+      aoeDamage: null,
+      damage: 20,
+      strikes: 1,
+      potent: null,
+      ...more,
+    }) as CombatSide
+
+  // the forecasts seen in the game
+  it.each([
+    [{ damage: 47 }, '47'],
+    [{ strikes: 2, potent: 100 }, '20×3'],
+    [{ aoeDamage: 59, damage: 127, strikes: 2, potent: 80 }, '59+99×3'],
+    [{ damage: null }, '-'],
+  ])('%o', (more, expected) => {
+    expect(shownDamage(side(more))).toBe(expected)
+  })
+
+  it('leaves the Special to the ally protected by Savior', () => {
+    expect(shownDamage(side({ aoeDamage: 59 }), false)).toBe('20')
+  })
 })
 
 describe('map', () => {

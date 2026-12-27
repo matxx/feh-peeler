@@ -18,14 +18,7 @@
           <span class="text-h5">{{ side.hpAfter }}</span>
         </div>
         <div>
-          <span v-if="side.aoeDamage !== null && !forecast.savior"
-            >{{ side.aoeDamage }} +
-          </span>
-          <span v-if="side.damage === null">-</span>
-          <span v-else>
-            {{ side.damage
-            }}<template v-if="side.strikes > 1">×{{ side.strikes }}</template>
-          </span>
+          <span data-test="damage">{{ side.shownDamage }}</span>
           <v-chip
             v-if="side.potent"
             size="x-small"
@@ -169,6 +162,10 @@ import {
 } from 'feh-battle-simulator'
 
 import { TEAM_COLORS } from '~/utils/data/battle-simulator'
+import {
+  isWrongInCombat,
+  shownDamage,
+} from '~/utils/functions/battle-simulator'
 
 const { t } = useI18n()
 const props = defineProps<{
@@ -181,16 +178,23 @@ const props = defineProps<{
   names: Record<string, string>
 }>()
 
-const sides = computed(() => [
-  {
-    ...props.forecast.attacker,
-    name: props.attacker.name,
-    team: props.attacker.team,
-  },
-  { ...props.forecast.defender, name: props.foe.name, team: props.foe.team },
-])
-// "map" : no direct effect on this combat
-const missing = computed(() =>
-  props.forecast.ignored.filter((effect) => effect.kind !== 'map'),
-)
+const sides = computed(() => {
+  // the ally in whose place the foe fights takes this damage
+  const isAreaShown = !props.forecast.savior
+  return [
+    {
+      ...props.forecast.attacker,
+      shownDamage: shownDamage(props.forecast.attacker, isAreaShown),
+      name: props.attacker.name,
+      team: props.attacker.team,
+    },
+    {
+      ...props.forecast.defender,
+      shownDamage: shownDamage(props.forecast.defender),
+      name: props.foe.name,
+      team: props.foe.team,
+    },
+  ]
+})
+const missing = computed(() => props.forecast.ignored.filter(isWrongInCombat))
 </script>

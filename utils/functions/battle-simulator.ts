@@ -8,7 +8,9 @@ import {
   type BattleMap,
   type BattleSetup,
   type Build,
+  type CombatSide,
   type Element,
+  type IgnoredEffect,
   type MoveType,
   type Position,
   type Reach,
@@ -30,6 +32,28 @@ import {
   type IPayloadToSaveV1,
   type Target,
 } from '~/utils/types/battle-simulator'
+
+// the forecast of the game stops there, whatever the damage
+const HIGHEST_DAMAGE_SHOWN = 99
+
+// as in the game: "59+99×3", where the strike of Potent Follow is counted
+export function shownDamage(
+  { aoeDamage, damage, potent, strikes }: CombatSide,
+  isAreaShown = true,
+) {
+  if (damage === null) return '-'
+
+  const count = strikes + (potent === null ? 0 : 1)
+  return [
+    aoeDamage !== null && isAreaShown ? `${aoeDamage}+` : '',
+    Math.min(HIGHEST_DAMAGE_SHOWN, damage),
+    count > 1 ? `×${count}` : '',
+  ].join('')
+}
+
+// "map": no direct effect on a combat. A "note" is a detail of an effect which is simulated, and may change it.
+export const isWrongInCombat = ({ kind }: Pick<IgnoredEffect, 'kind'>) =>
+  kind !== 'map'
 
 export const isSamePosition = (a?: Position | null, b?: Position | null) =>
   !!a && !!b && a.x === b.x && a.y === b.y

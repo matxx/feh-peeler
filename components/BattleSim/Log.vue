@@ -66,6 +66,8 @@ function describe(event: BattleEvent): string {
   switch (event.type) {
     case 'phase_started':
       return say(`phase.${event.phase}`, { turn: event.turn })
+    case 'reinforcement':
+      return say('reinforcement', { at: spaceText(event.at) })
     case 'moved':
       return say('moved', {
         from: spaceText(event.from),

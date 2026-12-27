@@ -874,15 +874,20 @@ export default () => ({
     },
     forecast: {
       effective: 'Effective',
-      potent: '+ {n}%',
+      potent: 'Potent Follow {n}%',
       cooldown: 'Special {before} → {after}',
       savior: '{name} takes the place of {ally} (Savior)',
       splash: 'The Special also hits:',
       incomplete: 'This result may be wrong: {n} effect(s) not simulated',
     },
-    missingEffects: '{n} effect(s) not simulated',
-    missingEffectsHelp:
-      'The simulator does not know these parts of the skills:',
+    missingEffects: {
+      combat: 'Combat may be wrong ({n})',
+      others: '{n} map effect(s) not simulated',
+      combatHelp:
+        'These parts of the skills are not simulated. The result of a combat may be different in the game:',
+      othersHelp:
+        'These parts act outside of combat (movement, start of turn...). They are not simulated:',
+    },
 
     log: {
       title: 'History',
@@ -890,6 +895,7 @@ export default () => ({
         player: 'Turn {turn} - player phase',
         enemy: 'Turn {turn} - enemy phase',
       },
+      reinforcement: '{name} arrives in {at}',
       moved: '{name} moves from {from} to {to}',
       savior: '{name} takes the place of {ally} (Savior)',
       combat: '{attacker} ({attackerHp} HP) attacks {foe} ({foeHp} HP)',
