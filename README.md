@@ -18,10 +18,13 @@ npm install
 
 ### Battle simulator
 
-The page `/battle-simulator` needs two other projects, cloned next to this one:
+The engine of the page `/battle-simulator` is [feh-battle-simulator](https://github.com/matxx/feh-battle-simulator). It is not on npm: `package.json` pins a commit of its repository, and npm builds it during the installation. To use a newer commit:
 
-1. `feh-battle-simulator`, the engine, linked by npm: build it with `npm install && npm run build` before `npm install` here
-2. `feh-skill-effects`, the effects of the skills: export them, then launch `./bin/copy_skill_effects.sh`
+```bash
+npm install 'git+https://github.com/matxx/feh-battle-simulator.git#<full sha of the commit>'
+```
+
+The effects of the skills come from [feh-skill-effects](https://github.com/matxx/feh-skill-effects), cloned next to this project: export them, then launch `./bin/copy_skill_effects.sh`.
 
 ## Development Server
 
