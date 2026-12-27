@@ -24,7 +24,7 @@ The engine of the page `/battle-simulator` is [feh-battle-simulator](https://git
 npm install 'git+https://github.com/matxx/feh-battle-simulator.git#<full sha of the commit>'
 ```
 
-The effects of the skills come from [feh-skill-effects](https://github.com/matxx/feh-skill-effects), cloned next to this project: export them, then launch `./bin/copy_skill_effects.sh`.
+The effects of the skills come from [feh-skill-effects](https://github.com/matxx/feh-skill-effects). They are published with the other data by [feh-data](https://github.com/matxx/feh-data).
 
 ## Development Server
 
