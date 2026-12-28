@@ -24,7 +24,7 @@ The engine of the page `/battle-simulator` is [feh-battle-simulator](https://git
 npm install 'git+https://github.com/matxx/feh-battle-simulator.git#<full sha of the commit>'
 ```
 
-The effects of the skills come from [feh-skill-effects](https://github.com/matxx/feh-skill-effects). They are published with the other data by [feh-data](https://github.com/matxx/feh-data).
+The effects of the skills and the maps of the game come from [feh-data-builder](https://github.com/matxx/feh-data-builder). They are published with the other data by [feh-data](https://github.com/matxx/feh-data).
 
 ## Development Server
 

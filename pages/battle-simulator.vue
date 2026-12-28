@@ -137,6 +137,57 @@
           cols="12"
           :md="battle.state.value ? 5 : 4"
         >
+          <template v-if="!battle.state.value">
+            <v-select
+              :model-value="mode"
+              :items="itemsForModes"
+              :label="t('battleSimulator.mode')"
+              :hint="modeHint"
+              persistent-hint
+              density="compact"
+              class="mb-3"
+              @update:model-value="chooseMode"
+            />
+            <BattleSimGameMaps
+              :mode="mode"
+              class="mb-3"
+              @choose="chooseGameMap"
+            />
+            <div class="d-flex align-center ga-2 mb-2">
+              <span
+                class="flex-grow-1"
+                data-test="map-name"
+              >
+                {{ gameMap?.name ?? t('battleSimulator.customMap') }}
+              </span>
+              <v-btn
+                v-tooltip="t('battleSimulator.editMap')"
+                icon="mdi-pencil"
+                size="small"
+                :variant="isEditing ? 'flat' : 'tonal'"
+                :color="isEditing ? 'primary' : undefined"
+                :aria-label="t('battleSimulator.editMap')"
+                :aria-pressed="isEditing"
+                @click="toggleEditing"
+              />
+            </div>
+          </template>
+          <p
+            v-if="mapGoal"
+            class="text-caption mb-2"
+          >
+            {{ mapGoal }}
+          </p>
+          <v-alert
+            v-if="gameMap?.leftOut && !battle.state.value"
+            type="info"
+            variant="tonal"
+            density="compact"
+            class="mb-2"
+          >
+            {{ t('battleSimulator.gameMaps.leftOut', { n: gameMap.leftOut }) }}
+          </v-alert>
+
           <BattleSimBoard
             :map="battle.state.value?.map ?? shownMap"
             :tokens="tokens"
@@ -151,41 +202,19 @@
             v-if="!battle.state.value"
             class="mt-3"
           >
-            <v-select
-              :model-value="mode"
-              :items="itemsForModes"
-              :label="t('battleSimulator.mode')"
-              :hint="modeHint"
-              persistent-hint
-              density="compact"
-              class="mb-3"
-              @update:model-value="chooseMode"
-            />
             <p class="text-caption mb-2">
               {{ t(`battleSimulator.help.${brushHelp}`) }}
             </p>
-            <div class="d-flex flex-wrap ga-1 mb-3">
-              <v-btn
-                size="small"
-                prepend-icon="mdi-cursor-move"
-                :variant="brush ? 'tonal' : 'flat'"
-                :color="brush ? undefined : 'primary'"
-                @click="brush = undefined"
-              >
-                {{ t('battleSimulator.placeUnits') }}
-              </v-btn>
-              <v-btn
-                v-for="terrain in terrainNames"
-                :key="terrain"
-                size="small"
-                :prepend-icon="TERRAIN_ICONS[terrain] ?? 'mdi-square-outline'"
-                :variant="isPainting(terrain) ? 'flat' : 'tonal'"
-                :color="isPainting(terrain) ? 'primary' : undefined"
-                @click="brush = { type: 'terrain', terrain }"
-              >
-                {{ t(`battleSimulator.terrains.${terrain}`) }}
-              </v-btn>
-            </div>
+            <v-btn
+              v-if="brush"
+              size="small"
+              variant="tonal"
+              prepend-icon="mdi-cursor-move"
+              class="mb-3"
+              @click="brush = undefined"
+            >
+              {{ t('battleSimulator.placeUnits') }}
+            </v-btn>
             <BattleSimRaidTools
               v-if="mode === MODE_AETHER_RAIDS"
               v-model:brush="brush"
@@ -195,25 +224,44 @@
               @update:level="setLevel"
               @remove="clearSpace"
             />
-            <div class="d-flex ga-3">
-              <v-select
-                :model-value="map.width"
-                :items="MAP_SIZES"
-                :label="t('battleSimulator.width')"
-                density="compact"
-                hide-details
-                @update:model-value="resize($event, map.height)"
-              />
-              <v-select
-                :model-value="map.height"
-                :items="MAP_SIZES"
-                :label="t('battleSimulator.height')"
-                density="compact"
-                hide-details
-                @update:model-value="resize(map.width, $event)"
-              />
-            </div>
+            <template v-if="isEditing">
+              <div class="d-flex flex-wrap ga-1 mb-3">
+                <v-btn
+                  v-for="terrain in terrainNames"
+                  :key="terrain"
+                  size="small"
+                  :prepend-icon="TERRAIN_ICONS[terrain] ?? 'mdi-square-outline'"
+                  :variant="isPainting(terrain) ? 'flat' : 'tonal'"
+                  :color="isPainting(terrain) ? 'primary' : undefined"
+                  @click="brush = { type: 'terrain', terrain }"
+                >
+                  {{ t(`battleSimulator.terrains.${terrain}`) }}
+                </v-btn>
+              </div>
+              <div class="d-flex ga-3">
+                <v-select
+                  :model-value="map.width"
+                  :items="MAP_SIZES"
+                  :label="t('battleSimulator.width')"
+                  density="compact"
+                  hide-details
+                  @update:model-value="resize($event, map.height)"
+                />
+                <v-select
+                  :model-value="map.height"
+                  :items="MAP_SIZES"
+                  :label="t('battleSimulator.height')"
+                  density="compact"
+                  hide-details
+                  @update:model-value="resize(map.width, $event)"
+                />
+              </div>
+            </template>
+            <!-- what is in use is always shown -->
             <v-select
+              v-if="
+                isEditing || mode === MODE_AETHER_RAIDS || seasons.length > 0
+              "
               v-model="seasons"
               :items="itemsForElements"
               :label="t('battleSimulator.seasons')"
@@ -234,7 +282,7 @@
               class="mt-3"
             />
             <v-checkbox
-              v-if="mode === MODE_STANDARD"
+              v-if="mode === MODE_STANDARD && (isEditing || isArena)"
               v-model="isArena"
               :label="t('battleSimulator.arena')"
               :hint="t('battleSimulator.help.arena')"
@@ -419,6 +467,7 @@ import {
   type BattleMode,
   type Brush,
   type IBattlePlan,
+  type IChosenMap,
   type IFighter,
   type IPayloadToSaveV1,
 } from '~/utils/types/battle-simulator'
@@ -438,6 +487,7 @@ import {
   isSameStructure,
   isSameTrap,
   mapInMode,
+  onGameMap,
   parsePayload,
   removeAt,
   resizeMap,
@@ -445,6 +495,7 @@ import {
   structureIcon,
   structureTeam,
   toBattleSetup,
+  weaponTypeOf,
 } from '~/utils/functions/battle-simulator'
 
 const MAP_SIZES = range(MAP_SIZE_MIN, MAP_SIZE_MAX + 1)
@@ -460,11 +511,16 @@ const isLoading = computed(
 )
 
 const unitName = (id: UnitId) =>
-  storeDataUnits.unitsById[id]?.nameForDisplay ?? id
+  storeDataUnits.unitsById[id]?.nameForDisplay ??
+  database.value?.heroes.get(id)?.name ??
+  id
 
 // teams & map
 
 const map = ref<BattleMap>(createMap())
+const gameMap = ref<IChosenMap>()
+// shows what changes the map
+const isEditing = ref(false)
 const fighters = ref<IFighter[]>([])
 // for the blessings and the Chosen Heroes
 const seasons = ref<Element[]>([])
@@ -478,6 +534,11 @@ const structures = ref<RaidStructure[]>([])
 const traps = ref<RaidTrap[]>([])
 // put by a click, or undefined to place the units
 const brush = ref<Brush>()
+// "brush" is a structure or a trap taken from its space
+const isMoving = ref(false)
+watch(brush, (value) => {
+  if (!value) isMoving.value = false
+})
 // "key" of the selects, changed to clear them once a unit is added
 const selectKey = ref(0)
 
@@ -500,6 +561,49 @@ function chooseMode(value: BattleMode) {
   mode.value = value
   brush.value = undefined
 }
+function toggleEditing() {
+  isEditing.value = !isEditing.value
+  brush.value = undefined
+}
+
+const mapGoal = computed(() => {
+  // the other modes have their own limit
+  if (mode.value !== MODE_STANDARD) return undefined
+
+  const { turns, defend } = gameMap.value ?? {}
+  if (turns) return t('battleSimulator.gameMaps.turns', { n: turns })
+  if (defend) return t('battleSimulator.gameMaps.defend', { n: defend })
+  return undefined
+})
+const storeDataMaps = useStoreDataMaps()
+function chooseGameMap(id: string, name: string) {
+  const row = storeDataMaps.data?.maps[id]
+  if (!row || !database.value) return
+
+  // a team made by hand would be lost
+  const isOwn = ({ team, baseStats }: IFighter) =>
+    !baseStats && (team === TEAM_ENEMY || row.units.some((unit) => unit.ally))
+  if (
+    mode.value === MODE_STANDARD &&
+    fighters.value.some(isOwn) &&
+    !confirm(t('battleSimulator.gameMaps.confirm'))
+  )
+    return
+
+  const placed = onGameMap(
+    toRaw(plan.value),
+    { id, name, row },
+    database.value,
+    uuidv4,
+  )
+  map.value = placed.map
+  gameMap.value = placed.gameMap
+  fighters.value = placed.fighters
+  structures.value = placed.structures ?? []
+  traps.value = placed.traps ?? []
+  selectedFighterId.value = undefined
+  brush.value = undefined
+}
 
 const terrainNames = computed(() =>
   mode.value === MODE_RIVAL_DOMAINS
@@ -509,7 +613,9 @@ const terrainNames = computed(() =>
 const isPainting = (terrain: Terrain) =>
   brush.value?.type === 'terrain' && brush.value.terrain === terrain
 const brushHelp = computed(() => {
-  if (!brush.value) return 'place'
+  if (isMoving.value) return 'move'
+  if (!brush.value)
+    return mode.value === MODE_AETHER_RAIDS ? 'raidMap' : 'place'
   return brush.value.type === 'terrain' ? 'paint' : 'build'
 })
 
@@ -517,6 +623,7 @@ const brushHelp = computed(() => {
 const shownMap = computed(() => mapInMode(map.value, mode.value))
 const ground = computed(() => ({
   map: shownMap.value,
+  gameMap: gameMap.value,
   structures: mode.value === MODE_AETHER_RAIDS ? structures.value : [],
 }))
 
@@ -527,13 +634,20 @@ function clearSpace(at: Position) {
 function putBrush(at: Position) {
   if (!brush.value) return
 
-  clearSpace(at)
-  if (brush.value.type === 'terrain') {
-    map.value.terrain[at.y]![at.x] = brush.value.terrain
-    return
+  // structures and traps need a plain
+  const terrain = brush.value.type === 'terrain' ? brush.value.terrain : 'plain'
+  if (map.value.terrain[at.y]![at.x] !== terrain) {
+    if (!isEditing.value) {
+      storeSnackbar.addToast({ text: t('battleSimulator.raid.needsPlain') })
+      return
+    }
+    map.value.terrain[at.y]![at.x] = terrain
+    // no more the one of the game
+    gameMap.value = undefined
   }
-  // they need a plain
-  map.value.terrain[at.y]![at.x] = 'plain'
+  clearSpace(at)
+  if (brush.value.type === 'terrain') return
+
   if (brush.value.type === 'structure') {
     const { item } = brush.value
     structures.value = [
@@ -547,6 +661,24 @@ function putBrush(at: Position) {
       { ...item, at },
     ]
   }
+  if (isMoving.value) brush.value = undefined
+}
+// to put it elsewhere
+function pickUp(at: Position): boolean {
+  if (mode.value !== MODE_AETHER_RAIDS) return false
+
+  const structure = structures.value.find((s) => isSamePosition(s.at, at))
+  const trap = traps.value.find((other) => isSamePosition(other.at, at))
+  if (structure) {
+    const { at: _at, ...item } = structure
+    brush.value = { type: 'structure', item }
+  } else if (trap) {
+    const { at: _at, ...item } = trap
+    brush.value = { type: 'trap', item }
+  } else return false
+
+  isMoving.value = true
+  return true
 }
 function setLevel({ type, item }: Exclude<Brush, { type: 'terrain' }>) {
   const { level } = item
@@ -561,6 +693,7 @@ function setLevel({ type, item }: Exclude<Brush, { type: 'terrain' }>) {
 }
 function resize(width: number, height: number) {
   map.value = resizeMap(map.value, width, height)
+  gameMap.value = undefined
   structures.value = structures.value.filter(({ at }) => isOnMap(map.value, at))
   traps.value = traps.value.filter(({ at }) => isOnMap(map.value, at))
 }
@@ -644,6 +777,8 @@ function findSpace(team: Team, heroId: UnitId): Position | undefined {
 }
 // back on its previous space when it can
 function setReserve(fighter: IFighter, isReserve: boolean) {
+  // it does not wait for its turn any more
+  fighter.turn = undefined
   if (!isReserve) {
     const { heroId, position, team } = fighter
     const isFree =
@@ -687,7 +822,7 @@ const leftOut = computed(() =>
   mode.value === MODE_AETHER_RAIDS
     ? TEAMS.flatMap((team) =>
         fightersOf(team)
-          .filter(({ isReserve }) => isReserve)
+          .filter(({ isReserve, turn }) => isReserve && !turn)
           .slice(1),
       )
     : [],
@@ -697,6 +832,8 @@ function confirmReset() {
   if (!confirm(t('battleSimulator.confirmReset'))) return
 
   map.value = createMap()
+  gameMap.value = undefined
+  isEditing.value = false
   fighters.value = []
   seasons.value = []
   isArena.value = false
@@ -709,6 +846,7 @@ function confirmReset() {
 
 const plan = computed<IBattlePlan>(() => ({
   map: map.value,
+  gameMap: gameMap.value,
   fighters: fighters.value,
   mode: mode.value,
   seasons: seasons.value,
@@ -790,6 +928,11 @@ const names = computed(() =>
 const tokens = computed<IToken[]>(() => {
   const image = (heroId: UnitId) =>
     storeDataUnits.unitsById[heroId]?.image_url_for_portrait
+  // a generic enemy has no portrait
+  const weapon = (heroId: UnitId) => {
+    const hero = database.value?.heroes.get(heroId)
+    return hero?.isEnemy ? weaponTypeOf(hero) : undefined
+  }
   if (!battle.state.value)
     return placedFighters.value.map(({ id, team, heroId, position }) => ({
       id,
@@ -797,6 +940,7 @@ const tokens = computed<IToken[]>(() => {
       position,
       name: unitName(heroId),
       image: image(heroId),
+      weapon: weapon(heroId),
     }))
 
   return battle.state.value.units
@@ -806,6 +950,7 @@ const tokens = computed<IToken[]>(() => {
       team: unit.team,
       name: unit.name,
       image: image(unit.heroId as UnitId),
+      weapon: weapon(unit.heroId as UnitId),
       position:
         unit.id === battle.selected.value?.id && battle.planned.value
           ? battle.planned.value
@@ -908,10 +1053,13 @@ function clickSpace(at: Position) {
     selectFighter(there.id)
     return
   }
+  if (!selectedFighterId.value && pickUp(at)) return
+
   const fighter = fighters.value.find((f) => f.id === selectedFighterId.value)
   if (fighter) {
     fighter.position = at
     fighter.isReserve = false
+    fighter.turn = undefined
   }
 }
 
@@ -933,6 +1081,7 @@ updateOnMounted(updateData)
 function updateData(data: IPayloadToSaveV1) {
   const payload = parsePayload(data)
   map.value = payload.map
+  gameMap.value = payload.gameMap
   fighters.value = payload.fighters
   seasons.value = payload.seasons ?? []
   isArena.value = payload.arena ?? false
@@ -953,6 +1102,8 @@ watch(
     const { heroes, skills } = database.value
     const isKnown = (fighter: IFighter) =>
       heroes.has(fighter.heroId) &&
+      // a generic enemy has no other stats
+      (!heroes.get(fighter.heroId)!.isEnemy || !!fighter.baseStats) &&
       Object.values(fighter.skills).every((id) => skills.has(id))
     if (!fighters.value.every(isKnown))
       fighters.value = fighters.value.filter(isKnown)

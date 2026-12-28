@@ -393,7 +393,7 @@ export default () => ({
       'arena-tickets':
         'odds of getting the skills/units you want\nin 4★ SR / 4★ SHSR pools',
 
-      'battle-simulator': 'make two teams, draw a map and play the turns',
+      'battle-simulator': 'choose a map, make a team and play the turns',
 
       skills: 'compare/filter/sort skills',
       'skills-lists': 'compare skills ratings, restrictions, effects',
@@ -825,6 +825,7 @@ export default () => ({
     },
     reserve: {
       label: 'In reserve',
+      turn: 'Comes on turn {turn}',
       state: {
         standard: 'In reserve: not in this battle',
         aether_raids: 'In reserve: comes on the Calling Circle',
@@ -851,6 +852,8 @@ export default () => ({
       level: 'Level',
       placed: '{name} Lv. {level}',
       decoy: 'False trap',
+      needsPlain:
+        'Structures and traps need a plain. Edit the map to change its terrain.',
       traps: {
         Bolt: 'Bolt Trap',
         Heavy: 'Heavy Trap',
@@ -862,6 +865,37 @@ export default () => ({
         Hex: 'False Hex Trap',
       },
     },
+    customMap: 'Custom map',
+    editMap: 'Edit the map',
+    gameMaps: {
+      load: 'Load game maps',
+      group: 'Type of map',
+      groups: {
+        story: 'Story',
+        paralogues: 'Paralogues',
+        xenologues: 'Xenologues',
+        basics: 'Tactics Drills: Basics',
+        skill_studies: 'Tactics Drills: Skill Studies',
+        grandmaster: 'Tactics Drills: Grandmaster',
+        legendary: 'Legendary Hero Battles',
+        bound: 'Grand & Bound Hero Battles',
+        events: 'Events',
+        aether_raids: 'Aether Raids',
+        rival_domains: 'Rival Domains',
+      },
+      book: 'Book',
+      bookNumber: 'Book {n}',
+      chapter: 'Chapter',
+      map: 'Map',
+      difficulty: 'Difficulty',
+      confirm:
+        'This map comes with its own units, which replace yours. Are you sure ?',
+      turns: 'Win in {n} turns or fewer.',
+      defend: 'Survive for {n} turns.',
+      leftOut:
+        '{n} unit(s) of this map are not in the battle: they come on a condition which is not simulated, or they are too recent.',
+      unit: 'The stats and the skills are those of the map:',
+    },
     noFreeSpace: 'There is no free space for this hero on the map.',
     misplaced: 'These heroes cannot stand on their space: {names}',
     width: 'Width',
@@ -869,6 +903,9 @@ export default () => ({
 
     help: {
       place: 'Select a hero, then click the space where it should start.',
+      raidMap:
+        'Select a hero, then click the space where it should start. Click a structure or a trap to move it.',
+      move: 'Click the space where it should go.',
       paint: 'Click the spaces to change their terrain.',
       build:
         'Click a space to put the structure or the trap there. Paint a terrain over it to remove it.',

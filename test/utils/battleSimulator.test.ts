@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type {
   AllySupport,
   CombatSide,
+  Database,
+  GameMapRow,
   Reach,
   SupportRank,
 } from 'feh-battle-simulator'
@@ -16,6 +18,7 @@ import {
   getTraits,
   isSameSkillSet,
   mapInMode,
+  onGameMap,
   parsePayload,
   resizeMap,
   setSupport,
@@ -62,6 +65,143 @@ describe('shownDamage', () => {
 
   it('leaves the Special to the ally protected by Savior', () => {
     expect(shownDamage(side({ aoeDamage: 59 }), false)).toBe('20')
+  })
+})
+
+describe('onGameMap', () => {
+  const database = {
+    heroes: new Map(
+      ['PID_test', 'EID_1'].map((id) => [id, { moveType: 'Infantry' }]),
+    ),
+    skills: new Map([['SID_1', {}]]),
+    hero: () => ({ moveType: 'Infantry' }),
+  } as unknown as Database
+  const unit = {
+    id: 'EID_1',
+    at: [1, 2] as [number, number],
+    stats: [40, 30, 20, 10, 5],
+    skills: ['SID_1', null, null, null, null, null, null, null],
+    rarity: 5,
+    level: 40,
+  }
+  const row = (more: Partial<GameMapRow> = {}): GameMapRow => ({
+    width: 3,
+    height: 3,
+    // a forest at the top
+    terrain: [
+      [0, 0, 0],
+      [0, 0, 0],
+      [3, 0, 0],
+    ],
+    starts: [[2, 1]],
+    units: [unit],
+    ...more,
+  })
+  const load = (
+    more?: Partial<GameMapRow>,
+    plan: Partial<IBattlePlan> = {},
+  ) => {
+    let count = 0
+    return onGameMap(
+      { map: createMap(), fighters: [], ...plan },
+      { id: 'PB001', name: 'A map', row: row(more) },
+      database,
+      () => `new-${++count}`,
+    )
+  }
+
+  it('brings its foes, with their stats', () => {
+    const { map, fighters, gameMap } = load({ turns: 3 })
+    expect(map.terrain[2]).toEqual(['forest', 'plain', 'plain'])
+    expect(gameMap).toEqual({
+      id: 'PB001',
+      name: 'A map',
+      starts: [{ x: 2, y: 1 }],
+      turns: 3,
+      leftOut: 0,
+    })
+    expect(fighters).toEqual([
+      {
+        id: 'new-1',
+        team: 'enemy',
+        heroId: 'EID_1',
+        skills: { weapon: 'SID_1' },
+        position: { x: 1, y: 2 },
+        baseStats: { hp: 40, atk: 30, spd: 20, def: 10, res: 5 },
+      },
+    ])
+    expect(toBattleSetup(load()).enemy[0]!.baseStats!.hp).toBe(40)
+  })
+
+  it('puts the team on its spaces, the others in reserve', () => {
+    const { fighters } = load(undefined, {
+      fighters: [
+        fighter('a', 'player'),
+        fighter('b', 'player'),
+        fighter('old', 'enemy'),
+      ],
+    })
+    expect(
+      fighters.map(({ id, position, isReserve }) => [id, position, isReserve]),
+    ).toEqual([
+      ['a', { x: 2, y: 1 }, undefined],
+      ['b', { x: 0, y: 0 }, true],
+      ['new-1', { x: 1, y: 2 }, undefined],
+    ])
+  })
+
+  it('replaces the team when the map has one', () => {
+    const { fighters } = load(
+      { units: [{ ...unit, ally: true }] },
+      { fighters: [fighter('a', 'player')] },
+    )
+    expect(fighters.map(({ id, team }) => [id, team])).toEqual([
+      ['new-1', 'player'],
+    ])
+  })
+
+  it('makes the reinforcements come on their turn', () => {
+    const plan = load({ units: [{ ...unit, turn: 2 }] })
+    const setup = toBattleSetup(plan)
+    expect(setup.enemy).toEqual([])
+    expect(setup.reinforcements).toMatchObject([{ id: 'new-1', turn: 2 }])
+  })
+
+  it('counts the units it cannot bring', () => {
+    const { fighters, gameMap } = load({
+      units: [
+        { ...unit, conditional: true },
+        { ...unit, id: 'PID_too_recent' },
+      ],
+    })
+    expect([fighters, gameMap!.leftOut]).toEqual([[], 2])
+  })
+
+  it('keeps both teams in Aether Raids, and what is on a plain', () => {
+    const { fighters, structures } = load(
+      { units: [] },
+      {
+        mode: 'aether_raids',
+        fighters: [fighter('a', 'player'), fighter('b', 'enemy')],
+        structures: [
+          { name: 'Bolt Tower (D)', side: 'defense', at: { x: 0, y: 2 } },
+          { name: 'Panic Manor (D)', side: 'defense', at: { x: 1, y: 2 } },
+        ],
+      },
+    )
+    expect(fighters.map(({ id }) => id)).toEqual(['a', 'b'])
+    expect(structures!.map(({ name }) => name)).toEqual(['Panic Manor (D)'])
+  })
+
+  it('can be saved and read again', () => {
+    const payload: IPayloadToSaveV1 = { version: 1, ...load({ turns: 3 }) }
+    expect(parsePayload(JSON.parse(JSON.stringify(payload)))).toEqual(payload)
+    expect(() =>
+      parsePayload({
+        ...payload,
+        gameMap: { ...payload.gameMap!, starts: [{ x: 9, y: 9 }] },
+      }),
+    ).toThrow('invalid game map')
   })
 })
 

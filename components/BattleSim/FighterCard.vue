@@ -1,6 +1,6 @@
 <template>
   <v-card
-    v-if="unit"
+    v-if="hero"
     :variant="selected ? 'tonal' : 'outlined'"
     :color="selected ? TEAM_COLORS[fighter.team] : undefined"
     class="mb-2"
@@ -8,12 +8,19 @@
     <v-card-text class="pa-2">
       <div class="d-flex align-center">
         <CompoUnitThumbnail
+          v-if="unit"
           :unit="unit"
           :size="40"
           :size-corner="16"
           :margin="6"
           class="cursor-pointer"
           @click="storeGlobals.showUnit(unit.id)"
+        />
+        <AppIconWeaponType
+          v-else
+          :weapon-type="weaponTypeOf(hero)"
+          :size="28"
+          class="ma-3"
         />
         <button
           type="button"
@@ -22,7 +29,7 @@
           @click="$emit('select')"
         >
           <span class="d-block">
-            {{ unit.nameForDisplay }}
+            {{ unit?.nameForDisplay ?? hero.name }}
             <span v-if="build.merges">+{{ build.merges }}</span>
           </span>
           <span
@@ -35,7 +42,11 @@
             v-if="fighter.isReserve"
             class="d-block text-caption"
           >
-            {{ t(`battleSimulator.reserve.state.${mode}`) }}
+            {{
+              fighter.turn
+                ? t('battleSimulator.reserve.turn', { turn: fighter.turn })
+                : t(`battleSimulator.reserve.state.${mode}`)
+            }}
           </span>
           <span class="text-caption text-medium-emphasis">{{ statsText }}</span>
         </button>
@@ -69,7 +80,7 @@
 
       <div class="d-flex flex-wrap align-center ga-1 mt-1">
         <v-btn
-          v-for="kit in KITS"
+          v-for="kit in fighter.baseStats ? [] : KITS"
           :key="kit"
           v-tooltip="t(`battleSimulator.kits.${kit}.help`)"
           size="x-small"
@@ -92,12 +103,26 @@
       </div>
 
       <div
-        v-if="isOpen"
+        v-if="isOpen && fighter.baseStats"
+        class="mt-2 text-caption"
+      >
+        <p>{{ t('battleSimulator.gameMaps.unit') }}</p>
+        <ul class="pl-4">
+          <li
+            v-for="id in skillIds"
+            :key="id"
+          >
+            {{ database.skill(id).name }}
+          </li>
+        </ul>
+      </div>
+      <div
+        v-else-if="isOpen"
         class="mt-2"
       >
         <BattleSimBuild
           :build="build"
-          :hero="database.hero(fighter.heroId)"
+          :hero="hero"
           :database="database"
           :taken-emblems="takenEmblems"
           :taken-chosen="takenChosen"
@@ -151,7 +176,10 @@ import {
 } from '~/utils/types/battle-simulator'
 import { TEAM_COLORS } from '~/utils/data/battle-simulator'
 import { SKILL_CATEGORIES, type SkillId } from '~/utils/types/skills'
-import { isSameSkillSet } from '~/utils/functions/battle-simulator'
+import {
+  isSameSkillSet,
+  weaponTypeOf,
+} from '~/utils/functions/battle-simulator'
 import { objectFromEntries } from '~/utils/functions/typeSafe'
 
 const { t } = useI18n()
@@ -184,7 +212,9 @@ const props = defineProps<{
 
 const isOpen = ref(false)
 
+// a generic enemy is not one of them
 const unit = computed(() => storeDataUnits.unitsById[props.fighter.heroId])
+const hero = computed(() => props.database.heroes.get(props.fighter.heroId))
 const kits = computed<Record<KitName, SkillSet>>(() =>
   objectFromEntries(
     KITS.map((kit) => [kit, props.database.kit(props.fighter.heroId, kit)]),
@@ -205,8 +235,8 @@ const skillIds = computed(() => {
   return [...Object.values(skills), ...(emblemSkill ? [emblemSkill] : [])]
 })
 const statsText = computed(() => {
-  const { heroId, skills } = props.fighter
-  const stats = props.engine.stats(heroId, skills, build.value)
+  const { heroId, skills, baseStats } = props.fighter
+  const stats = props.engine.stats(heroId, skills, build.value, baseStats)
   return STATS.map((stat) => stats[stat] + props.allyBoosts[stat]).join(' / ')
 })
 

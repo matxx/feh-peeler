@@ -58,10 +58,21 @@
         ]"
       >
         <img
+          v-if="space.token.image"
           :src="space.token.image"
           alt=""
           class="d-block w-100 h-100"
         />
+        <span
+          v-else-if="space.token.weapon"
+          v-tooltip="space.token.name"
+          class="d-flex align-center justify-center w-100 h-100 bg-grey-darken-3"
+        >
+          <AppIconWeaponType
+            :weapon-type="space.token.weapon"
+            :size="32"
+          />
+        </span>
         <span
           v-if="space.token.cooldown !== undefined"
           class="token__cooldown position-absolute px-1 text-caption bg-purple-darken-2"
@@ -88,6 +99,7 @@
 <script setup lang="ts">
 import type { BattleMap, Position, Team, VeinSpace } from 'feh-battle-simulator'
 
+import type { WeaponType } from '~/utils/types/weapons'
 import { TEAM_PLAYER } from '~/utils/types/battle-simulator'
 import {
   TEAM_TEXT_COLORS,
@@ -101,6 +113,8 @@ export interface IToken {
   name: string
   team: Team
   image?: string
+  // shown without an image
+  weapon?: WeaponType
   position: Position
   acted?: boolean
   hp?: number
@@ -226,7 +240,8 @@ const spaces = computed(() =>
 .token--selected {
   box-shadow: 0 0 0 3px #ffc107;
 }
-.token--acted img {
+.token--acted img,
+.token--acted > .bg-grey-darken-3 {
   filter: grayscale(1) brightness(0.7);
 }
 .token__cooldown {

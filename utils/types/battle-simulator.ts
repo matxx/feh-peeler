@@ -3,11 +3,13 @@ import type {
   BattleMap,
   Build,
   Element,
+  GameMapRow,
   KitName,
   Position,
   RaidStructure,
   RaidTrap,
   SkillSet,
+  Stats,
   Team,
   Terrain,
 } from 'feh-battle-simulator'
@@ -36,6 +38,50 @@ export const MODES = [
   MODE_RIVAL_DOMAINS,
 ] as const
 export type BattleMode = (typeof MODES)[number]
+
+// where the maps of the game are in maps.json
+export const GAME_MAP_GROUPS = {
+  [MODE_STANDARD]: [
+    'story',
+    'paralogues',
+    'xenologues',
+    'basics',
+    'skill_studies',
+    'grandmaster',
+    'legendary',
+    'bound',
+    'events',
+  ],
+  [MODE_AETHER_RAIDS]: ['aether_raids'],
+  [MODE_RIVAL_DOMAINS]: ['rival_domains'],
+} as const satisfies Record<BattleMode, string[]>
+export type GameMapGroup = (typeof GAME_MAP_GROUPS)[BattleMode][number]
+
+export interface IGameMapStage {
+  group: GameMapGroup
+  book?: number
+  chapter?: string
+  name: string
+  feature?: string
+  // from the easiest one
+  maps: { id: string; difficulty?: string }[]
+}
+export interface IGameMaps {
+  stages: IGameMapStage[]
+  maps: Record<string, GameMapRow>
+}
+
+// the map of the game a plan comes from
+export interface IChosenMap {
+  id: string
+  name: string
+  // of the player's team
+  starts: Position[]
+  turns?: number
+  defend?: number
+  // its units which are not in the battle
+  leftOut: number
+}
 
 export const MAP_WIDTH = 6
 export const MAP_HEIGHT = 8
@@ -80,11 +126,18 @@ export interface IFighter {
   position: Position
   // not on the map at the start of the battle
   isReserve?: boolean
+  // of a unit of a map of the game: its stats without its skills
+  baseStats?: Stats
+  cooldown?: number
+  // it is in reserve until the start of this turn
+  turn?: number
 }
 
 // everything chosen before the battle
 export interface IBattlePlan {
   map: BattleMap
+  // absent once the map is changed
+  gameMap?: IChosenMap
   fighters: IFighter[]
   // standard when absent
   mode?: BattleMode

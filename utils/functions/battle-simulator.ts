@@ -5,12 +5,16 @@ import {
   SUPPORT_RANKS,
   TERRAINS,
   TRAP_LEVELS,
+  readGameMap,
   type Action,
   type AllySupport,
   type BattleMap,
   type BattleSetup,
   type Build,
   type CombatSide,
+  type Database,
+  type GameMapRow,
+  type Hero,
   type IgnoredEffect,
   type MoveType,
   type Position,
@@ -39,10 +43,13 @@ import {
   TEAM_PLAYER,
   type BattleMode,
   type IBattlePlan,
+  type IChosenMap,
   type IFighter,
   type IPayloadToSaveV1,
   type Target,
 } from '~/utils/types/battle-simulator'
+import type { UnitId } from '~/utils/types/units'
+import type { WeaponType } from '~/utils/types/weapons'
 
 // the forecast of the game stops there, whatever the damage
 const HIGHEST_DAMAGE_SHOWN = 99
@@ -109,6 +116,10 @@ export function mapInMode(map: BattleMap, mode: BattleMode): BattleMap {
 export const isOnMap = (map: BattleMap, { x, y }: Position) =>
   map.terrain[y]?.[x] !== undefined
 
+// as feh-data writes it: "Red Tome"
+export const weaponTypeOf = ({ color, weapon }: Hero) =>
+  `${color} ${weapon}` as WeaponType
+
 const structureBaseName = (name: string) => name.replace(/ \([OD]\)$/, '')
 
 export const structureIcon = ({ name }: Pick<RaidStructure, 'name'>) =>
@@ -157,26 +168,107 @@ export function canStandOn(
   )
 }
 
-// player units start at the bottom, foes at the top
+const isTaken = (taken: Position[], position: Position) =>
+  taken.some((p) => isSamePosition(p, position))
+
+// player units start at the bottom, foes at the top, unless the map tells where
 export function getStartPosition(
-  plan: Pick<IBattlePlan, 'map' | 'structures'>,
+  plan: Pick<IBattlePlan, 'map' | 'structures' | 'gameMap'>,
   team: Team,
   moveType: MoveType,
   taken: Position[],
 ): Position | undefined {
-  const { map } = plan
+  const { map, gameMap } = plan
+  const isFree = (position: Position) =>
+    canStandOn(plan, position, moveType, team) && !isTaken(taken, position)
+  const start = team === TEAM_PLAYER && gameMap?.starts.find(isFree)
+  if (start) return { ...start }
+
   for (let row = 0; row < map.height; row++) {
     const y = team === TEAM_PLAYER ? row : map.height - 1 - row
-    for (let x = 0; x < map.width; x++) {
-      const position = { x, y }
-      if (
-        canStandOn(plan, position, moveType, team) &&
-        !taken.some((p) => isSamePosition(p, position))
-      )
-        return position
-    }
+    for (let x = 0; x < map.width; x++) if (isFree({ x, y })) return { x, y }
   }
   return undefined
+}
+
+// the plan on a map of the game: with its foes, and the team it gives to the player if any
+export function onGameMap(
+  plan: IBattlePlan,
+  { id, name, row }: { id: string; name: string; row: GameMapRow },
+  database: Database,
+  createId: () => string,
+): IBattlePlan {
+  const { mode = MODE_STANDARD, structures = [], traps = [] } = plan
+  const { map, starts, leftOut, ...units } = readGameMap(row)
+  const toFighters = (
+    team: Team,
+    setups: (UnitSetup & { turn?: number })[],
+  ): IFighter[] =>
+    setups
+      // the data may be older than the maps
+      .filter(
+        ({ heroId, skills }) =>
+          database.heroes.has(heroId) &&
+          Object.values(skills).every((skill) => database.skills.has(skill)),
+      )
+      .map(({ heroId, turn, ...unit }) => ({
+        ...unit,
+        id: createId(),
+        team,
+        heroId: heroId as UnitId,
+        ...(turn && { turn, isReserve: true }),
+      }))
+  const given = toFighters(TEAM_PLAYER, units.player)
+  const foes = toFighters(TEAM_ENEMY, [...units.enemy, ...units.reinforcements])
+  const expected =
+    units.player.length + units.enemy.length + units.reinforcements.length
+  const gameMap: IChosenMap = {
+    id,
+    name,
+    starts,
+    ...(row.turns && { turns: row.turns }),
+    ...(row.defend && { defend: row.defend }),
+    leftOut: leftOut + expected - given.length - foes.length,
+  }
+
+  // those of the previous map leave
+  const own = plan.fighters.filter(({ baseStats }) => !baseStats)
+  // the maps of the other modes have no foes
+  const kept =
+    mode === MODE_STANDARD
+      ? foes
+      : own.filter(({ team }) => team === TEAM_ENEMY)
+  const taken = kept
+    .filter(({ isReserve }) => !isReserve)
+    .map(({ position }) => position)
+  const isPlain = ({ at }: { at: Position }) =>
+    map.terrain[at.y]?.[at.x] === 'plain'
+  const result: IBattlePlan = {
+    ...plan,
+    map,
+    gameMap,
+    fighters: [],
+    structures: structures.filter(isPlain),
+    traps: traps.filter(isPlain),
+  }
+  let places = starts.length
+  const team = own
+    .filter((fighter) => fighter.team === TEAM_PLAYER)
+    .map((fighter) => {
+      if (fighter.isReserve) return fighter
+
+      const { moveType } = database.hero(fighter.heroId)
+      const position =
+        starts.length === 0 || places-- > 0
+          ? getStartPosition(result, TEAM_PLAYER, moveType, taken)
+          : undefined
+      if (!position) return { ...fighter, isReserve: true }
+
+      taken.push(position)
+      return { ...fighter, position }
+    })
+  result.fighters = [...(given.length > 0 ? given : team), ...kept]
+  return result
 }
 
 export function isSameSkillSet(a: SkillSet, b: SkillSet): boolean {
@@ -238,6 +330,24 @@ export function getActiveSupports(
   })
 }
 
+const toUnitSetup = ({
+  id,
+  heroId,
+  skills,
+  build,
+  position,
+  baseStats,
+  cooldown,
+}: IFighter): UnitSetup => ({
+  id,
+  heroId,
+  skills,
+  build,
+  position,
+  ...(baseStats && { baseStats }),
+  ...(cooldown !== undefined && { cooldown }),
+})
+
 export function toBattleSetup({
   map,
   fighters,
@@ -251,15 +361,12 @@ export function toBattleSetup({
 }: IBattlePlan): BattleSetup {
   const team = (name: Team, isReserve = false): UnitSetup[] =>
     fighters
-      .filter((f) => f.team === name && !!f.isReserve === isReserve)
-      .map(({ id, heroId, skills, build, position }) => ({
-        id,
-        heroId,
-        skills,
-        build,
-        position,
-      }))
+      .filter((f) => f.team === name && !!f.isReserve === isReserve && !f.turn)
+      .map(toUnitSetup)
   const [playerReserve, enemyReserve] = TEAMS.map((name) => team(name, true))
+  const reinforcements = fighters.flatMap((fighter) =>
+    fighter.turn ? { ...toUnitSetup(fighter), turn: fighter.turn } : [],
+  )
   const brigades = {
     ...(playerReserve!.length > 0 && { player: { units: playerReserve! } }),
     ...(enemyReserve!.length > 0 && { enemy: { units: enemyReserve! } }),
@@ -274,6 +381,7 @@ export function toBattleSetup({
     supports: supports.filter(({ units }) => units.every(isPresent)),
     player: team(TEAM_PLAYER),
     enemy: team(TEAM_ENEMY),
+    ...(reinforcements.length > 0 && { reinforcements }),
     ...(mode === MODE_AETHER_RAIDS && {
       aetherRaids: {
         chaos,
@@ -342,6 +450,7 @@ export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
 
   const {
     map,
+    gameMap,
     fighters,
     mode = MODE_STANDARD,
     seasons = [],
@@ -381,10 +490,20 @@ export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
         fighter.skills === null ||
         !['object', 'undefined'].includes(typeof fighter.build) ||
         fighter.build === null ||
-        !['boolean', 'undefined'].includes(typeof fighter.isReserve),
+        !['boolean', 'undefined'].includes(typeof fighter.isReserve) ||
+        (fighter.baseStats !== undefined &&
+          STATS.some((stat) => !Number.isInteger(fighter.baseStats![stat]))) ||
+        ![fighter.cooldown ?? 0, fighter.turn ?? 0].every(Number.isInteger),
     )
   )
     throw new Error('invalid fighters')
+  if (
+    gameMap !== undefined &&
+    (typeof gameMap?.name !== 'string' ||
+      !Array.isArray(gameMap.starts) ||
+      gameMap.starts.some((at) => !at || !isOnMap(map, at)))
+  )
+    throw new Error('invalid game map')
   if (
     !Array.isArray(seasons) ||
     seasons.some((element) => !ELEMENTS.includes(element))

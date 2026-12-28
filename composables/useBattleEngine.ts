@@ -12,6 +12,7 @@ export default function useBattleEngine() {
   const storeDataSkills = useStoreDataSkills()
   const storeDataSkillsUnits = useStoreDataSkillsUnits()
   const storeDataSkillsEffects = useStoreDataSkillsEffects()
+  const storeDataEnemies = useStoreDataEnemies()
 
   const { isLoading } = useDataStores([
     storeDataUnits,
@@ -19,6 +20,7 @@ export default function useBattleEngine() {
     storeDataSkills,
     storeDataSkillsUnits,
     storeDataSkillsEffects,
+    storeDataEnemies,
   ])
 
   const database = computed(() => {
@@ -32,6 +34,7 @@ export default function useBattleEngine() {
         skills: toRaw(storeDataSkills.skillsData),
         skillsUnits: toRaw(storeDataSkillsUnits.items),
         skillEffects: expandSkillEffects(toRaw(effects)),
+        enemies: toRaw(storeDataEnemies.enemies),
       } as unknown as RawData),
     )
   })
