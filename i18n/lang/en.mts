@@ -352,7 +352,8 @@ export default () => ({
   home: {
     subheader: {
       devOnly: 'Dev only',
-      skillsAndUnits: 'Skills & Units',
+      databases: 'Databases',
+      tools: 'Tools',
       events: 'Events',
       trackers: 'Trackers',
       misc: 'Misc',
