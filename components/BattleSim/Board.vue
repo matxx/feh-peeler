@@ -16,8 +16,22 @@
       :aria-pressed="space.isSelected"
       @click="$emit('click:space', space.at)"
     >
+      <span
+        v-if="space.item"
+        v-tooltip="space.item.name"
+        class="space__item position-absolute d-flex align-center justify-center"
+        :class="TEAM_TEXT_COLORS[space.item.team]"
+      >
+        <v-icon>{{ space.item.icon }}</v-icon>
+        <span
+          v-if="space.item.text"
+          class="text-caption font-weight-bold"
+        >
+          {{ space.item.text }}
+        </span>
+      </span>
       <v-icon
-        v-if="TERRAIN_ICONS[space.terrain]"
+        v-else-if="TERRAIN_ICONS[space.terrain]"
         class="space__terrain position-absolute ma-auto"
         size="small"
       >
@@ -93,6 +107,14 @@ export interface IToken {
   hpPercent?: number
   cooldown?: number
 }
+// a structure, a trap, a fortress or a camp
+export interface IBoardItem {
+  at: Position
+  name: string
+  team: Team
+  icon: string
+  text?: string
+}
 export type Mark = 'move' | 'target' | 'help' | 'danger'
 
 const { t } = useI18n()
@@ -104,9 +126,15 @@ const props = withDefaults(
     tokens: IToken[]
     selectedId?: string
     veins?: VeinSpace[]
+    items?: IBoardItem[]
     marks?: { at: Position; mark: Mark }[]
   }>(),
-  { selectedId: undefined, veins: () => [], marks: () => [] },
+  {
+    selectedId: undefined,
+    veins: () => [],
+    items: () => [],
+    marks: () => [],
+  },
 )
 
 // the row 0 is at the bottom
@@ -116,16 +144,18 @@ const spaces = computed(() =>
       row.map((terrain, x) => {
         const at = { x, y }
         const token = props.tokens.find((u) => isSamePosition(u.position, at))
-        const terrainName = t(`battleSimulator.terrains.${terrain}`)
+        const item = props.items.find((i) => isSamePosition(i.at, at))
+        const name = item?.name ?? t(`battleSimulator.terrains.${terrain}`)
         return {
           key: `${x},${y}`,
           at,
           terrain,
           token,
+          item,
           isSelected: !!token && token.id === props.selectedId,
           vein: props.veins.find((v) => isSamePosition(v.at, at)),
           mark: props.marks.find((m) => isSamePosition(m.at, at))?.mark,
-          label: `(${x + 1}, ${y + 1}) ${terrainName}${token ? ` - ${token.name}` : ''}`,
+          label: `(${x + 1}, ${y + 1}) ${name}${token ? ` - ${token.name}` : ''}`,
         }
       }),
     )
@@ -172,6 +202,9 @@ const spaces = computed(() =>
 .space__terrain {
   inset: 0;
   opacity: 0.6;
+}
+.space__item {
+  inset: 0;
 }
 .space__vein {
   top: 0;

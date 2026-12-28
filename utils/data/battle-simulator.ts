@@ -1,4 +1,4 @@
-import type { Team, Terrain } from 'feh-battle-simulator'
+import type { Team, Terrain, TrapKind } from 'feh-battle-simulator'
 
 export const TERRAIN_COLORS: Record<Terrain, string> = {
   plain: 'bg-light-green-lighten-3',
@@ -33,6 +33,34 @@ export const TERRAIN_ICONS: Partial<Record<Terrain, string>> = {
   enemy_fortress: 'mdi-castle',
   player_camp: 'mdi-flag',
   enemy_camp: 'mdi-flag',
+}
+
+// by their name without "(O)" or "(D)"
+export const STRUCTURE_ICONS: Record<string, string> = {
+  Fortress: 'mdi-castle',
+  'Bolt Tower': 'mdi-lightning-bolt',
+  'Healing Tower': 'mdi-heart-plus',
+  'Panic Manor': 'mdi-emoticon-dead',
+  'Tactics Room': 'mdi-strategy',
+  Catapult: 'mdi-bomb',
+  'Infantry School': 'mdi-walk',
+  'Armor School': 'mdi-shield-account',
+  'Cavalry School': 'mdi-horse-variant',
+  'Flier School': 'mdi-bird',
+  'Bright Shrine': 'mdi-white-balance-sunny',
+  'Dark Shrine': 'mdi-weather-night',
+  'Safety Fence': 'mdi-fence',
+  "Duo's Hindrance": 'mdi-account-multiple-remove',
+  "Duo's Indulgence": 'mdi-account-multiple-plus',
+  'Escape Ladder': 'mdi-ladder',
+  'Calling Circle': 'mdi-circle-double',
+  'Aether Fountain': 'mdi-fountain',
+  'Aether Amphorae': 'mdi-cup-water',
+}
+export const TRAP_ICONS: Record<TrapKind, string> = {
+  Bolt: 'mdi-flash-alert',
+  Heavy: 'mdi-weight',
+  Hex: 'mdi-hexagram',
 }
 
 export const TEAM_COLORS: Record<Team, string> = {

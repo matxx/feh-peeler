@@ -11,6 +11,20 @@
             })
           }}
         </h2>
+        <v-chip
+          v-if="turnLimit"
+          size="small"
+        >
+          {{ t('battleSimulator.turnLimit', { n: turnLimit }) }}
+        </v-chip>
+        <v-chip
+          v-if="winner"
+          size="small"
+          :color="TEAM_COLORS[winner]"
+          variant="flat"
+        >
+          {{ t(`battleSimulator.winner.${winner}`) }}
+        </v-chip>
         <v-spacer />
         <v-btn
           size="small"
@@ -104,15 +118,30 @@
         }}
       </v-alert>
 
+      <v-alert
+        v-if="!battle.state.value && leftOut.length > 0"
+        type="info"
+        variant="tonal"
+        density="compact"
+        class="mb-3"
+      >
+        {{
+          t('battleSimulator.tooManyReserves', {
+            names: leftOut.map((f) => unitName(f.heroId)).join(', '),
+          })
+        }}
+      </v-alert>
+
       <v-row>
         <v-col
           cols="12"
           :md="battle.state.value ? 5 : 4"
         >
           <BattleSimBoard
-            :map="battle.state.value?.map ?? map"
+            :map="battle.state.value?.map ?? shownMap"
             :tokens="tokens"
             :veins="battle.state.value?.veins"
+            :items="items"
             :marks="marks"
             :selected-id="battle.selected.value?.id ?? selectedFighterId"
             @click:space="clickSpace"
@@ -122,14 +151,18 @@
             v-if="!battle.state.value"
             class="mt-3"
           >
+            <v-select
+              :model-value="mode"
+              :items="itemsForModes"
+              :label="t('battleSimulator.mode')"
+              :hint="modeHint"
+              persistent-hint
+              density="compact"
+              class="mb-3"
+              @update:model-value="chooseMode"
+            />
             <p class="text-caption mb-2">
-              {{
-                t(
-                  brush
-                    ? 'battleSimulator.help.paint'
-                    : 'battleSimulator.help.place',
-                )
-              }}
+              {{ t(`battleSimulator.help.${brushHelp}`) }}
             </p>
             <div class="d-flex flex-wrap ga-1 mb-3">
               <v-btn
@@ -142,17 +175,26 @@
                 {{ t('battleSimulator.placeUnits') }}
               </v-btn>
               <v-btn
-                v-for="terrain in TERRAIN_NAMES"
+                v-for="terrain in terrainNames"
                 :key="terrain"
                 size="small"
                 :prepend-icon="TERRAIN_ICONS[terrain] ?? 'mdi-square-outline'"
-                :variant="brush === terrain ? 'flat' : 'tonal'"
-                :color="brush === terrain ? 'primary' : undefined"
-                @click="brush = terrain"
+                :variant="isPainting(terrain) ? 'flat' : 'tonal'"
+                :color="isPainting(terrain) ? 'primary' : undefined"
+                @click="brush = { type: 'terrain', terrain }"
               >
                 {{ t(`battleSimulator.terrains.${terrain}`) }}
               </v-btn>
             </div>
+            <BattleSimRaidTools
+              v-if="mode === MODE_AETHER_RAIDS"
+              v-model:brush="brush"
+              :structures="structures"
+              :traps="traps"
+              class="mb-4"
+              @update:level="setLevel"
+              @remove="clearSpace"
+            />
             <div class="d-flex ga-3">
               <v-select
                 :model-value="map.width"
@@ -160,7 +202,7 @@
                 :label="t('battleSimulator.width')"
                 density="compact"
                 hide-details
-                @update:model-value="map = resizeMap(map, $event, map.height)"
+                @update:model-value="resize($event, map.height)"
               />
               <v-select
                 :model-value="map.height"
@@ -168,7 +210,7 @@
                 :label="t('battleSimulator.height')"
                 density="compact"
                 hide-details
-                @update:model-value="map = resizeMap(map, map.width, $event)"
+                @update:model-value="resize(map.width, $event)"
               />
             </div>
             <v-select
@@ -184,6 +226,15 @@
               class="mt-3"
             />
             <v-checkbox
+              v-if="mode === MODE_AETHER_RAIDS"
+              v-model="isChaos"
+              :label="t('battleSimulator.raid.chaos')"
+              hide-details
+              density="compact"
+              class="mt-3"
+            />
+            <v-checkbox
+              v-if="mode === MODE_STANDARD"
               v-model="isArena"
               :label="t('battleSimulator.arena')"
               :hint="t('battleSimulator.help.arena')"
@@ -305,6 +356,7 @@
               v-for="fighter in fightersOf(team)"
               :key="fighter.id"
               :fighter="fighter"
+              :mode="mode"
               :database="database"
               :engine="engine"
               :ally-boosts="allyBoosts[fighter.id]!"
@@ -318,6 +370,7 @@
               @remove="removeFighter(fighter.id)"
               @update:skills="fighter.skills = $event"
               @update:build="fighter.build = $event"
+              @update:reserve="setReserve(fighter, $event)"
               @update:support="
                 supports = setSupport(activeSupports, fighter.id, $event)
               "
@@ -330,6 +383,7 @@
 </template>
 
 <script setup lang="ts">
+import cloneDeep from 'lodash-es/cloneDeep'
 import range from 'lodash-es/range'
 import { v4 as uuidv4 } from 'uuid'
 import {
@@ -340,34 +394,56 @@ import {
   type BattleMap,
   type Element,
   type Position,
+  type RaidStructure,
+  type RaidTrap,
   type Team,
   type Terrain,
 } from 'feh-battle-simulator'
 
-import type { IToken, Mark } from '~/components/BattleSim/Board.vue'
+import type { IBoardItem, IToken, Mark } from '~/components/BattleSim/Board.vue'
 import type { UnitId } from '~/utils/types/units'
 import {
+  BASE_NAMES,
   CURRENT_PAYLOAD_VERSION,
   KIT_BASE,
   LOCAL_STORAGE_KEY,
   MAP_SIZE_MAX,
   MAP_SIZE_MIN,
+  MODE_AETHER_RAIDS,
+  MODE_RIVAL_DOMAINS,
+  MODE_STANDARD,
+  MODES,
+  TEAM_ENEMY,
   TEAMS,
   TERRAIN_NAMES,
+  type BattleMode,
+  type Brush,
+  type IBattlePlan,
   type IFighter,
   type IPayloadToSaveV1,
 } from '~/utils/types/battle-simulator'
-import { TEAM_COLORS, TERRAIN_ICONS } from '~/utils/data/battle-simulator'
+import {
+  TEAM_COLORS,
+  TERRAIN_ICONS,
+  TRAP_ICONS,
+} from '~/utils/data/battle-simulator'
 import {
   canStandOn,
   createMap,
   getActiveSupports,
   getDistance,
   getStartPosition,
+  isOnMap,
   isSamePosition,
+  isSameStructure,
+  isSameTrap,
+  mapInMode,
   parsePayload,
+  removeAt,
   resizeMap,
   setSupport,
+  structureIcon,
+  structureTeam,
   toBattleSetup,
 } from '~/utils/functions/battle-simulator'
 
@@ -395,13 +471,99 @@ const seasons = ref<Element[]>([])
 const isArena = ref(false)
 const supports = ref<AllySupport[]>([])
 const selectedFighterId = ref<string>()
-// terrain painted by a click, or undefined to place the units
-const brush = ref<Terrain>()
+const mode = ref<BattleMode>(MODE_STANDARD)
+// Aether Raids
+const isChaos = ref(false)
+const structures = ref<RaidStructure[]>([])
+const traps = ref<RaidTrap[]>([])
+// put by a click, or undefined to place the units
+const brush = ref<Brush>()
 // "key" of the selects, changed to clear them once a unit is added
 const selectKey = ref(0)
 
 const fightersOf = (team: Team) =>
   fighters.value.filter((fighter) => fighter.team === team)
+const placedFighters = computed(() =>
+  fighters.value.filter((fighter) => !fighter.isReserve),
+)
+
+const itemsForModes = computed(() =>
+  MODES.map((value) => ({ value, title: t(`battleSimulator.modes.${value}`) })),
+)
+const modeHint = computed(() => {
+  if (mode.value === MODE_AETHER_RAIDS) return t('battleSimulator.help.raid')
+  if (mode.value === MODE_RIVAL_DOMAINS)
+    return t('battleSimulator.help.domains')
+  return undefined
+})
+function chooseMode(value: BattleMode) {
+  mode.value = value
+  brush.value = undefined
+}
+
+const terrainNames = computed(() =>
+  mode.value === MODE_RIVAL_DOMAINS
+    ? [...TERRAIN_NAMES, ...BASE_NAMES]
+    : TERRAIN_NAMES,
+)
+const isPainting = (terrain: Terrain) =>
+  brush.value?.type === 'terrain' && brush.value.terrain === terrain
+const brushHelp = computed(() => {
+  if (!brush.value) return 'place'
+  return brush.value.type === 'terrain' ? 'paint' : 'build'
+})
+
+// what the other modes have is kept, and not used
+const shownMap = computed(() => mapInMode(map.value, mode.value))
+const ground = computed(() => ({
+  map: shownMap.value,
+  structures: mode.value === MODE_AETHER_RAIDS ? structures.value : [],
+}))
+
+function clearSpace(at: Position) {
+  structures.value = removeAt(structures.value, at)
+  traps.value = removeAt(traps.value, at)
+}
+function putBrush(at: Position) {
+  if (!brush.value) return
+
+  clearSpace(at)
+  if (brush.value.type === 'terrain') {
+    map.value.terrain[at.y]![at.x] = brush.value.terrain
+    return
+  }
+  // they need a plain
+  map.value.terrain[at.y]![at.x] = 'plain'
+  if (brush.value.type === 'structure') {
+    const { item } = brush.value
+    structures.value = [
+      ...structures.value.filter((s) => !isSameStructure(s, item)),
+      { ...item, at },
+    ]
+  } else {
+    const { item } = brush.value
+    traps.value = [
+      ...traps.value.filter((trap) => !isSameTrap(trap, item)),
+      { ...item, at },
+    ]
+  }
+}
+function setLevel({ type, item }: Exclude<Brush, { type: 'terrain' }>) {
+  const { level } = item
+  if (type === 'structure')
+    structures.value = structures.value.map((s) =>
+      isSameStructure(s, item) ? { ...s, level } : s,
+    )
+  else
+    traps.value = traps.value.map((trap) =>
+      isSameTrap(trap, item) ? { ...trap, level } : trap,
+    )
+}
+function resize(width: number, height: number) {
+  map.value = resizeMap(map.value, width, height)
+  structures.value = structures.value.filter(({ at }) => isOnMap(map.value, at))
+  traps.value = traps.value.filter(({ at }) => isOnMap(map.value, at))
+}
 
 const allyBoosts = computed(() =>
   Object.fromEntries(
@@ -409,9 +571,12 @@ const allyBoosts = computed(() =>
       fighter.id,
       engine.value!.allyBoosts(
         fighter,
-        fightersOf(fighter.team).filter(({ id }) => id !== fighter.id),
-        seasons.value,
-        isArena.value,
+        alliesOf(fighter).filter(({ isReserve }) => !isReserve),
+        // nothing for the brigades
+        fighter.isReserve && mode.value === MODE_RIVAL_DOMAINS
+          ? []
+          : seasons.value,
+        isArena.value && mode.value === MODE_STANDARD,
       ),
     ]),
   ),
@@ -453,16 +618,9 @@ function addFighter(team: Team, heroId?: UnitId | null) {
   selectKey.value += 1
   if (!heroId || !database.value) return
 
-  const position = getStartPosition(
-    map.value,
-    team,
-    database.value.hero(heroId).moveType,
-    fighters.value.map((fighter) => fighter.position),
-  )
-  if (!position) {
-    storeSnackbar.addToast({ text: t('battleSimulator.noFreeSpace') })
-    return
-  }
+  const position = findSpace(team, heroId)
+  if (!position) return
+
   const id = uuidv4()
   fighters.value.push({
     id,
@@ -472,6 +630,36 @@ function addFighter(team: Team, heroId?: UnitId | null) {
     position,
   })
   selectFighter(id)
+}
+function findSpace(team: Team, heroId: UnitId): Position | undefined {
+  const position = getStartPosition(
+    ground.value,
+    team,
+    database.value!.hero(heroId).moveType,
+    placedFighters.value.map((fighter) => fighter.position),
+  )
+  if (!position)
+    storeSnackbar.addToast({ text: t('battleSimulator.noFreeSpace') })
+  return position
+}
+// back on its previous space when it can
+function setReserve(fighter: IFighter, isReserve: boolean) {
+  if (!isReserve) {
+    const { heroId, position, team } = fighter
+    const isFree =
+      !placedFighters.value.some((f) => isSamePosition(f.position, position)) &&
+      canStandOn(
+        ground.value,
+        position,
+        database.value!.hero(heroId).moveType,
+        team,
+      )
+    const space = isFree ? position : findSpace(team, heroId)
+    if (!space) return
+
+    fighter.position = space
+  }
+  fighter.isReserve = isReserve
 }
 function removeFighter(id: string) {
   fighters.value = fighters.value.filter((fighter) => fighter.id !== id)
@@ -483,11 +671,26 @@ function selectFighter(id: string) {
 
 // the map was changed under them
 const misplaced = computed(() =>
-  fighters.value.filter(
-    ({ heroId, position }) =>
+  placedFighters.value.filter(
+    ({ heroId, position, team }) =>
       database.value &&
-      !canStandOn(map.value, position, database.value.hero(heroId).moveType),
+      !canStandOn(
+        ground.value,
+        position,
+        database.value.hero(heroId).moveType,
+        team,
+      ),
   ),
+)
+// a Calling Circle calls only one hero
+const leftOut = computed(() =>
+  mode.value === MODE_AETHER_RAIDS
+    ? TEAMS.flatMap((team) =>
+        fightersOf(team)
+          .filter(({ isReserve }) => isReserve)
+          .slice(1),
+      )
+    : [],
 )
 
 function confirmReset() {
@@ -498,7 +701,23 @@ function confirmReset() {
   seasons.value = []
   isArena.value = false
   supports.value = []
+  chooseMode(MODE_STANDARD)
+  isChaos.value = false
+  structures.value = []
+  traps.value = []
 }
+
+const plan = computed<IBattlePlan>(() => ({
+  map: map.value,
+  fighters: fighters.value,
+  mode: mode.value,
+  seasons: seasons.value,
+  arena: isArena.value,
+  supports: activeSupports.value,
+  chaos: isChaos.value,
+  structures: structures.value,
+  traps: traps.value,
+}))
 
 // battle
 
@@ -508,20 +727,26 @@ const canStart = computed(
   () =>
     !!engine.value &&
     misplaced.value.length === 0 &&
-    TEAMS.every((team) => fightersOf(team).length > 0),
+    TEAMS.every((team) =>
+      placedFighters.value.some((fighter) => fighter.team === team),
+    ),
 )
 function start() {
   selectedFighterId.value = undefined
-  battle.start(
-    toBattleSetup(
-      toRaw(map.value),
-      toRaw(fighters.value),
-      [...seasons.value],
-      activeSupports.value,
-      isArena.value,
-    ),
-  )
+  // the engine cannot clone reactive objects
+  battle.start(toBattleSetup(cloneDeep(plan.value)))
 }
+
+// why it could not start may be solved
+watch(plan, () => {
+  if (!battle.state.value) battle.errorMessage.value = undefined
+})
+
+const turnLimit = computed(() => {
+  const { raid, domains } = battle.state.value ?? {}
+  return raid?.turnLimit ?? domains?.turnLimit
+})
+const winner = computed(() => battle.state.value?.domains?.winner)
 
 const targetUnit = computed(() => {
   const target = battle.target.value
@@ -566,7 +791,7 @@ const tokens = computed<IToken[]>(() => {
   const image = (heroId: UnitId) =>
     storeDataUnits.unitsById[heroId]?.image_url_for_portrait
   if (!battle.state.value)
-    return fighters.value.map(({ id, team, heroId, position }) => ({
+    return placedFighters.value.map(({ id, team, heroId, position }) => ({
       id,
       team,
       position,
@@ -590,6 +815,45 @@ const tokens = computed<IToken[]>(() => {
       hpPercent: (100 * unit.hp) / unit.stats.hp,
       cooldown: unit.cooldown ?? undefined,
     }))
+})
+
+const items = computed<IBoardItem[]>(() => {
+  const state = battle.state.value
+  const isRaid = mode.value === MODE_AETHER_RAIDS
+  const raid = state
+    ? state.raid
+    : isRaid && { structures: structures.value, traps: traps.value }
+  return [
+    ...(raid ? raid.structures : []).map((structure) => ({
+      at: structure.at,
+      name: structure.name,
+      team: structureTeam(structure),
+      icon: structureIcon(structure),
+    })),
+    ...(raid ? raid.traps : [])
+      .filter((trap) => !('spent' in trap && trap.spent))
+      .map(({ at, kind, decoy }) => ({
+        at,
+        name: t(
+          `battleSimulator.raid.${decoy ? 'falseTraps' : 'traps'}.${kind}`,
+        ),
+        team: TEAM_ENEMY,
+        icon: TRAP_ICONS[kind],
+      })),
+    // with the hits left
+    ...(state?.domains?.bases ?? [])
+      .filter(({ hp }) => hp > 0)
+      .map(({ at, kind, team, hp }) => {
+        const terrain = `${team}_${kind}` as const
+        return {
+          at,
+          name: t(`battleSimulator.terrains.${terrain}`),
+          team,
+          icon: TERRAIN_ICONS[terrain]!,
+          text: `${hp}`,
+        }
+      }),
+  ]
 })
 
 const marks = computed(() => {
@@ -636,16 +900,19 @@ function clickSpace(at: Position) {
     return
   }
   if (brush.value) {
-    map.value.terrain[at.y]![at.x] = brush.value
+    putBrush(at)
     return
   }
-  const there = fighters.value.find((f) => isSamePosition(f.position, at))
+  const there = placedFighters.value.find((f) => isSamePosition(f.position, at))
   if (there) {
     selectFighter(there.id)
     return
   }
   const fighter = fighters.value.find((f) => f.id === selectedFighterId.value)
-  if (fighter) fighter.position = at
+  if (fighter) {
+    fighter.position = at
+    fighter.isReserve = false
+  }
 }
 
 // local storage
@@ -658,11 +925,7 @@ const {
 
 const payloadToSave = computed<IPayloadToSaveV1>(() => ({
   version: CURRENT_PAYLOAD_VERSION,
-  map: map.value,
-  fighters: fighters.value,
-  seasons: seasons.value,
-  arena: isArena.value,
-  supports: activeSupports.value,
+  ...plan.value,
 }))
 storeOnUpdate(payloadToSave)
 updateOnMounted(updateData)
@@ -674,6 +937,10 @@ function updateData(data: IPayloadToSaveV1) {
   seasons.value = payload.seasons ?? []
   isArena.value = payload.arena ?? false
   supports.value = payload.supports ?? []
+  chooseMode(payload.mode ?? MODE_STANDARD)
+  isChaos.value = payload.chaos ?? false
+  structures.value = payload.structures ?? []
+  traps.value = payload.traps ?? []
   selectedFighterId.value = undefined
 }
 

@@ -1,33 +1,44 @@
 import {
   ELEMENTS,
+  RAID_STRUCTURES,
   STATS,
   SUPPORT_RANKS,
   TERRAINS,
+  TRAP_LEVELS,
   type Action,
   type AllySupport,
   type BattleMap,
   type BattleSetup,
   type Build,
   type CombatSide,
-  type Element,
   type IgnoredEffect,
   type MoveType,
   type Position,
+  type RaidStructure,
+  type RaidTrap,
   type Reach,
   type SkillSet,
   type Stat,
   type Team,
   type Terrain,
+  type UnitSetup,
 } from 'feh-battle-simulator'
 
+import { STRUCTURE_ICONS } from '~/utils/data/battle-simulator'
 import {
   MAP_HEIGHT,
   MAP_SIZE_MAX,
   MAP_SIZE_MIN,
   MAP_WIDTH,
+  MODES,
+  MODE_AETHER_RAIDS,
+  MODE_RIVAL_DOMAINS,
+  MODE_STANDARD,
   TEAMS,
   TEAM_ENEMY,
   TEAM_PLAYER,
+  type BattleMode,
+  type IBattlePlan,
   type IFighter,
   type IPayloadToSaveV1,
   type Target,
@@ -83,28 +94,83 @@ export function resizeMap(
   }
 }
 
+// the fortresses and the camps are only in Rival Domains
+export function mapInMode(map: BattleMap, mode: BattleMode): BattleMap {
+  if (mode === MODE_RIVAL_DOMAINS) return map
+
+  return {
+    ...map,
+    terrain: map.terrain.map((row) =>
+      row.map((terrain) => (TERRAINS[terrain].base ? 'plain' : terrain)),
+    ),
+  }
+}
+
+export const isOnMap = (map: BattleMap, { x, y }: Position) =>
+  map.terrain[y]?.[x] !== undefined
+
+const structureBaseName = (name: string) => name.replace(/ \([OD]\)$/, '')
+
+export const structureIcon = ({ name }: Pick<RaidStructure, 'name'>) =>
+  STRUCTURE_ICONS[structureBaseName(name)] ?? 'mdi-domain'
+
+// raiders are the team of the player
+export const structureTeam = ({ side }: Pick<RaidStructure, 'side'>): Team =>
+  side === 'offense' ? TEAM_PLAYER : TEAM_ENEMY
+
+export const structureLevels = ({ name }: Pick<RaidStructure, 'name'>) =>
+  RAID_STRUCTURES.find((s) => s.name === name)?.levels ?? 1
+
+// only one of each: the previous one is moved
+export const isSameStructure = (
+  a: Pick<RaidStructure, 'name'>,
+  b: Pick<RaidStructure, 'name'>,
+) => a.name === b.name
+export const isSameTrap = (
+  a: Pick<RaidTrap, 'kind' | 'decoy'>,
+  b: Pick<RaidTrap, 'kind' | 'decoy'>,
+) => a.kind === b.kind && !!a.decoy === !!b.decoy
+
+export const removeAt = <T extends { at: Position }>(
+  items: T[],
+  at: Position,
+): T[] => items.filter((item) => !isSamePosition(item.at, at))
+
 export function canStandOn(
-  map: BattleMap,
-  { x, y }: Position,
+  { map, structures = [] }: Pick<IBattlePlan, 'map' | 'structures'>,
+  position: Position,
   moveType: MoveType,
+  team: Team,
 ): boolean {
-  const terrain = map.terrain[y]?.[x]
-  return !!terrain && TERRAINS[terrain].cost[moveType] !== null
+  const terrain = map.terrain[position.y]?.[position.x]
+  if (!terrain) return false
+
+  const { base, cost } = TERRAINS[terrain]
+  return (
+    cost[moveType] !== null &&
+    (!base || base.team === team) &&
+    !structures.some(
+      ({ at, name }) =>
+        isSamePosition(at, position) &&
+        structureBaseName(name) !== 'Calling Circle',
+    )
+  )
 }
 
 // player units start at the bottom, foes at the top
 export function getStartPosition(
-  map: BattleMap,
+  plan: Pick<IBattlePlan, 'map' | 'structures'>,
   team: Team,
   moveType: MoveType,
   taken: Position[],
 ): Position | undefined {
+  const { map } = plan
   for (let row = 0; row < map.height; row++) {
     const y = team === TEAM_PLAYER ? row : map.height - 1 - row
     for (let x = 0; x < map.width; x++) {
       const position = { x, y }
       if (
-        canStandOn(map, position, moveType) &&
+        canStandOn(plan, position, moveType, team) &&
         !taken.some((p) => isSamePosition(p, position))
       )
         return position
@@ -172,16 +238,20 @@ export function getActiveSupports(
   })
 }
 
-export function toBattleSetup(
-  map: BattleMap,
-  fighters: IFighter[],
-  seasons: Element[] = [],
-  supports: AllySupport[] = [],
+export function toBattleSetup({
+  map,
+  fighters,
+  mode = MODE_STANDARD,
+  seasons = [],
+  supports = [],
   arena = false,
-): BattleSetup {
-  const team = (name: Team) =>
+  chaos = false,
+  structures = [],
+  traps = [],
+}: IBattlePlan): BattleSetup {
+  const team = (name: Team, isReserve = false): UnitSetup[] =>
     fighters
-      .filter((fighter) => fighter.team === name)
+      .filter((f) => f.team === name && !!f.isReserve === isReserve)
       .map(({ id, heroId, skills, build, position }) => ({
         id,
         heroId,
@@ -189,13 +259,34 @@ export function toBattleSetup(
         build,
         position,
       }))
+  const [playerReserve, enemyReserve] = TEAMS.map((name) => team(name, true))
+  const brigades = {
+    ...(playerReserve!.length > 0 && { player: { units: playerReserve! } }),
+    ...(enemyReserve!.length > 0 && { enemy: { units: enemyReserve! } }),
+  }
+  const isPresent = (id: string) =>
+    mode === MODE_RIVAL_DOMAINS ||
+    !fighters.find((fighter) => fighter.id === id)?.isReserve
   return {
-    map,
+    map: mapInMode(map, mode),
     seasons,
-    arena,
-    supports,
+    arena: arena && mode === MODE_STANDARD,
+    supports: supports.filter(({ units }) => units.every(isPresent)),
     player: team(TEAM_PLAYER),
     enemy: team(TEAM_ENEMY),
+    ...(mode === MODE_AETHER_RAIDS && {
+      aetherRaids: {
+        chaos,
+        structures,
+        traps,
+        reinforcements: {
+          ...(playerReserve![0] && { offense: playerReserve![0] }),
+          ...(enemyReserve![0] && { defense: enemyReserve![0] }),
+        },
+      },
+    }),
+    ...(mode === MODE_RIVAL_DOMAINS &&
+      Object.keys(brigades).length > 0 && { brigades }),
   }
 }
 
@@ -249,7 +340,17 @@ export function toAction(
 export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
   if (data?.version !== 1) throw new Error('unknown version')
 
-  const { map, fighters, seasons = [], arena = false, supports = [] } = data
+  const {
+    map,
+    fighters,
+    mode = MODE_STANDARD,
+    seasons = [],
+    arena = false,
+    supports = [],
+    chaos = false,
+    structures = [],
+    traps = [],
+  } = data
   const isSize = (size: unknown) =>
     Number.isInteger(size) &&
     (size as number) >= MAP_SIZE_MIN &&
@@ -279,7 +380,8 @@ export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
         typeof fighter.skills !== 'object' ||
         fighter.skills === null ||
         !['object', 'undefined'].includes(typeof fighter.build) ||
-        fighter.build === null,
+        fighter.build === null ||
+        !['boolean', 'undefined'].includes(typeof fighter.isReserve),
     )
   )
     throw new Error('invalid fighters')
@@ -299,6 +401,39 @@ export function parsePayload(data: IPayloadToSaveV1): IPayloadToSaveV1 {
     )
   )
     throw new Error('invalid supports')
+  if (!MODES.includes(mode)) throw new Error('invalid mode')
+  if (typeof chaos !== 'boolean') throw new Error('invalid chaos')
+
+  const isLevel = (level: unknown, levels: number) =>
+    level === undefined ||
+    (Number.isInteger(level) &&
+      (level as number) >= 1 &&
+      (level as number) <= levels)
+  const isPlaced = (at?: Position) => !!at && isOnMap(map, at)
+  if (
+    !Array.isArray(structures) ||
+    structures.some(
+      (structure) =>
+        !RAID_STRUCTURES.some(
+          ({ name, side }) =>
+            name === structure?.name && side === structure.side,
+        ) ||
+        !isPlaced(structure.at) ||
+        !isLevel(structure.level, structureLevels(structure)),
+    )
+  )
+    throw new Error('invalid structures')
+  if (
+    !Array.isArray(traps) ||
+    traps.some(
+      (trap) =>
+        !Object.hasOwn(TRAP_LEVELS, trap?.kind) ||
+        !isPlaced(trap.at) ||
+        !isLevel(trap.level, TRAP_LEVELS[trap.kind]) ||
+        !['boolean', 'undefined'].includes(typeof trap.decoy),
+    )
+  )
+    throw new Error('invalid traps')
 
   return data
 }

@@ -31,8 +31,23 @@
           >
             {{ t('battleSimulator.rarityAndLevel', { rarity, level }) }}
           </span>
+          <span
+            v-if="fighter.isReserve"
+            class="d-block text-caption"
+          >
+            {{ t(`battleSimulator.reserve.state.${mode}`) }}
+          </span>
           <span class="text-caption text-medium-emphasis">{{ statsText }}</span>
         </button>
+        <v-btn
+          v-tooltip="t(`battleSimulator.reserve.help.${mode}`)"
+          :icon="fighter.isReserve ? 'mdi-account-clock' : 'mdi-map-marker'"
+          :aria-label="t('battleSimulator.reserve.label')"
+          :aria-pressed="!!fighter.isReserve"
+          size="x-small"
+          variant="text"
+          @click="$emit('update:reserve', !fighter.isReserve)"
+        />
         <v-btn
           v-tooltip="t('battleSimulator.skills')"
           :icon="isOpen ? 'mdi-chevron-up' : 'mdi-chevron-down'"
@@ -129,7 +144,11 @@ import {
   type SupportRank,
 } from 'feh-battle-simulator'
 
-import { KITS, type IFighter } from '~/utils/types/battle-simulator'
+import {
+  KITS,
+  type BattleMode,
+  type IFighter,
+} from '~/utils/types/battle-simulator'
 import { TEAM_COLORS } from '~/utils/data/battle-simulator'
 import { SKILL_CATEGORIES, type SkillId } from '~/utils/types/skills'
 import { isSameSkillSet } from '~/utils/functions/battle-simulator'
@@ -145,9 +164,11 @@ const emit = defineEmits<{
   'update:skills': [skills: SkillSet]
   'update:build': [build: Build]
   'update:support': [support?: AllySupport]
+  'update:reserve': [isReserve: boolean]
 }>()
 const props = defineProps<{
   fighter: IFighter
+  mode: BattleMode
   database: Database
   engine: Engine
   // from the Legendary and Mythic heroes of its team

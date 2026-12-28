@@ -811,6 +811,56 @@ export default () => ({
     seasons: 'Seasons',
     arena: 'Arena',
     placeUnits: 'Place units',
+    mode: 'Mode',
+    modes: {
+      standard: 'Standard',
+      aether_raids: 'Aether Raids',
+      rival_domains: 'Rival Domains',
+    },
+    turnLimit: 'Limit: {n} turns',
+    winner: {
+      player: 'The player has won',
+      enemy: 'The enemy has won',
+    },
+    reserve: {
+      label: 'In reserve',
+      state: {
+        standard: 'In reserve: not in this battle',
+        aether_raids: 'In reserve: comes on the Calling Circle',
+        rival_domains: 'In reserve: comes when an ally is defeated',
+      },
+      help: {
+        standard: 'Keep this hero out of the battle, or put it on the map',
+        aether_raids:
+          'Make this hero come on the Calling Circle on turn 3, or put it on the map',
+        rival_domains:
+          'Keep this hero in the brigade until an ally is defeated, or put it on the map',
+      },
+    },
+    tooManyReserves:
+      'Only one hero of each team comes on the Calling Circle: these heroes stay out of the battle: {names}',
+    raid: {
+      chaos: 'Chaos season',
+      sides: {
+        offense: 'Player (O)',
+        defense: 'Enemy (D)',
+      },
+      structure: 'Structure',
+      structureOrTrap: 'Structure or trap',
+      level: 'Level',
+      placed: '{name} Lv. {level}',
+      decoy: 'False trap',
+      traps: {
+        Bolt: 'Bolt Trap',
+        Heavy: 'Heavy Trap',
+        Hex: 'Hex Trap',
+      },
+      falseTraps: {
+        Bolt: 'False Bolt Trap',
+        Heavy: 'False Heavy Trap',
+        Hex: 'False Hex Trap',
+      },
+    },
     noFreeSpace: 'There is no free space for this hero on the map.',
     misplaced: 'These heroes cannot stand on their space: {names}',
     width: 'Width',
@@ -819,6 +869,11 @@ export default () => ({
     help: {
       place: 'Select a hero, then click the space where it should start.',
       paint: 'Click the spaces to change their terrain.',
+      build:
+        'Click a space to put the structure or the trap there. Paint a terrain over it to remove it.',
+      raid: 'The player attacks, the enemy defends.',
+      domains:
+        'Place the fortresses and the camps with the terrains. The heroes in reserve need the fortress of their team.',
       play: 'Click a hero to see where it can go. Click a foe to see what it threatens.',
       seasons:
         'Legendary and Mythic Heroes of these elements raise the stats of their blessed allies.',

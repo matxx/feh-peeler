@@ -7,6 +7,7 @@ import type {
 } from 'feh-battle-simulator'
 
 import {
+  canStandOn,
   chooseOrigin,
   createMap,
   getActiveSupports,
@@ -14,6 +15,7 @@ import {
   getStartPosition,
   getTraits,
   isSameSkillSet,
+  mapInMode,
   parsePayload,
   resizeMap,
   setSupport,
@@ -22,7 +24,12 @@ import {
   toAction,
   toBattleSetup,
 } from '~/utils/functions/battle-simulator'
-import type { IFighter, IPayloadToSaveV1 } from '~/utils/types/battle-simulator'
+import type {
+  BattleMode,
+  IBattlePlan,
+  IFighter,
+  IPayloadToSaveV1,
+} from '~/utils/types/battle-simulator'
 import type { UnitId } from '~/utils/types/units'
 
 const fighter = (id: string, team: 'player' | 'enemy'): IFighter => ({
@@ -76,10 +83,39 @@ describe('map', () => {
     map.terrain[0]![0] = 'mountain'
     const taken = [{ x: 1, y: 0 }]
     const start = (...args: ['player' | 'enemy', 'Infantry' | 'Flying']) =>
-      getStartPosition(map, ...args, taken)
+      getStartPosition({ map }, ...args, taken)
     expect(start('player', 'Infantry')).toEqual({ x: 2, y: 0 })
     expect(start('player', 'Flying')).toEqual({ x: 0, y: 0 })
     expect(start('enemy', 'Infantry')).toEqual({ x: 0, y: 7 })
+  })
+
+  it('keeps the units out of the bases of the foes, and off the structures', () => {
+    const map = createMap()
+    map.terrain[0]![0] = 'enemy_camp'
+    const structures = [
+      { name: 'Bolt Tower (O)', side: 'offense' as const, at: { x: 1, y: 0 } },
+      {
+        name: 'Calling Circle (O)',
+        side: 'offense' as const,
+        at: { x: 2, y: 0 },
+      },
+    ]
+    const can = (x: number, team: 'player' | 'enemy') =>
+      canStandOn({ map, structures }, { x, y: 0 }, 'Infantry', team)
+    expect(can(0, 'player')).toBe(false)
+    expect(can(0, 'enemy')).toBe(true)
+    expect(can(1, 'player')).toBe(false)
+    expect(can(2, 'player')).toBe(true)
+  })
+
+  it('has bases in Rival Domains only', () => {
+    const map = createMap()
+    map.terrain[0]![0] = 'enemy_camp'
+    map.terrain[0]![1] = 'forest'
+    const row = (mode: BattleMode) => mapInMode(map, mode).terrain[0]!
+    expect(row('rival_domains').slice(0, 2)).toEqual(['enemy_camp', 'forest'])
+    expect(row('aether_raids').slice(0, 2)).toEqual(['plain', 'forest'])
+    expect(map.terrain[0]![0]).toBe('enemy_camp')
   })
 })
 
@@ -93,13 +129,57 @@ it('compares skills whatever their order, without the empty slots', () => {
   expect(isSameSkillSet({ weapon: 'a' }, { weapon: 'b' })).toBe(false)
 })
 
-it('splits the fighters into two teams', () => {
-  const setup = toBattleSetup(createMap(), [
-    fighter('a', 'player'),
-    fighter('b', 'enemy'),
-  ])
-  expect(setup.player.map((u) => u.id)).toEqual(['a'])
-  expect(setup.enemy.map((u) => u.id)).toEqual(['b'])
+describe('setup', () => {
+  const structure = {
+    name: 'Calling Circle (D)',
+    side: 'defense' as const,
+    at: { x: 3, y: 3 },
+  }
+  const setupIn = (mode: BattleMode, more: Partial<IBattlePlan> = {}) =>
+    toBattleSetup({
+      map: createMap(),
+      fighters: [
+        fighter('a', 'player'),
+        fighter('b', 'enemy'),
+        { ...fighter('c', 'enemy'), isReserve: true },
+      ],
+      mode,
+      arena: true,
+      supports: [{ units: ['b', 'c'], rank: 'S' }],
+      structures: [structure],
+      ...more,
+    })
+
+  it('splits the fighters into two teams, without the reserve', () => {
+    const setup = setupIn('standard')
+    expect(setup.player.map((u) => u.id)).toEqual(['a'])
+    expect(setup.enemy.map((u) => u.id)).toEqual(['b'])
+    expect(setup.supports).toEqual([])
+    expect(setup.arena).toBe(true)
+    expect(setup).not.toHaveProperty('aetherRaids')
+    expect(setup).not.toHaveProperty('brigades')
+  })
+
+  it('has the structures and the hero of the Calling Circle in Aether Raids', () => {
+    const setup = setupIn('aether_raids', { chaos: true })
+    expect(setup.aetherRaids).toMatchObject({
+      chaos: true,
+      structures: [structure],
+      traps: [],
+      reinforcements: { defense: { id: 'c' } },
+    })
+    expect(setup.aetherRaids!.reinforcements).not.toHaveProperty('offense')
+    expect(setup.supports).toEqual([])
+    expect(setup.arena).toBe(false)
+  })
+
+  it('has the brigades in Rival Domains, with their supports', () => {
+    const setup = setupIn('rival_domains')
+    expect(setup.brigades).toMatchObject({ enemy: { units: [{ id: 'c' }] } })
+    expect(setup.brigades).not.toHaveProperty('player')
+    expect(setup.supports).toHaveLength(1)
+    expect(setup).not.toHaveProperty('aetherRaids')
+  })
 })
 
 describe('target', () => {
@@ -208,6 +288,29 @@ describe('saved data', () => {
     expect(parsePayload(data)).toEqual(payload())
   })
 
+  it('accepts what is placed in Aether Raids', () => {
+    const data = {
+      ...payload(),
+      mode: 'aether_raids',
+      structures: [
+        {
+          name: 'Bolt Tower (O)',
+          side: 'offense',
+          at: { x: 0, y: 1 },
+          level: 15,
+        },
+        {
+          name: 'Aether Fountain',
+          side: 'defense',
+          kind: 'resource',
+          at: { x: 0, y: 7 },
+        },
+      ],
+      traps: [{ kind: 'Bolt', decoy: true, at: { x: 1, y: 3 } }],
+    } as IPayloadToSaveV1
+    expect(parsePayload(data)).toEqual(data)
+  })
+
   it.each([
     ['version', { version: 2 }],
     ['map', { map: { width: 6, height: 8, terrain: [] } }],
@@ -216,6 +319,30 @@ describe('saved data', () => {
     ['season', { seasons: ['Ice'] }],
     ['arena', { arena: 'yes' }],
     ['supports', { supports: [{ units: ['a'], rank: 'S' }] }],
+    ['mode', { mode: 'arena' }],
+    ['chaos', { chaos: 1 }],
+    [
+      'structure',
+      { structures: [{ name: 'Tent', side: 'offense', at: { x: 0, y: 0 } }] },
+    ],
+    [
+      'level',
+      {
+        structures: [
+          {
+            name: 'Fortress (O)',
+            side: 'offense',
+            at: { x: 0, y: 0 },
+            level: 6,
+          },
+        ],
+      },
+    ],
+    ['trap', { traps: [{ kind: 'Hex', at: { x: 9, y: 0 } }] }],
+    [
+      'reserve',
+      { fighters: [{ ...fighter('a', 'player'), isReserve: 'yes' }] },
+    ],
     ['build', { fighters: [{ ...fighter('a', 'player'), build: 'a' }] }],
   ])('refuses another %s', (_name, change) => {
     expect(() =>
