@@ -12,6 +12,10 @@ export const TERRAIN_COLORS: Record<Terrain, string> = {
   defensive: 'bg-amber-lighten-3',
   defensive_forest: 'bg-green-darken-1',
   defensive_trench: 'bg-brown-lighten-3',
+  player_fortress: 'bg-blue-lighten-3',
+  enemy_fortress: 'bg-red-lighten-3',
+  player_camp: 'bg-blue-lighten-3',
+  enemy_camp: 'bg-red-lighten-3',
 }
 
 export const TERRAIN_ICONS: Partial<Record<Terrain, string>> = {
@@ -25,6 +29,10 @@ export const TERRAIN_ICONS: Partial<Record<Terrain, string>> = {
   defensive: 'mdi-shield-outline',
   defensive_forest: 'mdi-shield',
   defensive_trench: 'mdi-shield',
+  player_fortress: 'mdi-castle',
+  enemy_fortress: 'mdi-castle',
+  player_camp: 'mdi-flag',
+  enemy_camp: 'mdi-flag',
 }
 
 export const TEAM_COLORS: Record<Team, string> = {

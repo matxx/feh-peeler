@@ -122,6 +122,29 @@ function describe(event: BattleEvent): string {
       return say('actionEnded')
     case 'another_action':
       return say('anotherAction')
+    case 'attack_cancelled':
+      return say('attackCancelled', { target: props.names[event.target] })
+    case 'structure_destroyed':
+      return say('structureDestroyed', {
+        structure: event.name,
+        at: spaceText(event.at),
+      })
+    case 'trap':
+      return say(`trap.${event.result}`, {
+        trap: `${event.kind} Trap`,
+        at: spaceText(event.at),
+      })
+    case 'base_hit': {
+      const result = event.captured
+        ? 'captured'
+        : event.hp === 0
+          ? 'destroyed'
+          : event.kind
+      return say(`baseHit.${result}`, {
+        at: spaceText(event.at),
+        hp: event.hp,
+      })
+    }
     case 'broken':
       return say('broken', { at: spaceText(event.at) })
     case 'vein':

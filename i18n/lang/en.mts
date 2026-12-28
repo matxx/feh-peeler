@@ -824,7 +824,8 @@ export default () => ({
         'Legendary and Mythic Heroes of these elements raise the stats of their blessed allies.',
       arena:
         'In season, a Chosen Hero boosts the hero of the player it has chosen when it has weapon-triangle advantage, and also gives its blessing.',
-      canto: 'Canto: choose a space, or stay here.',
+      canto:
+        'Canto: choose a space, or stay here. An ally shown as a target can be helped instead.',
       cadenza: 'Cadenza: choose a foe to attack again, or end Cadenza.',
       style:
         'The Style is only used with a target. Click its button again to cancel it.',
@@ -858,6 +859,10 @@ export default () => ({
       defensive: 'Defensive',
       defensive_forest: 'Defensive forest',
       defensive_trench: 'Defensive trench',
+      player_fortress: 'Fortress (player)',
+      enemy_fortress: 'Fortress (enemy)',
+      player_camp: 'Camp (player)',
+      enemy_camp: 'Camp (enemy)',
     },
     vein: 'Divine Vein ({name})',
     cooldown: 'Special',
@@ -878,6 +883,7 @@ export default () => ({
       cooldown: 'Special {before} → {after}',
       savior: '{name} takes the place of {ally} (Savior)',
       splash: 'The Special also hits:',
+      cancelled: 'The attack will not take place: {reason}',
       incomplete: 'This result may be wrong: {n} effect(s) not simulated',
     },
     missingEffects: {
@@ -919,7 +925,21 @@ export default () => ({
       stripped: '{name} loses bonuses',
       actionEnded: "{name}'s action ends",
       anotherAction: '{name} can act again',
+      attackCancelled: "{name}'s attack on {target} is cancelled",
       broken: '{by} hits the structure in {at}',
+      structureDestroyed: '{structure} in {at} is destroyed',
+      trap: {
+        triggered: '{name} triggers {trap} in {at}',
+        resisted: '{name} has too much HP for {trap} in {at}',
+        disarmed: '{name} disarms {trap} in {at}',
+        decoy: '{trap} in {at} was a decoy',
+      },
+      baseHit: {
+        fortress: '{by} hits the fortress in {at}: {hp} hit(s) left',
+        camp: '{by} hits the camp in {at}: {hp} hit(s) left',
+        captured: '{by} captures the camp in {at}',
+        destroyed: '{by} destroys the fortress in {at}',
+      },
       vein: '{by} applies Divine Vein ({vein}) on {n} space(s)',
       veinBroken: '{by} destroys Divine Vein ({vein}) in {at}',
       defeated: '{name} is defeated',

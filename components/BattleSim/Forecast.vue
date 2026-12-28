@@ -45,6 +45,17 @@
       </v-col>
     </v-row>
     <p
+      v-if="forecast.cancelledBy"
+      class="pa-2 text-center text-body-2 font-weight-bold"
+      data-test="cancelled"
+    >
+      {{
+        t('battleSimulator.forecast.cancelled', {
+          reason: forecast.cancelledBy,
+        })
+      }}
+    </p>
+    <p
       v-if="forecast.savior"
       class="pa-2 text-center text-body-2"
       data-test="savior"
