@@ -100,7 +100,7 @@ export interface IUnitData {
   id: UnitId
   id_int: number
   game8_id?: Game8Id
-  fandom_id: FandomId
+  fandom_id?: FandomId
   guide_id?: GuideId
   fehpass_id?: FehPassId
 
@@ -160,7 +160,7 @@ export interface IUnitData {
   theme?: UnitTheme
 
   // addition_date: string
-  release_date: string
+  release_date?: string // unknown for some units just added to the game
   refine_date?: string
   remix_date?: string
   version: string

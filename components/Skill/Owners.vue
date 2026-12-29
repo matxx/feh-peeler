@@ -1,5 +1,5 @@
 <template>
-  <AppRenderOnceWhileActive :active="storeDataSkillsAvailabilities.isLoaded">
+  <AppRenderOnceWhileActive :active="storeDataSkillsUnits.isLoaded">
     <SkillOwnersSorting
       v-if="!hideSorting && sortedOwners.length > 1"
       class="ml-3 mb-3"
@@ -42,7 +42,7 @@ const { t } = useI18n()
 const storeGlobals = useStoreGlobals()
 const storeDataUnits = useStoreDataUnits()
 const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
-const storeDataSkillsAvailabilities = useStoreDataSkillsAvailabilities()
+const storeDataSkillsUnits = useStoreDataSkillsUnits()
 
 const props = withDefaults(
   defineProps<{
@@ -55,14 +55,11 @@ const props = withDefaults(
   },
 )
 
-const availability = computed(
-  () => storeDataSkillsAvailabilities.availabilitiesById[props.skill.baseId],
-)
 const owners = computed(() =>
   compact(
-    (availability.value.owner_ids || []).map(
-      (id) => storeDataUnits.unitsById[id],
-    ),
+    storeDataSkillsUnits
+      .ownerIdsOfSkill(props.skill.baseId)
+      .map((id) => storeDataUnits.unitsById[id]),
   ),
 )
 const sortedOwners = computed(() =>

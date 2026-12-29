@@ -32,8 +32,8 @@ export const useStoreDataUnitsHeroicGrails = defineStore(
     )
 
     function hgAdjustedReleaseDate(hg: hgs.IHeroicGrail) {
-      const dateStr = storeDataUnits.unitsById[hg.unit_id].release_date
-      if (hg.rarity !== 5) return dateStr
+      const dateStr = storeDataUnits.unitsById[hg.unit_id]?.release_date
+      if (!dateStr || hg.rarity !== 5) return dateStr
 
       // 5* HG units have been released 3 years ago,
       // need to adjust the "release date" for that

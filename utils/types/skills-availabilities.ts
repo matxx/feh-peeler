@@ -3,7 +3,6 @@ import type {
   IDivineCodeLimited,
 } from '~/utils/types/divine-codes'
 import type { SkillId } from '~/utils/types/skills'
-import type { UnitId } from '~/utils/types/units'
 
 import {
   type OWNER_LOWEST_RARITY_WHEN_OBTAINED,
@@ -78,7 +77,6 @@ export interface ISkillAvailability {
   id: SkillId
 
   required_slots?: { [key in Availability]: number }
-  owner_ids?: UnitId[]
 
   is_in: {
     [GENERIC_SUMMON_POOL]: boolean

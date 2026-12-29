@@ -231,6 +231,7 @@ export const useStoreUnitsFilters = defineStore('units-filters', () => {
   const storeDataConstants = useStoreDataConstants()
   const storeDataUnits = useStoreDataUnits()
   const storeDataUnitsStats = useStoreDataUnitsStats()
+  const storeDataSkillsUnits = useStoreDataSkillsUnits()
   const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
   const storeDataUnitsRatingsGame8 = useStoreDataUnitsRatingsGame8()
   const storeDataSkills = useStoreDataSkills()
@@ -297,13 +298,13 @@ export const useStoreUnitsFilters = defineStore('units-filters', () => {
 
   function hasPrf(unit: IUnitData, cat: SkillCategory) {
     if (!storeDataSkills.isLoaded) return false
-    if (!storeDataUnitsAvailabilities.isLoaded) return false
+    if (!storeDataSkillsUnits.isLoaded) return false
 
     return some(
-      storeDataUnitsAvailabilities.availabilitiesById[unit.id].skill_ids,
+      storeDataSkillsUnits.skillIdsOfUnit(unit.id),
       (skillId: SkillId) => {
         const skill = storeDataSkills.skillsById[skillId]
-        return skill.is_prf && skill.category === cat
+        return !!skill?.is_prf && skill.category === cat
       },
     )
   }

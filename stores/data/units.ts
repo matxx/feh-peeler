@@ -90,14 +90,19 @@ export const useStoreDataUnits = defineStore('data/units', () => {
         }))
       : [],
   )
+  // (without the units whose release date is not known yet)
   const unitsWithReleaseDate = computed<IUnitWithReleaseDate[]>(() =>
-    units.value.map((unit) => {
+    units.value.flatMap((unit) => {
+      if (!unit.release_date) return []
+
       const releaseDate = DateTime.fromISO(unit.release_date)
-      return {
-        ...unit,
-        releaseDate,
-        releaseYearMonth: releaseDate.toFormat('yyyy-LL'),
-      }
+      return [
+        {
+          ...unit,
+          releaseDate,
+          releaseYearMonth: releaseDate.toFormat('yyyy-LL'),
+        },
+      ]
     }),
   )
 

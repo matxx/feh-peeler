@@ -319,7 +319,7 @@ const { isLoading: isLoadingData } = useDataStores([
   storeDataUnits,
   useStoreDataUnitsStats(),
   storeDataSkills,
-  useStoreDataSkillsAvailabilities(),
+  useStoreDataSkillsUnits(),
 ])
 
 const DEFAULT_VALUES: {

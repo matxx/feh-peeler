@@ -1,5 +1,5 @@
 <template>
-  <AppRenderOnceWhileActive :active="storeDataUnitsAvailabilities.isLoaded">
+  <AppRenderOnceWhileActive :active="storeDataSkillsUnits.isLoaded">
     <v-table
       hover
       density="compact"
@@ -65,15 +65,12 @@ const { t } = useI18n()
 
 const storeDataSkills = useStoreDataSkills()
 const storeDataSkillsUnits = useStoreDataSkillsUnits()
-const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
 
-const availability = computed(
-  () => storeDataUnitsAvailabilities.availabilitiesById[props.unit.id],
+const skillIds = computed(() =>
+  storeDataSkillsUnits.skillIdsOfUnit(props.unit.id),
 )
 const unitSkills = computed(() =>
-  compact(
-    availability.value.skill_ids.map((id) => storeDataSkills.skillsById[id]),
-  ),
+  compact(skillIds.value.map((id) => storeDataSkills.skillsById[id])),
 )
 // refined weapons are not in the unit skills
 const refines = computed(() =>

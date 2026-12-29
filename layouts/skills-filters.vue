@@ -106,6 +106,7 @@ const storeDataSkills = useStoreDataSkills()
 const { isLoading } = useDataStores([
   storeDataSkills,
   useStoreDataSkillsAvailabilities(),
+  useStoreDataSkillsUnits(),
 ])
 
 const DEFAULT_DRAWER_WIDTH = 275

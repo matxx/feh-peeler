@@ -5,7 +5,6 @@ import type {
   IDivineCodeNormal,
   IDivineCodeLimited,
 } from '@/utils/types/divine-codes'
-import type { SkillId } from '@/utils/types/skills'
 import {
   GENERIC_SUMMON_POOL,
   SPECIAL_SUMMON_POOL,
@@ -39,8 +38,6 @@ export interface IUnitAvailability {
     normal?: IDivineCodeNormal[]
     limited?: IDivineCodeLimited[]
   }
-
-  skill_ids: SkillId[]
 }
 
 export type AV_Availability = number & { __brand: 'AV_Availability' }
@@ -145,7 +142,12 @@ export const AVAILABILITIES_FOR_FILTERS = [
   AVAILABILITIES_FOR_FILTERS_LINE_2,
 ]
 
-export function getAvailability(availability: IUnitAvailability): Availability {
+// units just added to the game have no availability until the next scrape
+export function getAvailability(
+  availability?: IUnitAvailability,
+): Availability {
+  if (!availability) return U_AV_OTHER
+
   if (availability.is_in[GENERIC_SUMMON_POOL]) {
     switch (availability.lowest_rarity[GENERIC_SUMMON_POOL]) {
       case 3:
