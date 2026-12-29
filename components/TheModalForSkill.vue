@@ -43,11 +43,11 @@
             </DevOnly>
 
             <v-btn
-              v-if="skill.fandom_id"
+              v-if="links?.fandom_id"
               v-show="!mobile"
               icon
               flat
-              :href="lFandom(skill.fandom_id)"
+              :href="lFandom(links.fandom_id)"
               target="_blank"
             >
               <img
@@ -56,11 +56,11 @@
               />
             </v-btn>
             <v-btn
-              v-if="skill.game8_id"
+              v-if="links?.game8_id"
               v-show="!mobile"
               icon
               flat
-              :href="lGame8(skill.game8_id)"
+              :href="lGame8(links.game8_id)"
               target="_blank"
             >
               <img
@@ -94,11 +94,11 @@
               <v-spacer />
 
               <v-btn
-                v-if="skill.fandom_id"
+                v-if="links?.fandom_id"
                 density="compact"
                 variant="text"
                 icon
-                :href="lFandom(skill.fandom_id)"
+                :href="lFandom(links.fandom_id)"
                 target="_blank"
                 class="mr-4"
               >
@@ -108,11 +108,11 @@
                 />
               </v-btn>
               <v-btn
-                v-if="skill.game8_id"
+                v-if="links?.game8_id"
                 density="compact"
                 variant="text"
                 icon
-                :href="lGame8(skill.game8_id)"
+                :href="lGame8(links.game8_id)"
                 target="_blank"
               >
                 <img
@@ -206,6 +206,20 @@ const { isLoading } = useDataStores([
 const skill = computed(() =>
   storeGlobals.shownSkillId
     ? storeDataSkills.skillsById[storeGlobals.shownSkillId]
+    : undefined,
+)
+
+// only needed once a modal is open
+const storeDataSkillsLinks = useStoreDataSkillsLinks()
+watch(
+  () => storeGlobals.modalSkillIsOpen,
+  (isOpen) => {
+    if (isOpen) storeDataSkillsLinks.load()
+  },
+)
+const links = computed(() =>
+  storeGlobals.shownSkillId
+    ? storeDataSkillsLinks.linksById[storeGlobals.shownSkillId]
     : undefined,
 )
 

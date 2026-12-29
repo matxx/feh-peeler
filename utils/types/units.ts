@@ -96,13 +96,18 @@ export interface IUnitThumbnail {
 
 export type Gender = 'F' | 'FF' | 'FM' | 'M' | 'MF' | 'MM' | 'N' | 'NF'
 
-export interface IUnitData {
+// IDs of its pages on the websites
+export interface IUnitLinks {
   id: UnitId
-  id_int: number
   game8_id?: Game8Id
   fandom_id?: FandomId
   guide_id?: GuideId
   fehpass_id?: FehPassId
+}
+
+export interface IUnitData {
+  id: UnitId
+  id_int: number
 
   name: string
   title: string
