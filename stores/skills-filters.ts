@@ -178,6 +178,7 @@ const f =
 export const useStoreSkillsFilters = defineStore('skills-filters', () => {
   const storeDataConstants = useStoreDataConstants()
   const storeDataSkills = useStoreDataSkills()
+  const storeDataSkillsUnits = useStoreDataSkillsUnits()
   const storeDataSkillsAvailabilities = useStoreDataSkillsAvailabilities()
   const storeDataSkillsRatingsGame8 = useStoreDataSkillsRatingsGame8()
   const storeDataSkillsDescriptions = useStoreDataSkillsDescriptions()
@@ -806,9 +807,9 @@ export const useStoreSkillsFilters = defineStore('skills-filters', () => {
 
   function isSkillAvailableToUnit(skill: ISkillData, unit: IUnitData) {
     if (skill.is_prf) {
-      const availability =
-        storeDataSkillsAvailabilities.availabilitiesById[skill.id]
-      return (availability?.owner_ids || []).includes(unit.id)
+      return storeDataSkillsUnits
+        .ownerIdsOfSkill(skill.base_id || skill.id)
+        .includes(unit.id)
     }
     if (!skill.restrictions) return true
 

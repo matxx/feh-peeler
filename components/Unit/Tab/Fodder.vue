@@ -14,7 +14,11 @@
 <!-- Maria: Ritual Sacrifice [F!Maria] - 2 specials - imbue on top -->
 
 <template>
-  <AppRenderOnceWhileActive :active="storeDataUnitsAvailabilities.isLoaded">
+  <AppRenderOnceWhileActive
+    :active="
+      storeDataSkillsUnits.isLoaded && storeDataUnitsAvailabilities.isLoaded
+    "
+  >
     <UnitTabFodderSettings />
 
     <v-table class="text-no-wrap">
@@ -256,25 +260,27 @@ const notFiveStarLockedTextByCategory: Partial<
 }
 
 const storeDataSkills = useStoreDataSkills()
+const storeDataSkillsUnits = useStoreDataSkillsUnits()
 const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
 const storeDataSkillsAvailabilities = useStoreDataSkillsAvailabilities()
 
 const DEFAULT_IS_UNIT_FIVE_STAR_LOCKED = false
 
+const skillIds = computed(() =>
+  storeDataSkillsUnits.skillIdsOfUnit(props.unit.id),
+)
 const availability = computed(
   () => storeDataUnitsAvailabilities.availabilitiesById[props.unit.id],
 )
 const isUnitFiveStarLocked = computed(
   () =>
-    isEmpty(availability.value.lowest_rarity) || // new units
+    isEmpty(availability.value?.lowest_rarity) || // new units
     storeDataUnitsAvailabilities.isFiveStarLocked(availability.value) ||
     DEFAULT_IS_UNIT_FIVE_STAR_LOCKED,
 )
 
 const skills = computed(() =>
-  compact(
-    availability.value.skill_ids.map((id) => storeDataSkills.skillsById[id]),
-  ),
+  compact(skillIds.value.map((id) => storeDataSkills.skillsById[id])),
 )
 const skillsSorted = computed(() =>
   orderBy(skills.value, ['sortableVersion'], ['asc']),
@@ -284,7 +290,7 @@ const skillsMaxTier = computed<ISkill[]>(() =>
     skillsSorted.value,
     (skill) =>
       !skill.upgrade_ids ||
-      isEmpty(intersection(skill.upgrade_ids, availability.value.skill_ids)),
+      isEmpty(intersection(skill.upgrade_ids, skillIds.value)),
   ),
 )
 const skillsMaxTierByCategory = computed<IndexedBy<SkillCategory, ISkill[]>>(

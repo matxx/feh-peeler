@@ -3,70 +3,72 @@
     :active="storeDataUnitsAvailabilities.isLoaded"
     class="d-flex"
   >
-    <CompoAvailability
-      v-if="showAll || availability.is_in[GENERIC_SUMMON_POOL]"
-      :disabled="!availability.is_in[GENERIC_SUMMON_POOL]"
-      :size="tileSize"
-      :rarity="availability.lowest_rarity[GENERIC_SUMMON_POOL]"
-      is-generic-pool
-    />
-    <CompoAvailability
-      v-if="showAll || availability.is_in[SPECIAL_SUMMON_POOL]"
-      :disabled="!availability.is_in[SPECIAL_SUMMON_POOL]"
-      :size="tileSize"
-      :rarity="availability.lowest_rarity[SPECIAL_SUMMON_POOL]"
-      is-special-pool
-    />
-    <CompoAvailability
-      v-if="showAll || availability.is_in[FOCUS_ONLY]"
-      :disabled="!availability.is_in[FOCUS_ONLY]"
-      :size="tileSize"
-      :rarity="availability.lowest_rarity[FOCUS_ONLY]"
-      is-limited-hero
-    />
+    <template v-if="availability">
+      <CompoAvailability
+        v-if="showAll || availability.is_in[GENERIC_SUMMON_POOL]"
+        :disabled="!availability.is_in[GENERIC_SUMMON_POOL]"
+        :size="tileSize"
+        :rarity="availability.lowest_rarity[GENERIC_SUMMON_POOL]"
+        is-generic-pool
+      />
+      <CompoAvailability
+        v-if="showAll || availability.is_in[SPECIAL_SUMMON_POOL]"
+        :disabled="!availability.is_in[SPECIAL_SUMMON_POOL]"
+        :size="tileSize"
+        :rarity="availability.lowest_rarity[SPECIAL_SUMMON_POOL]"
+        is-special-pool
+      />
+      <CompoAvailability
+        v-if="showAll || availability.is_in[FOCUS_ONLY]"
+        :disabled="!availability.is_in[FOCUS_ONLY]"
+        :size="tileSize"
+        :rarity="availability.lowest_rarity[FOCUS_ONLY]"
+        is-limited-hero
+      />
 
-    <CompoHeroicGrails
-      v-if="showAll || availability.is_in[HEROIC_GRAILS]"
-      :disabled="!availability.is_in[HEROIC_GRAILS]"
-      :size="tileSize"
-      :rarity="availability.lowest_rarity[HEROIC_GRAILS]"
-    />
+      <CompoHeroicGrails
+        v-if="showAll || availability.is_in[HEROIC_GRAILS]"
+        :disabled="!availability.is_in[HEROIC_GRAILS]"
+        :size="tileSize"
+        :rarity="availability.lowest_rarity[HEROIC_GRAILS]"
+      />
 
-    <CompoDivineCodes
-      v-if="showAll || availability.is_in[NORMAL_DIVINE_CODES]"
-      :disabled="!availability.is_in[NORMAL_DIVINE_CODES]"
-      :size="tileSize"
-      :number="divineCodesNormalLowestNumber"
-    >
-      <template
-        v-if="availability.divine_codes"
-        #tooltip:append
+      <CompoDivineCodes
+        v-if="showAll || availability.is_in[NORMAL_DIVINE_CODES]"
+        :disabled="!availability.is_in[NORMAL_DIVINE_CODES]"
+        :size="tileSize"
+        :number="divineCodesNormalLowestNumber"
       >
-        <div
-          v-for="(desc, index) in availability.divine_codes.normal"
-          :key="index"
+        <template
+          v-if="availability.divine_codes"
+          #tooltip:append
         >
-          {{ t('skillsOwners.availability.part') }} {{ desc.number }} -
-          {{ desc.title }} - {{ desc.cost }}
-        </div>
-      </template>
-    </CompoDivineCodes>
+          <div
+            v-for="(desc, index) in availability.divine_codes.normal"
+            :key="index"
+          >
+            {{ t('skillsOwners.availability.part') }} {{ desc.number }} -
+            {{ desc.title }} - {{ desc.cost }}
+          </div>
+        </template>
+      </CompoDivineCodes>
 
-    <CompoDivineCodes
-      v-if="showAll || availability.is_in[LIMITED_DIVINE_CODES]"
-      :disabled="!availability.is_in[LIMITED_DIVINE_CODES]"
-      ephemera
-      :size="tileSize"
-    >
-      <template #tooltip:append>
-        <div
-          v-for="date in divineCodesLimited"
-          :key="date"
-        >
-          {{ date }}
-        </div>
-      </template>
-    </CompoDivineCodes>
+      <CompoDivineCodes
+        v-if="showAll || availability.is_in[LIMITED_DIVINE_CODES]"
+        :disabled="!availability.is_in[LIMITED_DIVINE_CODES]"
+        ephemera
+        :size="tileSize"
+      >
+        <template #tooltip:append>
+          <div
+            v-for="date in divineCodesLimited"
+            :key="date"
+          >
+            {{ date }}
+          </div>
+        </template>
+      </CompoDivineCodes>
+    </template>
   </AppRenderOnceWhileActive>
 </template>
 
@@ -77,6 +79,7 @@ import sortBy from 'lodash-es/sortBy'
 import padStart from 'lodash-es/padStart'
 
 import type { IUnit } from '@/utils/types/units'
+import type { IUnitAvailability } from '@/utils/types/units-availabilities'
 import {
   GENERIC_SUMMON_POOL,
   SPECIAL_SUMMON_POOL,
@@ -103,7 +106,7 @@ const props = withDefaults(
 const { t } = useI18n()
 const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
 
-const availability = computed(
+const availability = computed<IUnitAvailability | undefined>(
   () => storeDataUnitsAvailabilities.availabilitiesById[props.unit.id],
 )
 

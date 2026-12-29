@@ -43,6 +43,7 @@
             </DevOnly>
 
             <v-btn
+              v-if="skill.fandom_id"
               v-show="!mobile"
               icon
               flat
@@ -93,6 +94,7 @@
               <v-spacer />
 
               <v-btn
+                v-if="skill.fandom_id"
                 density="compact"
                 variant="text"
                 icon

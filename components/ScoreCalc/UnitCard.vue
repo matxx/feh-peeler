@@ -568,11 +568,11 @@ watch(visibleBaseScore, () => {
 
 const storeGlobals = useStoreGlobals()
 const storeDataSkills = useStoreDataSkills()
-const storeDataSkillsAvailabilities = useStoreDataSkillsAvailabilities()
+const storeDataSkillsUnits = useStoreDataSkillsUnits()
 const storeSkillsFilters = useStoreSkillsFilters()
 
 const isLoaded = computed(
-  () => storeDataSkills.isLoaded && storeDataSkillsAvailabilities.isLoaded,
+  () => storeDataSkills.isLoaded && storeDataSkillsUnits.isLoaded,
 )
 
 const isClosable = computed(() => smAndDown.value)

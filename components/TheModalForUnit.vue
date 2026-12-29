@@ -65,6 +65,7 @@
               />
             </v-btn>
             <v-btn
+              v-if="unit.fandom_id"
               v-show="!mobile"
               icon
               flat
@@ -143,6 +144,7 @@
                 />
               </v-btn>
               <v-btn
+                v-if="unit.fandom_id"
                 density="compact"
                 variant="text"
                 icon

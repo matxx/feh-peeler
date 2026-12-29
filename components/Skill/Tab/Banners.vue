@@ -43,12 +43,9 @@ const props = defineProps<{
 const storeDataUnits = useStoreDataUnits()
 const storeDataBanners = useStoreDataBanners()
 const storeDataSkillsUnits = useStoreDataSkillsUnits()
-const storeDataSkillsAvailabilities = useStoreDataSkillsAvailabilities()
 
-const ownerIds = computed(
-  () =>
-    storeDataSkillsAvailabilities.availabilitiesById[props.skill.baseId]
-      ?.owner_ids || [],
+const ownerIds = computed(() =>
+  storeDataSkillsUnits.ownerIdsOfSkill(props.skill.baseId),
 )
 
 // date from which each owner has the skill (undefined: since its release)

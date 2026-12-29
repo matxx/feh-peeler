@@ -195,7 +195,7 @@ export interface ISkillData {
   id: SkillId
   base_id?: SkillId
   game8_id?: Game8Id
-  fandom_id: FandomId
+  fandom_id?: FandomId
 
   name: string
   category: SkillCategory

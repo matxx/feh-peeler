@@ -1,5 +1,5 @@
 <template>
-  <AppRenderOnceWhileActive :active="storeDataUnitsAvailabilities.isLoaded">
+  <AppRenderOnceWhileActive :active="storeDataSkillsUnits.isLoaded">
     <SkillCardDescription
       v-for="skill in skillsDisplayed"
       :key="skill.id"
@@ -42,23 +42,21 @@ const props = defineProps<{
 const { additionLabel } = useSkillAddition()
 
 const storeDataSkills = useStoreDataSkills()
-const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
+const storeDataSkillsUnits = useStoreDataSkillsUnits()
 
-const availability = computed(
-  () => storeDataUnitsAvailabilities.availabilitiesById[props.unit.id],
+const skillIds = computed(() =>
+  storeDataSkillsUnits.skillIdsOfUnit(props.unit.id),
 )
 
 const skills = computed(() =>
-  compact(
-    availability.value.skill_ids.map((id) => storeDataSkills.skillsById[id]),
-  ),
+  compact(skillIds.value.map((id) => storeDataSkills.skillsById[id])),
 )
 const skillsMaxTier = computed<ISkill[]>(() =>
   filter(
     skills.value,
     (skill) =>
       !skill.upgrade_ids ||
-      isEmpty(intersection(skill.upgrade_ids, availability.value.skill_ids)),
+      isEmpty(intersection(skill.upgrade_ids, skillIds.value)),
   ),
 )
 const skillsMaxTierSorted = computed<ISkill[]>(() =>
