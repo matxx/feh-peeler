@@ -97,6 +97,11 @@ const sheets: Record<string, NestedSheet> = {
     frame: 'Icon_MiniUnit_Head.png',
     grid: [17, 1],
   },
+  Blessings: {
+    sheet: 'Blessing',
+    frame: 'Icon_Blessing.png',
+    grid: [8, 4],
+  },
 }
 
 const tab = ref()
