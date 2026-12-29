@@ -4,7 +4,7 @@
 
 This is the code source for the website [feh-peeler.com](https://feh-peeler.com).
 
-All the necessary data for this website is extracted from [Fandom](https://feheroes.fandom.com/) and all ratings (for units, skills and seals) are extracted from [Game8](https://game8.co/games/fire-emblem-heroes). [This repo](https://github.com/matxx/feh-scrapper) is responsible for the extraction, it then calculates a bunch of additional data and stores everything in [this repo](https://github.com/matxx/feh-data).
+All the necessary data for this website is extracted from [Fandom](https://feheroes.fandom.com/) and all ratings (for units, skills and seals) are extracted from [Game8](https://game8.co/games/fire-emblem-heroes). [This repo](https://github.com/matxx/feh-scraper) is responsible for the extraction, it then calculates a bunch of additional data and stores everything in [this repo](https://github.com/matxx/feh-data).
 
 ## Setup
 

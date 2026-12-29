@@ -1,5 +1,5 @@
 // must be synced with
-// https://github.com/matxx/feh-scrapper/blob/main/lib/scrappers/fandoms/units/themes.rb
+// https://github.com/matxx/feh-scraper/blob/main/lib/scrapers/fandoms/units/themes.rb
 export const THEME_NEW_YEAR = 'new_year'
 export const THEME_DESERT = 'desert'
 export const THEME_DOD = 'dod'
