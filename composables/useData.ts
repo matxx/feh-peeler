@@ -13,10 +13,22 @@ export default function useData(
   const isLoading = ref(false)
   const isLoaded = ref(false)
 
-  async function load() {
-    if (isLoaded.value) return
+  let hasFailed = false
+  let pending: Promise<void> | undefined
 
+  // one request at a time, and a new one only after a failure
+  async function load() {
+    if (isLoaded.value && !hasFailed) return
+
+    pending ??= fetchData().finally(() => {
+      pending = undefined
+    })
+    return pending
+  }
+
+  async function fetchData() {
     isLoading.value = true
+    hasFailed = false
 
     return $fetch(`https://${DOMAIN}/commits/${commitHash.value}/${filename}`)
       .then(
@@ -34,6 +46,7 @@ export default function useData(
           reference.value = result
         },
         (error) => {
+          hasFailed = true
           addToastWithGenericError()
           Sentry.captureException(error, {
             tags: { locator },

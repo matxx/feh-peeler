@@ -34,19 +34,11 @@ export const useStoreDataSkills = defineStore('data/skills', () => {
   const skillsData = ref<ISkillData[]>([])
   const skillsExtras = ref<Extras<ISkillData>[]>([])
 
-  const {
-    isLoading,
-    isLoaded,
-    load: loadData,
-  } = useData('skills.json', 'stores/data/skills/load', skillsData)
-  const { load: loadExtras } = useData(
-    'skills-extras.json',
-    'stores/data/skills/loadExtras',
+  const { isLoading, isLoaded, load } = useDataWithExtras(
+    'skills',
+    skillsData,
     skillsExtras,
   )
-  async function load() {
-    await Promise.all([loadData(), loadExtras()])
-  }
 
   const storeDataAccents = useStoreDataAccents()
 

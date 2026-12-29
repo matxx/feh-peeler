@@ -40,19 +40,11 @@ export const useStoreDataUnits = defineStore('data/units', () => {
   const unitsData = ref<IUnitData[]>([])
   const unitsExtras = ref<Extras<IUnitData>[]>([])
 
-  const {
-    isLoading,
-    isLoaded,
-    load: loadData,
-  } = useData('units.json', 'stores/data/units/load', unitsData)
-  const { load: loadExtras } = useData(
-    'units-extras.json',
-    'stores/data/units/loadExtras',
+  const { isLoading, isLoaded, load } = useDataWithExtras(
+    'units',
+    unitsData,
     unitsExtras,
   )
-  async function load() {
-    await Promise.all([loadData(), loadExtras()])
-  }
 
   const storeDataAccents = useStoreDataAccents()
   const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
