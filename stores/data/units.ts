@@ -33,16 +33,26 @@ import { getAvailability } from '~/utils/types/units-availabilities'
 import { getSortableMoveType } from '~/utils/types/moves'
 import { getSortableElement } from '~/utils/types/elements'
 import { getSortableVersion } from '~/utils/functions/sortableVersion'
+import { mergeExtras, type Extras } from '~/utils/functions/mergeExtras'
 import { GAME_ICON_INDEXES, sortGames } from '~/utils/types/games'
 
 export const useStoreDataUnits = defineStore('data/units', () => {
   const unitsData = ref<IUnitData[]>([])
+  const unitsExtras = ref<Extras<IUnitData>[]>([])
 
-  const { isLoading, isLoaded, load } = useData(
-    'units.json',
-    'stores/data/units/load',
-    unitsData,
+  const {
+    isLoading,
+    isLoaded,
+    load: loadData,
+  } = useData('units.json', 'stores/data/units/load', unitsData)
+  const { load: loadExtras } = useData(
+    'units-extras.json',
+    'stores/data/units/loadExtras',
+    unitsExtras,
   )
+  async function load() {
+    await Promise.all([loadData(), loadExtras()])
+  }
 
   const storeDataAccents = useStoreDataAccents()
   const storeDataUnitsAvailabilities = useStoreDataUnitsAvailabilities()
@@ -50,7 +60,7 @@ export const useStoreDataUnits = defineStore('data/units', () => {
   const unitsCount = computed(() => unitsData.value.length)
   const units = computed<IUnit[]>(() =>
     storeDataAccents.isLoaded
-      ? unitsData.value.map((unit) => {
+      ? mergeExtras(unitsData.value, unitsExtras.value).map((unit) => {
           const gamesSorted = sortGames(unit.games)
           return {
             ...unit,
@@ -164,6 +174,7 @@ export const useStoreDataUnits = defineStore('data/units', () => {
     load,
 
     unitsData,
+    unitsExtras,
     units,
     unitsCount,
     unitsWithAvailability,

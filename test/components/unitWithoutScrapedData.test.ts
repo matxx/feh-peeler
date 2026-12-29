@@ -75,10 +75,11 @@ beforeAll(async () => {
     storeDataSkillsAvailabilities.availabilities.filter(
       (x) => !skillIds.has(x.id),
     )
+  storeDataUnits.unitsExtras = storeDataUnits.unitsExtras.filter(
+    (x) => x.id !== unitId,
+  )
   storeDataUnits.unitsData = storeDataUnits.unitsData.map((unit) =>
-    unit.id === unitId
-      ? { ...unit, release_date: undefined, fandom_id: undefined }
-      : unit,
+    unit.id === unitId ? { ...unit, release_date: undefined } : unit,
   )
 })
 

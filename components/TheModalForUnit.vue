@@ -39,11 +39,11 @@
             </DevOnly>
 
             <v-btn
-              v-if="unit.guide_id"
+              v-if="links?.guide_id"
               v-show="!mobile"
               icon
               flat
-              :href="lGuide(unit.guide_id)"
+              :href="lGuide(links.guide_id)"
               target="_blank"
             >
               <img
@@ -52,11 +52,11 @@
               />
             </v-btn>
             <v-btn
-              v-if="unit.fehpass_id"
+              v-if="links?.fehpass_id"
               v-show="!mobile"
               icon
               flat
-              :href="lFehPass(unit.fehpass_id)"
+              :href="lFehPass(links.fehpass_id)"
               target="_blank"
             >
               <img
@@ -65,11 +65,11 @@
               />
             </v-btn>
             <v-btn
-              v-if="unit.fandom_id"
+              v-if="links?.fandom_id"
               v-show="!mobile"
               icon
               flat
-              :href="lFandom(unit.fandom_id)"
+              :href="lFandom(links.fandom_id)"
               target="_blank"
             >
               <img
@@ -78,11 +78,11 @@
               />
             </v-btn>
             <v-btn
-              v-if="unit.game8_id"
+              v-if="links?.game8_id"
               v-show="!mobile"
               icon
               flat
-              :href="lGame8(unit.game8_id)"
+              :href="lGame8(links.game8_id)"
               target="_blank"
             >
               <img
@@ -116,13 +116,13 @@
               <v-spacer />
 
               <v-btn
-                v-if="unit.guide_id"
+                v-if="links?.guide_id"
                 density="compact"
                 variant="text"
                 icon
                 class="ml-4"
                 target="_blank"
-                :href="lGuide(unit.guide_id)"
+                :href="lGuide(links.guide_id)"
               >
                 <img
                   src="~/assets/images/logo-guide.png"
@@ -130,13 +130,13 @@
                 />
               </v-btn>
               <v-btn
-                v-if="unit.fehpass_id"
+                v-if="links?.fehpass_id"
                 density="compact"
                 variant="text"
                 icon
                 class="ml-4"
                 target="_blank"
-                :href="lFehPass(unit.fehpass_id)"
+                :href="lFehPass(links.fehpass_id)"
               >
                 <img
                   src="~/assets/icons/fehpass.png"
@@ -144,13 +144,13 @@
                 />
               </v-btn>
               <v-btn
-                v-if="unit.fandom_id"
+                v-if="links?.fandom_id"
                 density="compact"
                 variant="text"
                 icon
                 class="ml-4"
                 target="_blank"
-                :href="lFandom(unit.fandom_id)"
+                :href="lFandom(links.fandom_id)"
               >
                 <img
                   src="~/assets/images/fandom-logo.png"
@@ -158,13 +158,13 @@
                 />
               </v-btn>
               <v-btn
-                v-if="unit.game8_id"
+                v-if="links?.game8_id"
                 density="compact"
                 variant="text"
                 icon
                 class="ml-4"
                 target="_blank"
-                :href="lGame8(unit.game8_id)"
+                :href="lGame8(links.game8_id)"
               >
                 <img
                   src="~/assets/images/game8-logo-square.png"
@@ -279,6 +279,20 @@ const { isLoading } = useDataStores([
 const unit = computed(() =>
   storeGlobals.shownUnitId
     ? storeDataUnits.unitsById[storeGlobals.shownUnitId]
+    : undefined,
+)
+
+// only needed once a modal is open
+const storeDataUnitsLinks = useStoreDataUnitsLinks()
+watch(
+  () => storeGlobals.modalUnitIsOpen,
+  (isOpen) => {
+    if (isOpen) storeDataUnitsLinks.load()
+  },
+)
+const links = computed(() =>
+  storeGlobals.shownUnitId
+    ? storeDataUnitsLinks.linksById[storeGlobals.shownUnitId]
     : undefined,
 )
 </script>

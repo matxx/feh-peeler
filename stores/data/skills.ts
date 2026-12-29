@@ -18,6 +18,7 @@ import {
   getPrevVersion,
   getNextVersion,
 } from '~/utils/functions/sortableVersion'
+import { mergeExtras, type Extras } from '~/utils/functions/mergeExtras'
 import { getSortableName } from '~/utils/functions/skillSortingVector'
 
 import type {
@@ -31,12 +32,21 @@ import type { IUnitInstance } from '~/utils/types/units'
 
 export const useStoreDataSkills = defineStore('data/skills', () => {
   const skillsData = ref<ISkillData[]>([])
+  const skillsExtras = ref<Extras<ISkillData>[]>([])
 
-  const { isLoading, isLoaded, load } = useData(
-    'skills.json',
-    'stores/data/skills/load',
-    skillsData,
+  const {
+    isLoading,
+    isLoaded,
+    load: loadData,
+  } = useData('skills.json', 'stores/data/skills/load', skillsData)
+  const { load: loadExtras } = useData(
+    'skills-extras.json',
+    'stores/data/skills/loadExtras',
+    skillsExtras,
   )
+  async function load() {
+    await Promise.all([loadData(), loadExtras()])
+  }
 
   const storeDataAccents = useStoreDataAccents()
 
@@ -48,7 +58,7 @@ export const useStoreDataSkills = defineStore('data/skills', () => {
 
   const skills = computed<ISkill[]>(() =>
     storeDataAccents.isLoaded
-      ? skillsData.value.map((skill) => ({
+      ? mergeExtras(skillsData.value, skillsExtras.value).map((skill) => ({
           ...skill,
           baseId: skill.base_id || skill.id,
           nameForLink: escapeName(getNameForLink(skill)),
@@ -164,6 +174,7 @@ export const useStoreDataSkills = defineStore('data/skills', () => {
     load,
 
     skillsData,
+    skillsExtras,
     skills,
     skillsById,
     skillsByNameForLink,
