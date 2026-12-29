@@ -14,6 +14,7 @@ import {
   type WeaponFamily,
   type WeaponColor,
 } from '~/utils/types/weapons'
+import type { MythicIcon } from '~/utils/functions/blessingIcon'
 import type { Game8Id } from '~/utils/types/game8'
 import type { GuideId } from '~/utils/types/guide'
 import type { FandomId } from '~/utils/types/fandom'
@@ -73,9 +74,6 @@ export interface IUnitThumbnail {
   nameForDisplay: string
 
   image_url_for_portrait: string
-  image_url_for_icon_legendary?: string
-  image_url_for_icon_chosen?: string
-  image_url_for_icon_mythic?: string
 
   move_type: MoveType
   weapon_type: WeaponType
@@ -92,6 +90,11 @@ export interface IUnitThumbnail {
   is_entwined?: true
   is_rearmed?: true
   is_vista?: true
+
+  is_legendary?: true
+  is_mythic?: true
+  mythic_icon?: MythicIcon
+  element?: Element
 }
 
 export type Gender = 'F' | 'FF' | 'FM' | 'M' | 'MF' | 'MM' | 'N' | 'NF'
@@ -115,9 +118,6 @@ export interface IUnitData {
   abbreviated_name: string
 
   image_url_for_portrait: string
-  image_url_for_icon_legendary?: string
-  image_url_for_icon_chosen?: string
-  image_url_for_icon_mythic?: string
 
   move_type: MoveType
   weapon_type: WeaponType
@@ -139,6 +139,7 @@ export interface IUnitData {
 
   is_legendary?: true
   is_mythic?: true
+  mythic_icon?: MythicIcon
   element?: Element
 
   is_duo?: true

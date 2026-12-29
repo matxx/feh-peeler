@@ -69,23 +69,10 @@
       color="transparent"
       class="img-unit__icon img-unit__icon--legend d-flex justify-center align-center"
     >
-      <img
-        v-if="unit.image_url_for_icon_legendary"
-        :src="unit.image_url_for_icon_legendary"
-        width="auto"
-        :height="sizeCorner"
-      />
-      <img
-        v-else-if="unit.image_url_for_icon_chosen"
-        :src="unit.image_url_for_icon_chosen"
-        width="auto"
-        :height="sizeCorner"
-      />
-      <img
-        v-else-if="unit.image_url_for_icon_mythic"
-        :src="unit.image_url_for_icon_mythic"
-        width="auto"
-        :height="sizeCorner"
+      <AppIconHeroElement
+        v-if="unit.is_legendary || unit.is_chosen || unit.is_mythic"
+        :unit="unit"
+        :size="sizeCorner"
       />
       <AppIconElement
         v-else-if="blessing"
