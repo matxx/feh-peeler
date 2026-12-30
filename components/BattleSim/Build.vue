@@ -155,7 +155,7 @@
         "
       />
       <v-select
-        v-if="!ENTWINED_BOOSTS[hero.id]"
+        v-if="!hero.entwinedBoost"
         :model-value="build.bouquet ?? null"
         :items="itemsForBouquets"
         :label="t('battleSimulator.build.bouquet')"
@@ -203,7 +203,6 @@
 
 <script setup lang="ts">
 import {
-  ENTWINED_BOOSTS,
   MAX_LEVEL,
   MAX_MERGES,
   MAX_RARITY,
@@ -267,7 +266,7 @@ const itemsForChosen = computed(() =>
 )
 const itemsForBouquets = computed(() =>
   [...props.database.heroes.values()]
-    .filter(({ id }) => ENTWINED_BOOSTS[id])
+    .filter(({ entwinedBoost }) => entwinedBoost)
     .map(toItem),
 )
 

@@ -49,7 +49,7 @@
     "@sentry/nuxt": "^11.29.0",
     "@vee-validate/nuxt": "^4.15.1",
     "@vee-validate/zod": "^4.15.1",
-    "feh-battle-simulator": "git+https://github.com/matxx/feh-battle-simulator.git#710c62c9b106e84168eb11c82095d3afc9dedb0d",
+    "feh-battle-simulator": "git+https://github.com/matxx/feh-battle-simulator.git#ad5c557562dfb51d877e61a9bcd803ba96c26976",
     "file-saver": "^2.0.5",
     "highcharts-vue": "^2.0.3",
     "lodash-es": "^4.18.1",
