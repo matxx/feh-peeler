@@ -1,10 +1,27 @@
-import { describe, expect, it } from 'vitest'
+// @vitest-environment nuxt
+import { beforeAll, describe, expect, it } from 'vitest'
 
 import {
   top3StatsAtLevel1,
-  unitStatsAtLevel,
+  unitStatsAtLevel as unitStatsAtLevelWith,
 } from '~/utils/functions/unit-stats'
-import { STATS, type IUnitStat, type Stat } from '~/utils/types/units-stats'
+import {
+  STATS,
+  type GrowthVectors,
+  type IUnitStat,
+  type Stat,
+} from '~/utils/types/units-stats'
+import { fetchProdDataSnapshot } from '../support/loadProdData'
+
+let growthVectors: GrowthVectors = []
+beforeAll(async () => {
+  growthVectors = (await fetchProdDataSnapshot()).growthVectors
+})
+
+const unitStatsAtLevel = (
+  unitStat: IUnitStat,
+  params: Omit<Parameters<typeof unitStatsAtLevelWith>[1], 'growthVectors'>,
+) => unitStatsAtLevelWith(unitStat, { ...params, growthVectors })
 
 // expected values come from the "Level 1-40 stats" & "Stat growth" pages of the wiki
 // https://feheroes.fandom.com/wiki/Stat_growth
@@ -103,6 +120,15 @@ describe('unitStatsAtLevel', () => {
       [21, 9, 14, 13, 2],
       [22, 10, 14, 13, 3],
     ])
+  })
+
+  it('uses the average growth without the vectors', () => {
+    const at = (level: number) =>
+      toArray(
+        unitStatsAtLevelWith(IKE, { level, rarity: 5, growthVectors: [] }),
+      )
+    expect(at(20)).toEqual([29, 21, 18, 19, 11])
+    expect(at(40)).toEqual([42, 35, 31, 32, 18])
   })
 
   it('never loses stats and reaches the level 40 stats, for all BVIDs', () => {

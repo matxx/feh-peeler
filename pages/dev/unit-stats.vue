@@ -153,7 +153,12 @@ import { STATS, STATS_NAMES, type Stat } from '~/utils/types/units-stats'
 
 const storeDataUnits = useStoreDataUnits()
 const storeDataUnitsStats = useStoreDataUnitsStats()
-const { isLoading } = useDataStores([storeDataUnits, storeDataUnitsStats])
+const storeDataGrowthVectors = useStoreDataGrowthVectors()
+const { isLoading } = useDataStores([
+  storeDataUnits,
+  storeDataUnitsStats,
+  storeDataGrowthVectors,
+])
 const { itemsForStats } = useSelects()
 
 const unitId = ref<UnitId | null>(null)
@@ -183,6 +188,7 @@ const rows = computed(() => {
       rarity: rarity.value,
       boon: boon.value,
       bane: bane.value,
+      growthVectors: storeDataGrowthVectors.growthVectors,
     })
 
     return {

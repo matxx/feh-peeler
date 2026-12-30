@@ -36,6 +36,7 @@ export default function useUnitScore(
 ) {
   const storeDataUnits = useStoreDataUnits()
   const storeDataUnitsStats = useStoreDataUnitsStats()
+  const storeDataGrowthVectors = useStoreDataGrowthVectors()
   const storeDataSkills = useStoreDataSkills()
 
   function baseToFinalScore(baseScore: number) {
@@ -112,6 +113,7 @@ export default function useUnitScore(
       boon,
       // merged units have no bane
       bane: merges === 0 ? bane : null,
+      growthVectors: storeDataGrowthVectors.growthVectors,
     })
   })
 

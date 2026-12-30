@@ -43,6 +43,11 @@ export const STATS_COLORS = {
   [RES]: 'blue-darken-4',
 }
 
+// `growth-vectors.json`: by points gained from level 1 to 40, then by vector,
+// the n-th bit tells whether the stat increases when reaching level n
+// (on the wiki: https://feheroes.fandom.com/wiki/Module:StatTable/data)
+export type GrowthVectors = number[][]
+
 export interface IUnitStat {
   id: UnitId
 

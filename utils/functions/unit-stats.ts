@@ -1,8 +1,5 @@
 import isNil from 'lodash-es/isNil'
 
-// copy of files/assets/Common/SRPG/Grow.json from feh-assets-json
-// (on the wiki: https://feheroes.fandom.com/wiki/Module:StatTable/data)
-import growthVectors from '~/utils/data/growth-vectors.json'
 import { objectFromEntries, type IndexedBy } from '~/utils/functions/typeSafe'
 import {
   ATK,
@@ -11,6 +8,7 @@ import {
   RES,
   SPD,
   STATS,
+  type GrowthVectors,
   type IUnitStat,
   type Stat,
 } from '~/utils/types/units-stats'
@@ -81,14 +79,17 @@ function growthAtLevel(
   appliedRate: number,
   level: number,
   bvId: number | null | undefined,
+  growthVectors: GrowthVectors,
 ) {
   const growthValue = Math.floor((LEVEL_UPS * appliedRate) / 100)
 
   if (level <= 1) return 0
   // same result for all growth vectors
   if (level > LEVEL_UPS) return growthValue
-  // unknown growth vector: use the average growth
-  if (isNil(bvId)) return Math.floor(((level - 1) * appliedRate) / 100)
+  // unknown growth vector (or the file could not be loaded): use the average growth
+  const vectors = growthVectors[growthValue % LEVEL_UPS]
+  if (isNil(bvId) || !vectors)
+    return Math.floor(((level - 1) * appliedRate) / 100)
 
   const id =
     3 * neutralLevel1Stat5Stars +
@@ -100,7 +101,7 @@ function growthAtLevel(
     VECTORS_BY_GROWTH_VALUE
   // growth values can be higher than 39 (ex: 42 for a 90% growth rate with a boon at 5 stars):
   // then the stat gets +1 at each level, and the vector gives the remaining points
-  const vector = growthVectors[growthValue % LEVEL_UPS][vectorId]
+  const vector = vectors[vectorId]
 
   let growth = Math.floor(growthValue / LEVEL_UPS) * (level - 1)
   for (let l = 2; l <= level; l++) {
@@ -118,11 +119,13 @@ export function unitStatsAtLevel(
     rarity,
     boon,
     bane,
+    growthVectors,
   }: {
     level: number
     rarity: number
     boon?: Stat | null
     bane?: Stat | null
+    growthVectors: GrowthVectors
   },
 ): IndexedBy<Stat, number> {
   const level1Stats = neutralLevel1Stats(unitStat, rarity)
@@ -144,6 +147,7 @@ export function unitStatsAtLevel(
             ),
             level,
             unitStat.bv_id,
+            growthVectors,
           ),
       ]
     }),

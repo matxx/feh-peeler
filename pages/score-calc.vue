@@ -318,6 +318,7 @@ const storeDataSkills = useStoreDataSkills()
 const { isLoading: isLoadingData } = useDataStores([
   storeDataUnits,
   useStoreDataUnitsStats(),
+  useStoreDataGrowthVectors(),
   storeDataSkills,
   useStoreDataSkillsUnits(),
 ])
