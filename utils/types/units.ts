@@ -191,8 +191,8 @@ export interface IUnit extends IUnitData {
 
   // indexes of the known games, sorted
   gamesSorted: number[]
-  sortableGameMin: number
-  sortableGameMax: number
+  sortableGamesAsc: string
+  sortableGamesDesc: string
 }
 
 export interface IUnitWithAvailability extends IUnit {

@@ -41,3 +41,9 @@ export const GAME_ICON_INDEXES_FOR_FILTERS = [
 export function sortGames(games: number[]) {
   return sortBy(uniq(games.filter((game) => game < GAME_ICONS_COUNT)))
 }
+
+// one character per game, to compare lists of games one game after the other
+// (lodash compares arrays as "10,3" and "9", which puts 10 before 9)
+export function getSortableGames(games: number[]) {
+  return String.fromCharCode(...games.map((game) => 'A'.charCodeAt(0) + game))
+}
