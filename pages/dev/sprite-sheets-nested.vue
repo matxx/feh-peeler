@@ -92,6 +92,11 @@ const sheets: Record<string, NestedSheet> = {
     frame: 'Icon_Enhance.png',
     grid: [36, 4],
   },
+  'Special cooldown': {
+    sheet: 'Status',
+    frame: 'Icon_Crit.png',
+    grid: [10, 1],
+  },
   Games: {
     sheet: 'Status',
     frame: 'Icon_MiniUnit_Head.png',

@@ -73,12 +73,12 @@
             :size="32"
           />
         </span>
-        <span
+        <BattleSimCooldown
           v-if="space.token.cooldown !== undefined"
-          class="token__cooldown position-absolute px-1 text-caption bg-purple-darken-2"
-        >
-          {{ space.token.cooldown }}
-        </span>
+          :value="space.token.cooldown"
+          :size="18"
+          class="token__cooldown position-absolute"
+        />
         <span
           v-if="space.token.hp !== undefined"
           class="token__hp position-absolute bg-black"
@@ -220,10 +220,12 @@ const spaces = computed(() =>
 .space__item {
   inset: 0;
 }
+// between the cooldowns of both teams
 .space__vein {
   top: 0;
-  right: 2px;
-  z-index: 1;
+  left: 0;
+  right: 0;
+  z-index: 2;
 }
 
 .token {
@@ -246,8 +248,12 @@ const spaces = computed(() =>
 }
 .token__cooldown {
   top: 0;
+}
+.token--player .token__cooldown {
   left: 0;
-  line-height: 1.2;
+}
+.token--enemy .token__cooldown {
+  right: 0;
 }
 .token__hp {
   left: 0;
