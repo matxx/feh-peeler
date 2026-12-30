@@ -461,10 +461,10 @@ export const useStoreUnitsFilters = defineStore('units-filters', () => {
               unit.element ? unit.sortableElement : undefined,
             )
           case SORT_GAME:
-            // units without known game are last in both orders
-            return order === DESC
-              ? (unit: IUnit) => unit.sortableGameMax
-              : (unit: IUnit) => unit.sortableGameMin
+            // the games are compared one by one, in the order they are displayed
+            return emptyStringLast(order, (unit: IUnit) =>
+              order === DESC ? unit.sortableGamesDesc : unit.sortableGamesAsc,
+            )
           case SORT_RATING:
             return emptyStringLast(
               order,
