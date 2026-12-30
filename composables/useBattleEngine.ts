@@ -25,11 +25,16 @@ export default function useBattleEngine() {
 
   const database = computed(() => {
     const { effects } = storeDataSkillsEffects
-    if (isLoading.value || !effects || storeDataUnits.unitsCount === 0) return
+    const { units, unitsById } = storeDataUnits
+    if (isLoading.value || !effects || units.length === 0) return
 
     return markRaw(
       createDatabase({
-        units: toRaw(storeDataUnits.unitsData),
+        // the name that the engine gives back, in its events for example
+        units: toRaw(storeDataUnits.unitsData).map((unit) => ({
+          ...unit,
+          full_name: unitsById[unit.id]?.nameForDisplay ?? unit.full_name,
+        })),
         unitsStats: toRaw(storeDataUnitsStats.stats),
         skills: toRaw(storeDataSkills.skillsData),
         skillsUnits: toRaw(storeDataSkillsUnits.items),
