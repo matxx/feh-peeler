@@ -973,7 +973,6 @@ export default () => ({
     forecast: {
       effective: 'Effective',
       potent: 'Potent Follow {n}%',
-      cooldown: 'Special {before} → {after}',
       savior: '{name} takes the place of {ally} (Savior)',
       splash: 'The Special also hits:',
       cancelled: 'The attack will not take place: {reason}',

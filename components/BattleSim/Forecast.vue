@@ -33,13 +33,24 @@
           <span v-if="side.effective">
             {{ t('battleSimulator.forecast.effective') }}
           </span>
-          <span v-if="side.cooldownBefore !== null">
-            {{
-              t('battleSimulator.forecast.cooldown', {
-                before: side.cooldownBefore,
-                after: side.cooldownAfter,
-              })
-            }}
+          <span
+            v-if="side.cooldownBefore !== null"
+            class="d-inline-flex align-center"
+            data-test="cooldown"
+          >
+            <BattleSimCooldown
+              :size="20"
+              class="mr-1"
+            />
+            <BattleSimCooldown
+              :value="side.cooldownBefore"
+              :size="20"
+            />
+            <v-icon size="small">mdi-arrow-right-thin</v-icon>
+            <BattleSimCooldown
+              :value="side.cooldownAfter ?? 0"
+              :size="20"
+            />
           </span>
         </div>
       </v-col>

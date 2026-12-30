@@ -7,13 +7,21 @@
       {{ unit.name }}
     </v-card-title>
     <v-card-text class="pa-3">
-      <div class="d-flex flex-wrap ga-3">
+      <div class="d-flex flex-wrap align-center ga-3">
         <span>
           {{ t('battleSimulator.stats.hp') }}
           <b>{{ unit.hp }}</b> / {{ unit.stats.hp }}
         </span>
-        <span v-if="unit.cooldown !== null">
-          {{ t('battleSimulator.cooldown') }} <b>{{ unit.cooldown }}</b>
+        <span
+          v-if="unit.cooldown !== null"
+          class="d-inline-flex align-center"
+          data-test="cooldown"
+        >
+          <BattleSimCooldown />
+          <BattleSimCooldown
+            v-if="unit.cooldown > 0"
+            :value="unit.cooldown"
+          />
         </span>
         <span v-if="unit.acted">{{ t('battleSimulator.acted') }}</span>
       </div>
