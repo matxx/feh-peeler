@@ -125,7 +125,7 @@ export interface IUnitData {
   book: number
   origin: string
   gender: Gender
-  games: (number | string)[] // indexes, or names in older data
+  games: number[] // indexes, the main one first
 
   has_respl?: true // has resplendent attire
 
