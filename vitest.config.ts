@@ -6,7 +6,7 @@ import { defineVitestConfig } from '@nuxt/test-utils/config'
 // Set directly on process.env (rather than test.env below) since
 // @nuxt/test-utils boots the Nuxt app in a process test.env doesn't reach.
 process.env.NUXT_PUBLIC_COMMIT_HASH ||=
-  '3bcaf4c1ac150a5da03f1ab35bda7048fd9efad4'
+  '65346aedee7f2fc292af5ed555e6aa99f5e3b445'
 
 export default defineVitestConfig({
   test: {
