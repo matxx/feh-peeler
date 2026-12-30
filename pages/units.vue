@@ -255,7 +255,7 @@
               ? item.gamesSorted.toReversed()
               : item.gamesSorted"
             :key="game"
-            :game="game"
+            :index="game"
             :size="size"
           />
         </div>

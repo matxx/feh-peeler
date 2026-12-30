@@ -61,7 +61,6 @@ import {
   type ISorters,
 } from '~/utils/types/units-sorters'
 import { SORTED_MOVE_TYPES_INDEXES } from '~/utils/types/moves'
-import { GAME_ICON_INDEXES } from '~/utils/types/games'
 import { SORTED_WEAPON_TYPES_INDEXES } from '~/utils/types/weapons'
 import { objectEntries, type IndexedBy } from '~/utils/functions/typeSafe'
 import { filterBoolean } from '~/utils/functions/filterBoolean'
@@ -358,9 +357,7 @@ export const useStoreUnitsFilters = defineStore('units-filters', () => {
       f(filter, (u: IUnit) =>
         filters.value.games.size === 0
           ? true
-          : some(u.gamesSorted, (game) =>
-              filters.value.games.has(GAME_ICON_INDEXES[game]!),
-            ),
+          : some(u.gamesSorted, (game) => filters.value.games.has(game)),
       ),
       // @ts-expect-error unsafe typings
       f(filter, (u: IUnit) =>

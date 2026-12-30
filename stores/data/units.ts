@@ -34,7 +34,7 @@ import { getSortableMoveType } from '~/utils/types/moves'
 import { getSortableElement } from '~/utils/types/elements'
 import { getSortableVersion } from '~/utils/functions/sortableVersion'
 import { mergeExtras, type Extras } from '~/utils/functions/mergeExtras'
-import { GAME_ICON_INDEXES, sortGames } from '~/utils/types/games'
+import { sortGames } from '~/utils/types/games'
 
 export const useStoreDataUnits = defineStore('data/units', () => {
   const unitsData = ref<IUnitData[]>([])
@@ -72,11 +72,9 @@ export const useStoreDataUnits = defineStore('data/units', () => {
             sortableElement: getSortableElement(unit.element),
             sortableVersion: getSortableVersion(unit.version),
             gamesSorted,
-            sortableGameMin: gamesSorted.length
-              ? GAME_ICON_INDEXES[gamesSorted[0]]!
-              : Infinity,
+            sortableGameMin: gamesSorted.length ? gamesSorted[0]! : Infinity,
             sortableGameMax: gamesSorted.length
-              ? GAME_ICON_INDEXES[gamesSorted[gamesSorted.length - 1]]!
+              ? gamesSorted[gamesSorted.length - 1]!
               : -Infinity,
           }
         })
