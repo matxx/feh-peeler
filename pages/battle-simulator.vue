@@ -325,7 +325,7 @@
 
             <div
               v-if="battle.isPlayable.value || battle.canUseDuoSkill.value"
-              class="d-flex flex-wrap ga-2 mb-3"
+              class="d-flex flex-wrap align-center ga-2 mb-3"
             >
               <v-btn
                 v-if="battle.isPlayable.value"
@@ -334,24 +334,21 @@
               >
                 {{ confirmText }}
               </v-btn>
-              <v-btn
-                v-if="battle.canUseStyle.value"
-                color="secondary"
-                prepend-icon="mdi-swap-horizontal-bold"
-                :variant="battle.isStyleActive.value ? 'flat' : 'outlined'"
+              <BattleSimActionButton
+                v-if="battle.canUseStyle.value && battle.style.value"
+                sheet="Btn_Style"
+                :frame="`Btn_Style.${battle.isStyleActive.value ? 2 : 0}.png`"
+                :label="battle.style.value.name"
                 :aria-pressed="battle.isStyleActive.value"
                 @click="battle.toggleStyle"
-              >
-                {{ battle.style.value?.name }}
-              </v-btn>
-              <v-btn
-                v-if="battle.canUseDuoSkill.value"
-                color="secondary"
-                prepend-icon="mdi-account-multiple"
+              />
+              <BattleSimActionButton
+                v-if="battle.canUseDuoSkill.value && duoSkillName"
+                sheet="SRPGMenu"
+                :frame="isHarmonized ? 'Btn_TwinWorld.0.png' : 'Btn_Pair.0.png'"
+                :label="duoSkillName"
                 @click="battle.useDuoSkill"
-              >
-                {{ duoSkillName }}
-              </v-btn>
+              />
             </div>
 
             <BattleSimForecast
@@ -914,6 +911,11 @@ const confirmText = computed(() => {
 const duoSkillName = computed(() => {
   const id = battle.selected.value?.duoSkill
   return id ? database.value?.skill(id).name : undefined
+})
+
+const isHarmonized = computed(() => {
+  const id = battle.selected.value?.heroId as UnitId | undefined
+  return !!id && !!storeDataUnits.unitsById[id]?.is_harmonized
 })
 
 const events = computed(() => battle.steps.value.flatMap((step) => step.events))

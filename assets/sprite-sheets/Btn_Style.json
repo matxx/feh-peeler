@@ -1,0 +1,42 @@
+{
+  "width": 558,
+  "height": 216,
+  "frames": [
+    {
+      "name": "Btn_Style.0.png",
+      "x": 1,
+      "y": 1,
+      "width": 214,
+      "height": 184,
+      "rotated": true,
+      "sourceWidth": 220,
+      "sourceHeight": 188,
+      "trimLeft": 3,
+      "trimTop": 2
+    },
+    {
+      "name": "Btn_Style.1.png",
+      "x": 187,
+      "y": 1,
+      "width": 214,
+      "height": 184,
+      "rotated": true,
+      "sourceWidth": 220,
+      "sourceHeight": 188,
+      "trimLeft": 3,
+      "trimTop": 2
+    },
+    {
+      "name": "Btn_Style.2.png",
+      "x": 373,
+      "y": 1,
+      "width": 214,
+      "height": 184,
+      "rotated": true,
+      "sourceWidth": 220,
+      "sourceHeight": 188,
+      "trimLeft": 3,
+      "trimTop": 2
+    }
+  ]
+}
