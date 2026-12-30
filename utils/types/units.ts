@@ -125,7 +125,7 @@ export interface IUnitData {
   book: number
   origin: string
   gender: Gender
-  games: string[]
+  games: (number | string)[] // indexes, or names in older data
 
   has_respl?: true // has resplendent attire
 
@@ -189,8 +189,8 @@ export interface IUnit extends IUnitData {
   sortableElement: number
   sortableVersion: string
 
-  // known games, sorted by icon index
-  gamesSorted: string[]
+  // indexes of the known games, sorted
+  gamesSorted: number[]
   sortableGameMin: number
   sortableGameMax: number
 }

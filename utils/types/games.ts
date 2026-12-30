@@ -1,9 +1,11 @@
 import sortBy from 'lodash-es/sortBy'
-import uniqBy from 'lodash-es/uniqBy'
+import uniq from 'lodash-es/uniq'
 
-// index of the game icon in "Icon_MiniUnit_Head.png" (status sprite sheet)
-// also used to sort games chronologically
-export const GAME_ICON_INDEXES: { [key: string]: number | undefined } = {
+// The index of a game is the one used by the game files: it is also the index of
+// its icon in "Icon_MiniUnit_Head.png" (status sprite sheet), and sorts the games.
+
+// TODO: remove once feh-data only has indexes (it used to have these names)
+const GAME_ICON_INDEXES: { [key: string]: number | undefined } = {
   'Fire Emblem Heroes': 0,
   'Fire Emblem: Shadow Dragon and the Blade of Light': 1,
   'Fire Emblem: Mystery of the Emblem': 1,
@@ -58,13 +60,18 @@ export const GAME_ICON_INDEXES_FOR_FILTERS = [
   [16],
 ]
 
-// keeps only games with an icon, one per icon, sorted by icon index
-export function sortGames(games: string[]) {
+// indexes of the games with an icon, without duplicates, sorted
+// (a game can be in the data before its icon is known here)
+export function sortGames(games: (number | string)[]): number[] {
+  const indexes = games.map((game) =>
+    typeof game === 'number' ? game : GAME_ICON_INDEXES[game],
+  )
   return sortBy(
-    uniqBy(
-      games.filter((game) => GAME_ICON_INDEXES[game] !== undefined),
-      (game) => GAME_ICON_INDEXES[game],
+    uniq(
+      indexes.filter(
+        (index): index is number =>
+          index !== undefined && index < GAME_ICONS_COUNT,
+      ),
     ),
-    (game) => GAME_ICON_INDEXES[game],
   )
 }
