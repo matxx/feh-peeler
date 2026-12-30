@@ -98,6 +98,8 @@ import debounce from 'lodash-es/debounce'
 import findIndex from 'lodash-es/findIndex'
 import { v4 as uuidv4 } from 'uuid'
 
+import parseSavedJson from '~/utils/functions/parseSavedJson'
+
 const { t } = useI18n()
 
 const emit = defineEmits(['loaded'])
@@ -150,7 +152,7 @@ function loadSave() {
     getSaveLocalStorageKey(selectedSave.value.uuid),
   )
   if (saveAsString) {
-    emit('loaded', JSON.parse(saveAsString))
+    emit('loaded', parseSavedJson(saveAsString))
   }
   isLoadingSave.value = false
 }

@@ -33,6 +33,8 @@
 import capitalize from 'lodash-es/capitalize'
 import { saveAs } from 'file-saver'
 
+import parseSavedJson from '~/utils/functions/parseSavedJson'
+
 const { t } = useI18n()
 const emit = defineEmits(['uploaded'])
 const props = defineProps<{
@@ -68,7 +70,7 @@ function startUpload() {
 async function parseJson($event: Event) {
   const [file] = ($event.target as HTMLInputElement).files!
   const raw = await file.text()
-  const data = JSON.parse(raw)
+  const data = parseSavedJson(raw)
   // console.log('data uploaded')
   emit('uploaded', data)
 }
