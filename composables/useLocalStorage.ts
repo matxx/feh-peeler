@@ -1,6 +1,8 @@
 import * as Sentry from '@sentry/nuxt'
 import debounce from 'lodash-es/debounce'
 
+import parseSavedJson from '~/utils/functions/parseSavedJson'
+
 interface Options {
   debounceTime?: number
   debug?: boolean
@@ -40,7 +42,7 @@ export default function (localStorageKey: string, localOptions: Options = {}) {
       // invalid stored data is ignored (and overwritten on next update)
       // so that loading always settles
       try {
-        const data = JSON.parse(dataAsString)
+        const data = parseSavedJson(dataAsString)
         if (options.debug) console.log('data retrieved')
         cb(data)
       } catch (error) {
