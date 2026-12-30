@@ -24,6 +24,5 @@ export interface IConstants {
   skills_max_range: number
 
   units_genders: Gender[]
-  games: string[]
   keywords: string[]
 }
