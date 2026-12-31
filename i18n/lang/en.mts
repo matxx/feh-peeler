@@ -865,7 +865,7 @@ export default () => ({
         Hex: 'False Hex Trap',
       },
     },
-    customMap: 'Custom map',
+    map: 'Map',
     editMap: 'Edit the map',
     gameMaps: {
       load: 'Load game maps',
@@ -957,6 +957,7 @@ export default () => ({
       endCadenza: 'End Cadenza',
     },
     forecast: {
+      title: 'Combat Forecast / Unit Details',
       effective: 'Effective',
       potent: 'Potent Follow {n}%',
       savior: '{name} takes the place of {ally} (Savior)',

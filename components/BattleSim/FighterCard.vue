@@ -38,16 +38,6 @@
           >
             {{ t('battleSimulator.rarityAndLevel', { rarity, level }) }}
           </span>
-          <span
-            v-if="fighter.isReserve"
-            class="d-block text-caption"
-          >
-            {{
-              fighter.turn
-                ? t('battleSimulator.reserve.turn', { turn: fighter.turn })
-                : t(`battleSimulator.reserve.state.${mode}`)
-            }}
-          </span>
           <span class="text-caption text-medium-emphasis">{{ statsText }}</span>
         </button>
         <v-btn
@@ -78,7 +68,8 @@
         />
       </div>
 
-      <div class="d-flex flex-wrap align-center ga-1 mt-1">
+      <!-- as high with or without the text of the reserve -->
+      <div class="actions d-flex flex-wrap align-center ga-1 mt-1">
         <v-btn
           v-for="kit in fighter.baseStats ? [] : KITS"
           :key="kit"
@@ -95,7 +86,15 @@
         >
           {{ t(`battleSimulator.kits.${kit}.label`) }}
         </v-btn>
-        <v-spacer />
+        <span
+          v-if="reserveText"
+          v-tooltip:top="reserveText"
+          class="reserve text-caption text-right text-truncate"
+          data-test="reserve"
+        >
+          {{ reserveText }}
+        </span>
+        <v-spacer v-else />
         <BattleSimMissingEffects
           :database="database"
           :skill-ids="skillIds"
@@ -240,6 +239,15 @@ const statsText = computed(() => {
   return STATS.map((stat) => stats[stat] + props.allyBoosts[stat]).join(' / ')
 })
 
+const reserveText = computed(() => {
+  const { isReserve, turn } = props.fighter
+  if (!isReserve) return undefined
+
+  return turn
+    ? t('battleSimulator.reserve.turn', { turn })
+    : t(`battleSimulator.reserve.state.${props.mode}`)
+})
+
 const skillIn = (slot: Slot) =>
   props.fighter.skills[slot] as SkillId | undefined
 
@@ -248,3 +256,14 @@ function updateSkill(slot: Slot, skillId?: SkillId | null) {
   emit('update:skills', skillId ? { ...others, [slot]: skillId } : others)
 }
 </script>
+
+<style lang="scss" scoped>
+.actions {
+  min-height: 20px;
+}
+// shortened rather than on another line
+.reserve {
+  flex: 1 1 0;
+  min-width: 0;
+}
+</style>

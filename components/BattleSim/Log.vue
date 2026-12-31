@@ -1,8 +1,5 @@
 <template>
   <v-card>
-    <v-card-title class="text-body-1">
-      {{ t('battleSimulator.log.title') }}
-    </v-card-title>
     <v-card-text
       ref="log"
       class="log overflow-y-auto"

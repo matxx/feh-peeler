@@ -3,8 +3,19 @@
     class="mb-3"
     data-test="unit-state"
   >
-    <v-card-title :class="`bg-${TEAM_COLORS[unit.team]}`">
-      {{ unit.name }}
+    <v-card-title
+      class="d-flex align-center ga-2"
+      :class="`bg-${TEAM_COLORS[unit.team]}`"
+    >
+      <span class="text-truncate">{{ unit.name }}</span>
+      <v-spacer />
+      <span
+        v-if="unit.acted"
+        class="text-body-2 flex-shrink-0"
+        data-test="acted"
+      >
+        {{ t('battleSimulator.acted') }}
+      </span>
     </v-card-title>
     <v-card-text class="pa-3">
       <div class="d-flex flex-wrap align-center ga-3">
@@ -23,7 +34,6 @@
             :value="unit.cooldown"
           />
         </span>
-        <span v-if="unit.acted">{{ t('battleSimulator.acted') }}</span>
       </div>
       <div class="d-flex flex-wrap ga-3">
         <span

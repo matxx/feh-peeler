@@ -1,14 +1,14 @@
 <!-- button of the game, without a text -->
 <template>
   <button
-    v-tooltip="label"
+    v-tooltip:top="label"
     type="button"
     :aria-label="label"
   >
     <AppSpriteSheet
       :sheet="sheet"
       :frame="frame"
-      :height="48"
+      :height="40"
     />
   </button>
 </template>

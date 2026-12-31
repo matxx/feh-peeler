@@ -86,3 +86,15 @@ export const VEIN_NUMBERS: Record<string, number> = {
 }
 // they block the way of the foes
 export const BLOCKING_VEINS = ['Ice', 'Icicle']
+
+// what the unit is about to do
+export const ACTION_ICONS = {
+  attack: 'mdi-sword',
+  assist: 'mdi-hand-heart',
+  break: 'mdi-hammer',
+  move: 'mdi-walk',
+  wait: 'mdi-timer-sand',
+  stay: 'mdi-timer-sand',
+  endCadenza: 'mdi-flag-checkered',
+}
+export type BattleActionType = keyof typeof ACTION_ICONS

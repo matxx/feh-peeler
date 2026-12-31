@@ -3,14 +3,16 @@
     <TheWarningAboutLocalStorage class="mb-3" />
 
     <div class="d-flex flex-wrap align-center ga-2 mb-3">
+      <v-btn
+        v-tooltip="t('global.reset')"
+        icon
+        size="x-small"
+        :aria-label="t('global.reset')"
+        @click="confirmReset"
+      >
+        <v-icon>mdi-restart</v-icon>
+      </v-btn>
       <template v-if="battle.state.value">
-        <h2 class="text-h6">
-          {{
-            t(`battleSimulator.log.phase.${battle.state.value.phase}`, {
-              turn: battle.state.value.turn,
-            })
-          }}
-        </h2>
         <v-chip
           v-if="turnLimit"
           size="small"
@@ -25,61 +27,18 @@
         >
           {{ t(`battleSimulator.winner.${winner}`) }}
         </v-chip>
-        <v-spacer />
-        <v-btn
-          size="small"
-          prepend-icon="mdi-undo"
-          :disabled="!battle.canUndo.value"
-          @click="battle.undo"
-        >
-          {{ t('battleSimulator.undo') }}
-        </v-btn>
-        <v-btn
-          size="small"
-          prepend-icon="mdi-skip-next"
-          @click="battle.endPhase"
-        >
-          {{ t('battleSimulator.endPhase') }}
-        </v-btn>
-        <v-btn
-          size="small"
-          prepend-icon="mdi-pencil"
-          @click="battle.stop"
-        >
-          {{ t('battleSimulator.edit') }}
-        </v-btn>
       </template>
-
-      <template v-else>
-        <v-btn
-          v-tooltip="t('global.reset')"
-          icon
-          size="x-small"
-          :aria-label="t('global.reset')"
-          @click="confirmReset"
-        >
-          <v-icon>mdi-restart</v-icon>
-        </v-btn>
-        <v-btn
-          color="primary"
-          prepend-icon="mdi-sword-cross"
-          :disabled="!canStart"
-          @click="start"
-        >
-          {{ t('battleSimulator.start') }}
-        </v-btn>
-        <v-spacer />
-        <AppDownloadUpload
-          :payload="payloadToSave"
-          file-name="Battle.json"
-          @uploaded="updateData"
-        />
-        <AppLocalstorageSaveStates
-          :local-storage-key="LOCAL_STORAGE_KEY"
-          :payload="payloadToSave"
-          @loaded="updateData"
-        />
-      </template>
+      <v-spacer />
+      <AppDownloadUpload
+        :payload="payloadToSave"
+        file-name="Battle.json"
+        @uploaded="updateData"
+      />
+      <AppLocalstorageSaveStates
+        :local-storage-key="LOCAL_STORAGE_KEY"
+        :payload="payloadToSave"
+        @loaded="updateData"
+      />
     </div>
 
     <v-progress-linear
@@ -119,7 +78,7 @@
       </v-alert>
 
       <v-alert
-        v-if="!battle.state.value && leftOut.length > 0"
+        v-if="leftOut.length > 0"
         type="info"
         variant="tonal"
         density="compact"
@@ -137,64 +96,112 @@
           cols="12"
           md="4"
         >
-          <template v-if="!battle.state.value">
+          <h3 class="text-h6 text-truncate mb-2">
+            {{ t('battleSimulator.map') }}
+            <template v-if="battle.state.value">
+              -
+              {{
+                t(`battleSimulator.log.phase.${battle.state.value.phase}`, {
+                  turn: battle.state.value.turn,
+                })
+              }}
+            </template>
+          </h3>
+          <!-- as high during a battle, for the map to stay where it is -->
+          <div
+            v-if="battle.state.value"
+            class="d-flex flex-wrap ga-1 mb-3"
+            data-test="actions"
+          >
+            <BattleSimIconButton
+              icon="mdi-stop"
+              :label="t('battleSimulator.edit')"
+              color="red"
+              min-width="48"
+              @click="battle.stop"
+            />
+            <BattleSimIconButton
+              v-if="battle.isPlayable.value"
+              :icon="ACTION_ICONS[actionType]"
+              :label="actionText"
+              color="primary"
+              data-test="confirm"
+              @click="battle.confirm"
+            />
+            <!-- without a target, the button above does it -->
+            <BattleSimIconButton
+              v-if="battle.state.value.cadenza && battle.target.value"
+              :icon="ACTION_ICONS.endCadenza"
+              :label="t('battleSimulator.actions.endCadenza')"
+              variant="tonal"
+              @click="battle.endCadenza"
+            />
+            <BattleSimActionButton
+              v-if="battle.canUseStyle.value && battle.style.value"
+              sheet="Btn_Style"
+              :frame="`Btn_Style.${battle.isStyleActive.value ? 2 : 0}.png`"
+              :label="battle.style.value.name"
+              :aria-pressed="battle.isStyleActive.value"
+              @click="battle.toggleStyle"
+            />
+            <BattleSimActionButton
+              v-if="battle.canUseDuoSkill.value && duoSkillName"
+              sheet="SRPGMenu"
+              :frame="isHarmonized ? 'Btn_TwinWorld.0.png' : 'Btn_Pair.0.png'"
+              :label="duoSkillName"
+              @click="battle.useDuoSkill"
+            />
+            <v-spacer />
+            <BattleSimIconButton
+              icon="mdi-undo"
+              :label="t('battleSimulator.undo')"
+              variant="tonal"
+              :disabled="!battle.canUndo.value"
+              @click="battle.undo"
+            />
+            <BattleSimIconButton
+              icon="mdi-skip-next"
+              :label="t('battleSimulator.endPhase')"
+              variant="tonal"
+              @click="battle.endPhase"
+            />
+          </div>
+          <div
+            v-else
+            class="d-flex ga-2 mb-3"
+          >
+            <BattleSimIconButton
+              icon="mdi-sword-cross"
+              :label="t('battleSimulator.start')"
+              color="primary"
+              min-width="48"
+              :disabled="!canStart"
+              @click="start"
+            />
             <v-select
               :model-value="mode"
               :items="itemsForModes"
               :label="t('battleSimulator.mode')"
-              :hint="modeHint"
-              persistent-hint
-              hide-details="auto"
+              hide-details
               density="compact"
-              class="mb-3"
               @update:model-value="chooseMode"
             />
-            <BattleSimGameMaps
-              :mode="mode"
-              class="mb-3"
-              @choose="chooseGameMap"
+            <BattleSimIconButton
+              icon="mdi-pencil"
+              :label="t('battleSimulator.editMap')"
+              min-width="48"
+              :variant="isEditing ? 'flat' : 'tonal'"
+              :color="isEditing ? 'primary' : undefined"
+              :aria-pressed="isEditing"
+              @click="toggleEditing"
             />
-            <div class="d-flex align-center ga-2 mb-2">
-              <span
-                class="flex-grow-1"
-                data-test="map-name"
-              >
-                {{ gameMap?.name ?? t('battleSimulator.customMap') }}
-              </span>
-              <v-btn
-                v-tooltip="t('battleSimulator.editMap')"
-                icon="mdi-pencil"
-                size="small"
-                :variant="isEditing ? 'flat' : 'tonal'"
-                :color="isEditing ? 'primary' : undefined"
-                :aria-label="t('battleSimulator.editMap')"
-                :aria-pressed="isEditing"
-                @click="toggleEditing"
-              />
-            </div>
-          </template>
+          </div>
           <p
             v-if="mapGoal"
             class="text-caption mb-2"
           >
             {{ mapGoal }}
           </p>
-          <v-alert
-            v-if="gameMap?.leftOut && !battle.state.value"
-            type="info"
-            variant="tonal"
-            density="compact"
-            class="mb-2"
-          >
-            {{
-              t(
-                'battleSimulator.gameMaps.leftOut',
-                { n: gameMap.leftOut },
-                gameMap.leftOut,
-              )
-            }}
-          </v-alert>
-
           <BattleSimBoard
             :map="battle.state.value?.map ?? shownMap"
             :tokens="tokens"
@@ -209,6 +216,39 @@
             v-if="!battle.state.value"
             class="mt-3"
           >
+            <p
+              v-if="mode === MODE_RIVAL_DOMAINS"
+              class="text-caption mb-2"
+            >
+              {{ t('battleSimulator.help.domains') }}
+            </p>
+            <p
+              v-if="gameMap"
+              class="mb-2"
+              data-test="map-name"
+            >
+              {{ gameMap.name }}
+            </p>
+            <v-alert
+              v-if="gameMap?.leftOut"
+              type="info"
+              variant="tonal"
+              density="compact"
+              class="mb-3"
+            >
+              {{
+                t(
+                  'battleSimulator.gameMaps.leftOut',
+                  { n: gameMap.leftOut },
+                  gameMap.leftOut,
+                )
+              }}
+            </v-alert>
+            <BattleSimGameMaps
+              :mode="mode"
+              class="mb-3"
+              @choose="chooseGameMap"
+            />
             <v-btn
               v-if="brush"
               size="small"
@@ -301,43 +341,9 @@
             cols="12"
             md="4"
           >
-            <div
-              v-if="battle.isPlayable.value || battle.canUseDuoSkill.value"
-              class="d-flex flex-wrap align-center ga-2 mb-3"
-            >
-              <v-btn
-                v-if="battle.isPlayable.value"
-                color="primary"
-                class="confirm h-auto py-2"
-                @click="battle.confirm"
-              >
-                {{ confirmText }}
-              </v-btn>
-              <!-- without a target, the button above does it -->
-              <v-btn
-                v-if="battle.state.value.cadenza && battle.target.value"
-                variant="tonal"
-                @click="battle.endCadenza"
-              >
-                {{ t('battleSimulator.actions.endCadenza') }}
-              </v-btn>
-              <BattleSimActionButton
-                v-if="battle.canUseStyle.value && battle.style.value"
-                sheet="Btn_Style"
-                :frame="`Btn_Style.${battle.isStyleActive.value ? 2 : 0}.png`"
-                :label="battle.style.value.name"
-                :aria-pressed="battle.isStyleActive.value"
-                @click="battle.toggleStyle"
-              />
-              <BattleSimActionButton
-                v-if="battle.canUseDuoSkill.value && duoSkillName"
-                sheet="SRPGMenu"
-                :frame="isHarmonized ? 'Btn_TwinWorld.0.png' : 'Btn_Pair.0.png'"
-                :label="duoSkillName"
-                @click="battle.useDuoSkill"
-              />
-            </div>
-
+            <h3 class="text-h6 text-truncate mb-2">
+              {{ t('battleSimulator.forecast.title') }}
+            </h3>
             <BattleSimForecast
               v-if="battle.forecast.value && battle.selected.value && defender"
               :forecast="battle.forecast.value"
@@ -359,6 +365,7 @@
             cols="12"
             md="4"
           >
+            <h3 class="text-h6 mb-2">{{ t('battleSimulator.log.title') }}</h3>
             <BattleSimLog
               :steps="battle.steps.value"
               :units="logUnits"
@@ -462,9 +469,11 @@ import {
   type IPayloadToSaveV1,
 } from '~/utils/types/battle-simulator'
 import {
+  ACTION_ICONS,
   TEAM_COLORS,
   TERRAIN_ICONS,
   TRAP_ICONS,
+  type BattleActionType,
 } from '~/utils/data/battle-simulator'
 import {
   canStandOn,
@@ -542,11 +551,6 @@ const placedFighters = computed(() =>
 
 const itemsForModes = computed(() =>
   MODES.map((value) => ({ value, title: t(`battleSimulator.modes.${value}`) })),
-)
-const modeHint = computed(() =>
-  mode.value === MODE_RIVAL_DOMAINS
-    ? t('battleSimulator.help.domains')
-    : undefined,
 )
 function chooseMode(value: BattleMode) {
   mode.value = value
@@ -816,6 +820,7 @@ const leftOut = computed(() =>
 function confirmReset() {
   if (!confirm(t('battleSimulator.confirmReset'))) return
 
+  battle.stop()
   map.value = createMap()
   gameMap.value = undefined
   isEditing.value = false
@@ -883,17 +888,19 @@ const defender = computed(() =>
     (u) => u.id === battle.forecast.value?.defender.id,
   ),
 )
-const confirmText = computed(() => {
+const actionType = computed<BattleActionType>(() => {
   const { state, target, planned, selected } = battle
-  if (target.value)
-    return t(`battleSimulator.actions.${target.value.type}`, {
-      name: targetUnit.value?.name,
-    })
-  if (state.value?.cadenza) return t('battleSimulator.actions.endCadenza')
-  if (isSamePosition(planned.value, selected.value?.position))
-    return t(`battleSimulator.actions.${state.value?.canto ? 'stay' : 'wait'}`)
-  return t('battleSimulator.actions.move')
+  if (target.value) return target.value.type
+  if (state.value?.cadenza) return 'endCadenza'
+  if (selected.value && !isSamePosition(planned.value, selected.value.position))
+    return 'move'
+  return state.value?.canto ? 'stay' : 'wait'
 })
+const actionText = computed(() =>
+  t(`battleSimulator.actions.${actionType.value}`, {
+    name: targetUnit.value?.name,
+  }),
+)
 
 // "Duo Skill" or "Harmonized Skill"
 const duoSkillName = computed(() => {
@@ -1085,6 +1092,7 @@ updateOnMounted(updateData)
 
 function updateData(data: IPayloadToSaveV1) {
   const payload = parsePayload(data)
+  battle.stop()
   map.value = payload.map
   gameMap.value = payload.gameMap
   fighters.value = payload.fighters
@@ -1121,14 +1129,3 @@ watch(
   { immediate: true, flush: 'sync' },
 )
 </script>
-
-<style lang="scss" scoped>
-.confirm {
-  max-width: 100%;
-
-  // the names of the heroes can be long
-  :deep(.v-btn__content) {
-    white-space: normal;
-  }
-}
-</style>
