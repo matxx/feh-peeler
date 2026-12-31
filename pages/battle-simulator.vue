@@ -135,7 +135,7 @@
       <v-row>
         <v-col
           cols="12"
-          :md="battle.state.value ? 5 : 4"
+          md="4"
         >
           <template v-if="!battle.state.value">
             <v-select
@@ -186,7 +186,13 @@
             density="compact"
             class="mb-2"
           >
-            {{ t('battleSimulator.gameMaps.leftOut', { n: gameMap.leftOut }) }}
+            {{
+              t(
+                'battleSimulator.gameMaps.leftOut',
+                { n: gameMap.leftOut },
+                gameMap.leftOut,
+              )
+            }}
           </v-alert>
 
           <BattleSimBoard
@@ -293,7 +299,7 @@
         <template v-if="battle.state.value">
           <v-col
             cols="12"
-            md="7"
+            md="4"
           >
             <div
               v-if="battle.isPlayable.value || battle.canUseDuoSkill.value"
@@ -302,6 +308,7 @@
               <v-btn
                 v-if="battle.isPlayable.value"
                 color="primary"
+                class="confirm h-auto py-2"
                 @click="battle.confirm"
               >
                 {{ confirmText }}
@@ -347,6 +354,11 @@
               v-if="defender ?? targetUnit"
               :unit="(defender ?? targetUnit)!"
             />
+          </v-col>
+          <v-col
+            cols="12"
+            md="4"
+          >
             <BattleSimLog
               :steps="battle.steps.value"
               :units="logUnits"
@@ -1109,3 +1121,14 @@ watch(
   { immediate: true, flush: 'sync' },
 )
 </script>
+
+<style lang="scss" scoped>
+.confirm {
+  max-width: 100%;
+
+  // the names of the heroes can be long
+  :deep(.v-btn__content) {
+    white-space: normal;
+  }
+}
+</style>
