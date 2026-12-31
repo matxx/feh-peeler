@@ -9,6 +9,8 @@ import Diabolos from './Diabolos.json'
 import DiabolosImg from './Diabolos.png'
 import Engage from './Engage.json'
 import EngageImg from './Engage.png'
+import Font from './Font.json'
+import FontImg from './Font.png'
 import Item from './Item.json'
 import ItemImg from './Item.png'
 import Item_2 from './Item_2.json'
@@ -42,6 +44,7 @@ export const SPRITE_SHEETS = {
   Common: { ...Common, img: CommonImg },
   Diabolos: { ...Diabolos, img: DiabolosImg },
   Engage: { ...Engage, img: EngageImg },
+  Font: { ...Font, img: FontImg },
   Item: { ...Item, img: ItemImg },
   Item_2: { ...Item_2, img: Item_2Img },
   Majestic: { ...Majestic, img: MajesticImg },

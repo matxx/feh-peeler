@@ -43,24 +43,11 @@
         v-if="unit.positiveStatuses.length + unit.negativeStatuses.length > 0"
         class="d-flex flex-wrap ga-1 mt-2"
       >
-        <v-chip
-          v-for="status in unit.positiveStatuses"
+        <BattleSimStatus
+          v-for="status in [...unit.positiveStatuses, ...unit.negativeStatuses]"
           :key="status"
-          color="blue"
-          size="small"
-          class="h-auto text-wrap"
-        >
-          {{ status }}
-        </v-chip>
-        <v-chip
-          v-for="status in unit.negativeStatuses"
-          :key="status"
-          color="red"
-          size="small"
-          class="h-auto text-wrap"
-        >
-          {{ status }}
-        </v-chip>
+          :name="status"
+        />
       </div>
 
       <div class="d-flex flex-wrap align-center ga-1 mt-2">

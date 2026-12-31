@@ -15,6 +15,7 @@ import type {
 } from 'feh-battle-simulator'
 
 import type { UnitId } from '~/utils/types/units'
+import type { WeaponType } from '~/utils/types/weapons'
 
 export const LOCAL_STORAGE_KEY = 'battle-simulator'
 export const CURRENT_PAYLOAD_VERSION = 1
@@ -158,3 +159,13 @@ export interface IPayloadToSaveV1 extends IBattlePlan {
 // what the selected unit is about to do
 export type Target =
   { type: 'attack' | 'assist'; unit: string } | { type: 'break'; at: Position }
+
+// how the history shows a unit
+export interface ILogUnit {
+  name: string
+  team: Team
+  image?: string
+  // shown without an image
+  weapon?: WeaponType
+  isHarmonized?: boolean
+}

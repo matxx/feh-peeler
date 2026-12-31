@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest'
+import type { BattleEvent } from 'feh-battle-simulator'
+
+import { groupEvents } from '~/utils/functions/battleEvents'
+
+const status = (unit: string, name: string, more = {}): BattleEvent => ({
+  type: 'status',
+  unit,
+  by: 'z',
+  skillId: 'w',
+  status: name,
+  positive: true,
+  ...more,
+})
+const summary = (events: BattleEvent[]) =>
+  groupEvents(events).map(({ events, units }) => [
+    events.map((e) => ('status' in e ? e.status : e.type)).join(' '),
+    ...units,
+  ])
+
+describe('groupEvents', () => {
+  it('groups the units which get the same thing, even mixed', () => {
+    expect(
+      summary([
+        status('a', 'Dodge'),
+        status('a', 'Reflex'),
+        status('b', 'Dodge'),
+        status('b', 'Reflex'),
+        status('c', 'Dodge'),
+      ]),
+    ).toEqual([
+      ['Dodge', 'a', 'b', 'c'],
+      ['Reflex', 'a', 'b'],
+    ])
+  })
+
+  it('groups what the same units get, in any order', () => {
+    expect(
+      summary([
+        status('a', 'Dodge'),
+        status('b', 'Dodge'),
+        status('b', 'Reflex'),
+        status('a', 'Reflex'),
+        {
+          type: 'stats_changed',
+          unit: 'a',
+          by: 'z',
+          skillId: 'w',
+          kind: 'bonus',
+          stats: { atk: 6 },
+        },
+      ]),
+    ).toEqual([
+      ['Dodge Reflex', 'a', 'b'],
+      ['stats_changed', 'a'],
+    ])
+  })
+
+  it('keeps apart what another unit or another skill gives', () => {
+    expect(
+      summary([
+        status('a', 'Dodge'),
+        status('b', 'Dodge', { by: 'y' }),
+        status('c', 'Dodge', { by: 'y', skillId: 'v' }),
+        status('d', 'Dodge'),
+      ]),
+    ).toHaveLength(4)
+  })
+
+  it('keeps apart what happens in two phases', () => {
+    expect(
+      summary([
+        status('a', 'Dodge'),
+        { type: 'phase_started', turn: 2, phase: 'player' },
+        status('b', 'Dodge'),
+      ]),
+    ).toEqual([['Dodge', 'a'], ['phase_started'], ['Dodge', 'b']])
+  })
+
+  it('only groups the same amounts', () => {
+    const hp = (unit: string, to: number): BattleEvent => ({
+      type: 'hp_changed',
+      unit,
+      by: 'z',
+      skillId: 'w',
+      from: 40,
+      to,
+    })
+    expect(summary([hp('a', 33), hp('b', 33), hp('c', 30)])).toEqual([
+      ['hp_changed', 'a', 'b'],
+      ['hp_changed', 'c'],
+    ])
+  })
+
+  it('groups the same change of different cooldowns, and keeps them', () => {
+    const cooldown = (unit: string, from: number, to: number): BattleEvent => ({
+      type: 'cooldown_changed',
+      unit,
+      by: 'z',
+      skillId: 'w',
+      from,
+      to,
+    })
+    const groups = groupEvents([
+      cooldown('a', 4, 3),
+      cooldown('b', 2, 1),
+      cooldown('c', 2, 0),
+    ])
+    expect(groups.map(({ units }) => units)).toEqual([['a', 'b'], ['c']])
+    expect(groups[0]!.cooldowns).toEqual({
+      a: [{ from: 4, to: 3 }],
+      b: [{ from: 2, to: 1 }],
+    })
+  })
+
+  it('does not look at which penalties each unit loses', () => {
+    const cleansed = (unit: string, statuses: string[]): BattleEvent => ({
+      type: 'cleansed',
+      unit,
+      by: 'z',
+      skillId: 'w',
+      statuses,
+      stats: true,
+    })
+    expect(summary([cleansed('a', ['Panic']), cleansed('b', [])])).toEqual([
+      ['cleansed', 'a', 'b'],
+    ])
+  })
+})

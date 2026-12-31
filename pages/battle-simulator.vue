@@ -369,7 +369,7 @@
             />
             <BattleSimLog
               :events="events"
-              :names="names"
+              :units="logUnits"
               :database="database"
             />
           </v-col>
@@ -466,6 +466,7 @@ import {
   type IBattlePlan,
   type IChosenMap,
   type IFighter,
+  type ILogUnit,
   type IPayloadToSaveV1,
 } from '~/utils/types/battle-simulator'
 import {
@@ -503,6 +504,8 @@ const storeDataUnits = useStoreDataUnits()
 const storeSnackbar = useStoreSnackbar()
 
 const { isLoading: isLoadingEngine, database, engine } = useBattleEngine()
+// only for the icons: the page works without them
+useDataStores([useStoreDataStatuses()])
 const isLoading = computed(
   () => isLoadingEngine.value || isLoadingStorage.value,
 )
@@ -927,22 +930,38 @@ const names = computed(() =>
 
 // board
 
+const portraitOf = (heroId: UnitId) =>
+  storeDataUnits.unitsById[heroId]?.image_url_for_portrait
+// a generic enemy has no portrait
+function enemyWeaponOf(heroId: UnitId) {
+  const hero = database.value?.heroes.get(heroId)
+  return hero?.isEnemy ? weaponTypeOf(hero) : undefined
+}
+
+const logUnits = computed<Record<string, ILogUnit>>(() =>
+  Object.fromEntries(
+    battle.state.value?.units.map(({ id, name, team, heroId }) => [
+      id,
+      {
+        name,
+        team,
+        image: portraitOf(heroId as UnitId),
+        weapon: enemyWeaponOf(heroId as UnitId),
+        isHarmonized: storeDataUnits.unitsById[heroId as UnitId]?.is_harmonized,
+      },
+    ]) ?? [],
+  ),
+)
+
 const tokens = computed<IToken[]>(() => {
-  const image = (heroId: UnitId) =>
-    storeDataUnits.unitsById[heroId]?.image_url_for_portrait
-  // a generic enemy has no portrait
-  const weapon = (heroId: UnitId) => {
-    const hero = database.value?.heroes.get(heroId)
-    return hero?.isEnemy ? weaponTypeOf(hero) : undefined
-  }
   if (!battle.state.value)
     return placedFighters.value.map(({ id, team, heroId, position }) => ({
       id,
       team,
       position,
       name: unitName(heroId),
-      image: image(heroId),
-      weapon: weapon(heroId),
+      image: portraitOf(heroId),
+      weapon: enemyWeaponOf(heroId),
     }))
 
   return battle.state.value.units
@@ -951,8 +970,8 @@ const tokens = computed<IToken[]>(() => {
       id: unit.id,
       team: unit.team,
       name: unit.name,
-      image: image(unit.heroId as UnitId),
-      weapon: weapon(unit.heroId as UnitId),
+      image: portraitOf(unit.heroId as UnitId),
+      weapon: enemyWeaponOf(unit.heroId as UnitId),
       position:
         unit.id === battle.selected.value?.id && battle.planned.value
           ? battle.planned.value

@@ -77,6 +77,7 @@
           v-if="space.token.cooldown !== undefined"
           :value="space.token.cooldown"
           :size="18"
+          is-on-map
           class="token__cooldown position-absolute"
         />
         <span
