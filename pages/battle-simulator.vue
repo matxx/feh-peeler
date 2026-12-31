@@ -144,6 +144,7 @@
               :label="t('battleSimulator.mode')"
               :hint="modeHint"
               persistent-hint
+              hide-details="auto"
               density="compact"
               class="mb-3"
               @update:model-value="chooseMode"
@@ -202,9 +203,6 @@
             v-if="!battle.state.value"
             class="mt-3"
           >
-            <p class="text-caption mb-2">
-              {{ t(`battleSimulator.help.${brushHelp}`) }}
-            </p>
             <v-btn
               v-if="brush"
               size="small"
@@ -265,8 +263,7 @@
               v-model="seasons"
               :items="itemsForElements"
               :label="t('battleSimulator.seasons')"
-              :hint="t('battleSimulator.help.seasons')"
-              persistent-hint
+              hide-details
               multiple
               chips
               clearable
@@ -284,9 +281,9 @@
             <v-checkbox
               v-if="mode === MODE_STANDARD && (isEditing || isArena)"
               v-model="isArena"
+              v-tooltip="t('battleSimulator.help.arena')"
               :label="t('battleSimulator.arena')"
-              :hint="t('battleSimulator.help.arena')"
-              persistent-hint
+              hide-details
               density="compact"
               class="mt-3"
             />
@@ -298,25 +295,6 @@
             cols="12"
             md="7"
           >
-            <p
-              v-if="!battle.selected.value"
-              class="mb-3"
-            >
-              {{ t('battleSimulator.help.play') }}
-            </p>
-            <p
-              v-else-if="battle.state.value.canto"
-              class="mb-3"
-            >
-              {{ t('battleSimulator.help.canto') }}
-            </p>
-            <p
-              v-else-if="battle.state.value.cadenza"
-              class="mb-3"
-            >
-              {{ t('battleSimulator.help.cadenza') }}
-            </p>
-
             <div
               v-if="battle.isPlayable.value || battle.canUseDuoSkill.value"
               class="d-flex flex-wrap align-center ga-2 mb-3"
@@ -327,6 +305,14 @@
                 @click="battle.confirm"
               >
                 {{ confirmText }}
+              </v-btn>
+              <!-- without a target, the button above does it -->
+              <v-btn
+                v-if="battle.state.value.cadenza && battle.target.value"
+                variant="tonal"
+                @click="battle.endCadenza"
+              >
+                {{ t('battleSimulator.actions.endCadenza') }}
               </v-btn>
               <BattleSimActionButton
                 v-if="battle.canUseStyle.value && battle.style.value"
@@ -545,12 +531,11 @@ const placedFighters = computed(() =>
 const itemsForModes = computed(() =>
   MODES.map((value) => ({ value, title: t(`battleSimulator.modes.${value}`) })),
 )
-const modeHint = computed(() => {
-  if (mode.value === MODE_AETHER_RAIDS) return t('battleSimulator.help.raid')
-  if (mode.value === MODE_RIVAL_DOMAINS)
-    return t('battleSimulator.help.domains')
-  return undefined
-})
+const modeHint = computed(() =>
+  mode.value === MODE_RIVAL_DOMAINS
+    ? t('battleSimulator.help.domains')
+    : undefined,
+)
 function chooseMode(value: BattleMode) {
   mode.value = value
   brush.value = undefined
@@ -606,12 +591,6 @@ const terrainNames = computed(() =>
 )
 const isPainting = (terrain: Terrain) =>
   brush.value?.type === 'terrain' && brush.value.terrain === terrain
-const brushHelp = computed(() => {
-  if (isMoving.value) return 'move'
-  if (!brush.value)
-    return mode.value === MODE_AETHER_RAIDS ? 'raidMap' : 'place'
-  return brush.value.type === 'terrain' ? 'paint' : 'build'
-})
 
 // what the other modes have is kept, and not used
 const shownMap = computed(() => mapInMode(map.value, mode.value))

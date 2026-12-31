@@ -135,6 +135,13 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
       ),
     )
   }
+  // even once a foe is chosen
+  function endCadenza() {
+    if (!state.value?.cadenza) return
+
+    select(busyId.value)
+    confirm()
+  }
   // the unit can still act
   function useDuoSkill() {
     if (!canUseDuoSkill.value) return
@@ -236,6 +243,7 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
     start,
     stop,
     confirm,
+    endCadenza,
     useDuoSkill,
     toggleStyle,
     endPhase,

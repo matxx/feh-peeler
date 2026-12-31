@@ -151,6 +151,17 @@ describe('Cadenza', () => {
     })
   })
 
+  it('is given up even once a foe is chosen', () => {
+    const { battle, apply } = start()
+    battle.clickSpace(foe.position)
+    battle.endCadenza()
+    expect(apply).toHaveBeenLastCalledWith(state, {
+      type: 'move',
+      unit: 'a',
+      to: position,
+    })
+  })
+
   it('keeps the unit selected until it attacks or gives up', () => {
     const { battle, apply } = start()
     expect(battle.selected.value?.id).toBe('a')

@@ -902,24 +902,10 @@ export default () => ({
     height: 'Height',
 
     help: {
-      place: 'Select a hero, then click the space where it should start.',
-      raidMap:
-        'Select a hero, then click the space where it should start. Click a structure or a trap to move it.',
-      move: 'Click the space where it should go.',
-      paint: 'Click the spaces to change their terrain.',
-      build:
-        'Click a space to put the structure or the trap there. Paint a terrain over it to remove it.',
-      raid: 'The player attacks, the enemy defends.',
       domains:
         'Place the fortresses and the camps with the terrains. The heroes in reserve need the fortress of their team.',
-      play: 'Click a hero to see where it can go. Click a foe to see what it threatens.',
-      seasons:
-        'Legendary and Mythic Heroes of these elements raise the stats of their blessed allies.',
       arena:
         'In season, a Chosen Hero boosts the hero of the player it has chosen when it has weapon-triangle advantage, and also gives its blessing.',
-      canto:
-        'Canto: choose a space, or stay here. An ally shown as a target can be helped instead.',
-      cadenza: 'Cadenza: choose a foe to attack again, or end Cadenza.',
     },
 
     teams: {
