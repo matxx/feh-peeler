@@ -1,11 +1,14 @@
 <!-- icon of the Specials with the change of a cooldown over it -->
 <template>
   <span
-    class="d-inline-flex position-relative"
+    class="box d-inline-flex position-relative"
     role="img"
     :aria-label="`${t('battleSimulator.cooldown')} ${text}`"
   >
-    <BattleSimSpecialIcon :size="size" />
+    <SkillImgCategory
+      :category="SKILL_SPECIAL"
+      :size="size * 0.8"
+    />
     <span class="change position-absolute d-flex">
       <AppSpriteSheet
         v-for="(char, i) in text"
@@ -24,7 +27,9 @@
 <script setup lang="ts">
 import type { Team } from 'feh-battle-simulator'
 
+import { numberToPx } from '~/utils/functions/numberToPx'
 import { TEAM_PLAYER } from '~/utils/types/battle-simulator'
+import { SKILL_SPECIAL } from '~/utils/types/skills'
 
 const { t } = useI18n()
 
@@ -38,9 +43,10 @@ const COLUMNS = 656 / 34
 
 const props = withDefaults(
   defineProps<{ change: number; team?: Team; size?: number }>(),
-  { team: TEAM_PLAYER, size: 28 },
+  { team: TEAM_PLAYER, size: 24 },
 )
 
+const sizePx = computed(() => numberToPx(props.size))
 const text = computed(() =>
   props.change > 0 ? `+${props.change}` : `${props.change}`,
 )
@@ -48,9 +54,17 @@ const row = computed(() => (props.team === TEAM_PLAYER ? ROW_BLUE : ROW_RED))
 </script>
 
 <style lang="scss" scoped>
+// as large as the icon of a status
+.box {
+  width: v-bind('sizePx');
+  height: v-bind('sizePx');
+}
 .change {
-  right: -20%;
-  bottom: -14%;
+  right: 0;
+  bottom: 0;
+  // the blue of the text is also the one of the icon
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)
+    drop-shadow(0 0 1px #000);
 }
 // the characters of the font have wide margins
 .char + .char {

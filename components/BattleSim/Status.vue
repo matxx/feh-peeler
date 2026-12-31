@@ -2,6 +2,7 @@
 <template>
   <BattleSimTextOnHover
     :text="statusTitle(text)"
+    is-keyword
     data-test="status"
   >
     <AppSpriteSheet
@@ -20,12 +21,10 @@
       {{ text }}
     </v-chip>
     <template #more>
-      <span
+      <SkillDescriptionText
         v-if="status && status.help !== text"
-        class="text-body-2"
-      >
-        {{ status.help }}
-      </span>
+        :text="status.help"
+      />
     </template>
   </BattleSimTextOnHover>
 </template>

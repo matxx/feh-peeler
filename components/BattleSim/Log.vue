@@ -10,15 +10,30 @@
       role="log"
       @scroll.passive="onScroll"
     >
-      <div
-        v-for="(line, index) in lines"
+      <component
+        :is="isFoldable ? 'button' : 'div'"
+        v-for="{ line, index, isFoldable, isUnfolded } in visibleLines"
         :key="index"
         class="line"
-        :class="line.isPhase ? 'font-weight-bold mt-2' : 'text-body-2'"
-        data-test="log-line"
+        :class="[
+          line.level === 'phase' ? 'font-weight-bold mt-2' : 'text-body-2',
+          { 'd-block w-100 text-left': isFoldable },
+        ]"
+        :type="isFoldable ? 'button' : undefined"
+        :aria-expanded="isFoldable ? isUnfolded : undefined"
+        :data-test="line.level ? `log-${line.level}` : 'log-line'"
+        v-on="isFoldable ? { click: () => toggle(index) } : {}"
       >
+        <v-icon
+          v-if="line.level === 'title'"
+          size="small"
+          class="mr-1"
+        >
+          mdi-subdirectory-arrow-right
+        </v-icon>
         <i18n-t
           :keypath="`battleSimulator.log.${line.key}`"
+          :plural="line.count"
           scope="global"
         >
           <template
@@ -56,6 +71,7 @@
             <BattleSimTextOnHover
               v-else-if="part.vein"
               :text="part.vein.label"
+              is-keyword
               data-test="log-vein"
             >
               <BattleSimVein
@@ -72,7 +88,14 @@
             :database="database"
           />)
         </template>
-      </div>
+        <v-icon
+          v-if="isFoldable"
+          size="small"
+          class="ml-1"
+        >
+          {{ isUnfolded ? 'mdi-chevron-up' : 'mdi-chevron-down' }}
+        </v-icon>
+      </component>
     </v-card-text>
   </v-card>
 </template>
@@ -80,8 +103,9 @@
 <script setup lang="ts">
 import compact from 'lodash-es/compact'
 import type { ComponentPublicInstance } from 'vue'
-import type { BattleEvent, Database, Team } from 'feh-battle-simulator'
+import type { Database, Team } from 'feh-battle-simulator'
 
+import type { Step } from '~/composables/useBattle'
 import { TEAM_PLAYER, type ILogUnit } from '~/utils/types/battle-simulator'
 import {
   getVeinOwners,
@@ -89,8 +113,10 @@ import {
   isGift,
   type CooldownChange,
   type EventGroup,
+  type EventSection,
   type GiftEvent,
   type VeinEvent,
+  toSections,
 } from '~/utils/functions/battleEvents'
 
 // px, about half a line
@@ -111,7 +137,10 @@ interface Part {
 interface Line {
   key: string
   parts: Record<string, Part>
-  isPhase: boolean
+  // for a text with a plural
+  count?: number
+  // what follows is its content
+  level?: 'phase' | 'title'
   // shown after the text
   skill?: LogSkill
 }
@@ -119,12 +148,19 @@ interface Line {
 const { t } = useI18n()
 
 const props = defineProps<{
-  events: BattleEvent[]
+  steps: Step[]
   units: Record<string, ILogUnit>
   database: Database
 }>()
 
-const lines = computed(() => groupEvents(props.events).map(describe))
+const lines = computed<Line[]>(() =>
+  toSections(props.steps).flatMap(({ title, events }) => [
+    ...(title ? [describeTitle(title)] : []),
+    ...(title?.type === 'action' && events.length === 0
+      ? [{ key: 'waits', parts: { name: unitPart(title.unit) } }]
+      : groupEvents(events).map(describe)),
+  ]),
+)
 
 const spaceText = ({ x, y }: { x: number; y: number }) => `(${x + 1}, ${y + 1})`
 
@@ -142,7 +178,9 @@ function unitsPart(
 }
 const unitPart = (id: string) => unitsPart([id])
 
-const veinOwners = computed(() => getVeinOwners(props.events))
+const veinOwners = computed(() =>
+  getVeinOwners(props.steps.flatMap(({ events }) => events)),
+)
 const veinPart = (event: VeinEvent): Part => {
   const owner = veinOwners.value.get(event) ?? event.by
   return {
@@ -152,6 +190,16 @@ const veinPart = (event: VeinEvent): Part => {
       label: `【${t('battleSimulator.vein', { name: event.vein })}】`,
     },
   }
+}
+
+function describeTitle(title: NonNullable<EventSection['title']>): Line {
+  const parts: Line['parts'] =
+    title.type === 'action' ? { n: { text: title.n } } : {}
+  const key =
+    title.type === 'duo' && props.units[title.unit]?.isHarmonized
+      ? 'harmonized'
+      : title.type
+  return { key: `titles.${key}`, parts, level: 'title' }
 }
 
 function describe({ events, units, cooldowns }: EventGroup): Line {
@@ -179,7 +227,6 @@ function describe({ events, units, cooldowns }: EventGroup): Line {
     return {
       key,
       parts,
-      isPhase: event.type === 'phase_started',
       // otherwise in the text, next to its owner
       skill: by ? undefined : skill,
     }
@@ -187,7 +234,12 @@ function describe({ events, units, cooldowns }: EventGroup): Line {
 
   switch (event.type) {
     case 'phase_started':
-      return say(`phase.${event.phase}`, { turn: event.turn })
+      return {
+        ...say(`phase.${event.phase}`, { turn: event.turn }),
+        level: 'phase',
+      }
+    case 'after_start_of_turn':
+      return { ...say('titles.afterStart'), level: 'title' }
     case 'reinforcement':
       return say('reinforcement', { at: spaceText(event.at) })
     case 'moved':
@@ -255,15 +307,18 @@ function describe({ events, units, cooldowns }: EventGroup): Line {
         : event.hp === 0
           ? 'destroyed'
           : event.kind
-      return say(`baseHit.${result}`, {
-        at: spaceText(event.at),
-        hp: event.hp,
-      })
+      return {
+        ...say(`baseHit.${result}`, { at: spaceText(event.at), n: event.hp }),
+        count: event.hp,
+      }
     }
     case 'broken':
       return say('broken', { at: spaceText(event.at) })
     case 'vein':
-      return say('vein', { vein: veinPart(event), n: event.at.length })
+      return {
+        ...say('vein', { vein: veinPart(event), n: event.at.length }),
+        count: event.at.length,
+      }
     case 'vein_broken':
       return say('veinBroken', {
         vein: veinPart(event),
@@ -273,6 +328,8 @@ function describe({ events, units, cooldowns }: EventGroup): Line {
       return say('defeated')
   }
 }
+
+const { visibleLines, toggle } = useFoldableTitles(lines)
 
 // the last lines stay visible, unless the user scrolls up to read older ones
 const log = useTemplateRef<ComponentPublicInstance>('log')
@@ -291,7 +348,8 @@ watch(lines, scrollToBottom, { flush: 'post' })
 
 <style lang="scss" scoped>
 .log {
-  max-height: 300px;
+  // about the height of a map
+  max-height: min(600px, 70vh);
 }
 .vein {
   width: 24px;

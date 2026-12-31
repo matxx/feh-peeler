@@ -348,7 +348,7 @@
               :unit="(defender ?? targetUnit)!"
             />
             <BattleSimLog
-              :events="events"
+              :steps="battle.steps.value"
               :units="logUnits"
               :database="database"
             />
@@ -894,7 +894,6 @@ const isHarmonized = computed(() => {
   return !!id && !!storeDataUnits.unitsById[id]?.is_harmonized
 })
 
-const events = computed(() => battle.steps.value.flatMap((step) => step.events))
 const names = computed(() =>
   Object.fromEntries(
     battle.state.value?.units.map((unit) => [unit.id, unit.name]) ?? [],

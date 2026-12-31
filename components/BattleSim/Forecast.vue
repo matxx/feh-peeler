@@ -157,7 +157,11 @@
         <details>
           <summary>
             {{
-              t('battleSimulator.forecast.incomplete', { n: missing.length })
+              t(
+                'battleSimulator.forecast.incomplete',
+                { n: missing.length },
+                missing.length,
+              )
             }}
           </summary>
           <ul class="pl-4">

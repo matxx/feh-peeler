@@ -1,7 +1,8 @@
 <!-- cooldown of a Special, with the digits of the game: 0 is the icon of the Specials -->
 <template>
-  <BattleSimSpecialIcon
+  <SkillImgCategory
     v-if="value === 0 && !isOnMap"
+    :category="SKILL_SPECIAL"
     :size="size"
     role="img"
     :aria-label="label"
@@ -19,6 +20,8 @@
 </template>
 
 <script setup lang="ts">
+import { SKILL_SPECIAL } from '~/utils/types/skills'
+
 const { t } = useI18n()
 
 const props = withDefaults(

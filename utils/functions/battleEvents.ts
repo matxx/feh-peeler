@@ -1,6 +1,15 @@
 import isEqual from 'lodash-es/isEqual'
 import omit from 'lodash-es/omit'
-import type { BattleEvent } from 'feh-battle-simulator'
+import type { Action, BattleEvent, BattleState } from 'feh-battle-simulator'
+
+// a part of a phase, under its title
+export interface EventSection {
+  title?:
+    | { type: 'start' }
+    | { type: 'duo'; unit: string }
+    | { type: 'action'; unit: string; n: number }
+  events: BattleEvent[]
+}
 
 // a skill gives something to a unit
 export type GiftEvent = Extract<
@@ -123,4 +132,38 @@ export function getVeinOwners(events: BattleEvent[]): Map<VeinEvent, string> {
     }
   }
   return owners
+}
+
+interface Step {
+  action?: Action
+  state: Pick<BattleState, 'canto' | 'cadenza'>
+  events: BattleEvent[]
+}
+
+export function toSections(steps: Step[]): EventSection[] {
+  let n = 0
+  return steps.flatMap(({ action, events }, i): EventSection[] => {
+    if (!action || action.type === 'end_phase') {
+      n = 0
+      const start = events.findIndex((e) => e.type === 'phase_started') + 1
+      const sections: EventSection[] = [{ events: events.slice(0, start) }]
+      const rest = events.slice(start)
+      // the event "after_start_of_turn" is its own title
+      if (rest[0]?.type === 'after_start_of_turn')
+        sections.push({ events: rest })
+      else if (rest.length > 0)
+        sections.push({ title: { type: 'start' }, events: rest })
+      return sections
+    }
+
+    const { unit } = action
+    if (action.type === 'duo') return [{ title: { type: 'duo', unit }, events }]
+
+    // Canto and Cadenza are the rest of the same action
+    const previous = steps[i - 1]?.state
+    if (previous?.canto || previous?.cadenza) return [{ events }]
+
+    n++
+    return [{ title: { type: 'action', unit, n }, events }]
+  })
 }

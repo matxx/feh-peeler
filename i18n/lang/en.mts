@@ -893,7 +893,7 @@ export default () => ({
       turns: 'Win in {n} turns or fewer.',
       defend: 'Survive for {n} turns.',
       leftOut:
-        '{n} unit(s) of this map are not in the battle: they come on a condition which is not simulated, or they are too recent.',
+        '{n} unit of this map is not in the battle: it comes on a condition which is not simulated, or it is too recent. | {n} units of this map are not in the battle: they come on a condition which is not simulated, or they are too recent.',
       unit: 'The stats and the skills are those of the map:',
     },
     noFreeSpace: 'There is no free space for this hero on the map.',
@@ -962,11 +962,12 @@ export default () => ({
       savior: '{name} takes the place of {ally} (Savior)',
       splash: 'The Special also hits:',
       cancelled: 'The attack will not take place: {reason}',
-      incomplete: 'This result may be wrong: {n} effect(s) not simulated',
+      incomplete:
+        'This result may be wrong: {n} effect not simulated | This result may be wrong: {n} effects not simulated',
     },
     missingEffects: {
       combat: 'Combat may be wrong ({n})',
-      others: '{n} map effect(s) not simulated',
+      others: '{n} map effect not simulated | {n} map effects not simulated',
       combatHelp:
         'These parts of the skills are not simulated. The result of a combat may be different in the game:',
       othersHelp:
@@ -979,6 +980,14 @@ export default () => ({
         player: 'Turn {turn} - player phase',
         enemy: 'Turn {turn} - enemy phase',
       },
+      titles: {
+        start: 'Start of turn',
+        afterStart: 'After start of turn',
+        action: 'Action {n}',
+        duo: 'Duo Skill',
+        harmonized: 'Harmonized Skill',
+      },
+      waits: '{name} waits',
       reinforcement: '{name} arrives in {at}',
       moved: '{name} moves from {from} to {to}',
       savior: '{name} takes the place of {ally} (Savior)',
@@ -1009,12 +1018,13 @@ export default () => ({
         decoy: '{trap} in {at} was a decoy',
       },
       baseHit: {
-        fortress: '{by} hits the fortress in {at}: {hp} hit(s) left',
-        camp: '{by} hits the camp in {at}: {hp} hit(s) left',
+        fortress:
+          '{by} hits the fortress in {at}: {n} hit left | {by} hits the fortress in {at}: {n} hits left',
+        camp: '{by} hits the camp in {at}: {n} hit left | {by} hits the camp in {at}: {n} hits left',
         captured: '{by} captures the camp in {at}',
         destroyed: '{by} destroys the fortress in {at}',
       },
-      vein: '{by} {skill} applies {vein} on {n} space(s)',
+      vein: '{by} {skill} applies {vein} on {n} space | {by} {skill} applies {vein} on {n} spaces',
       veinBroken: '{by} destroys {vein} in {at}',
       defeated: '{name} is defeated',
     },

@@ -16,7 +16,11 @@
         {{
           wrong.length > 0
             ? t('battleSimulator.missingEffects.combat', { n: wrong.length })
-            : t('battleSimulator.missingEffects.others', { n: others.length })
+            : t(
+                'battleSimulator.missingEffects.others',
+                { n: others.length },
+                others.length,
+              )
         }}
       </v-btn>
     </template>

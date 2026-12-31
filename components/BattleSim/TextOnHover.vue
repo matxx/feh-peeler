@@ -1,8 +1,9 @@
 <!-- something small whose text is shown on hover -->
 <template>
   <v-tooltip
-    max-width="350"
+    max-width="400"
     location="top"
+    content-class="skill-keyword-tooltip"
   >
     <template #activator="{ props: tooltipProps }">
       <button
@@ -14,12 +15,17 @@
         <slot />
       </button>
     </template>
-    <b class="d-block">{{ text }}</b>
+    <b
+      class="d-block"
+      :class="{ 'text-blue': isKeyword }"
+    >
+      {{ text }}
+    </b>
     <slot name="more" />
   </v-tooltip>
 </template>
 
 <script setup lang="ts">
 defineOptions({ inheritAttrs: false })
-defineProps<{ text: string }>()
+defineProps<{ text: string; isKeyword?: boolean }>()
 </script>

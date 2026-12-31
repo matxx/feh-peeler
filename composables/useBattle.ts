@@ -17,7 +17,9 @@ import {
   toAction,
 } from '~/utils/functions/battle-simulator'
 
-interface Step {
+export interface Step {
+  // none for the start of the battle
+  action?: Action
   state: BattleState
   events: BattleEvent[]
 }
@@ -120,7 +122,7 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
     const step = attempt(() => engine.value!.apply(state.value!, action))
     if (!step) return
 
-    steps.value = [...steps.value, step]
+    steps.value = [...steps.value, { ...step, action }]
     select(busyId.value)
   }
   function confirm() {

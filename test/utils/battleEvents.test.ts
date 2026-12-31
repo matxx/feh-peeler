@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { BattleEvent } from 'feh-battle-simulator'
 
-import { getVeinOwners, groupEvents } from '~/utils/functions/battleEvents'
+import {
+  getVeinOwners,
+  groupEvents,
+  toSections,
+} from '~/utils/functions/battleEvents'
 
 const status = (unit: string, name: string, more = {}): BattleEvent => ({
   type: 'status',
@@ -147,5 +151,54 @@ describe('getVeinOwners', () => {
     }
     const events = [vein('a'), vein('b'), broken]
     expect([...getVeinOwners(events).values()]).toEqual(['a', 'b', 'b'])
+  })
+})
+
+describe('toSections', () => {
+  const idle = { canto: null, cadenza: null }
+  const phase = { type: 'phase_started', turn: 1, phase: 'player' } as const
+  const defeated = { type: 'defeated', unit: 'd' } as const
+  const wait = (unit: string) =>
+    ({ type: 'move', unit, to: { x: 0, y: 0 } }) as const
+
+  it('numbers the actions of each phase', () => {
+    const sections = toSections([
+      { state: idle, events: [phase, defeated] },
+      { action: wait('a'), state: idle, events: [] },
+      { action: { type: 'duo', unit: 'b' }, state: idle, events: [defeated] },
+      { action: wait('b'), state: idle, events: [defeated] },
+      { action: { type: 'end_phase' }, state: idle, events: [phase] },
+      { action: wait('c'), state: idle, events: [] },
+    ])
+    expect(sections).toEqual([
+      { events: [phase] },
+      { title: { type: 'start' }, events: [defeated] },
+      { title: { type: 'action', unit: 'a', n: 1 }, events: [] },
+      { title: { type: 'duo', unit: 'b' }, events: [defeated] },
+      { title: { type: 'action', unit: 'b', n: 2 }, events: [defeated] },
+      { events: [phase] },
+      { title: { type: 'action', unit: 'c', n: 1 }, events: [] },
+    ])
+  })
+
+  it('has no start of turn when everything comes after it', () => {
+    const after = { type: 'after_start_of_turn' } as const
+    expect(
+      toSections([{ state: idle, events: [phase, after, defeated] }]),
+    ).toEqual([{ events: [phase] }, { events: [after, defeated] }])
+  })
+
+  it('keeps Canto in the action which gives it', () => {
+    const canto = { ...idle, canto: { unit: 'a', to: [] } } as never
+    const sections = toSections([
+      { action: wait('a'), state: canto, events: [] },
+      { action: wait('a'), state: idle, events: [defeated] },
+      { action: wait('b'), state: idle, events: [] },
+    ])
+    expect(sections.map(({ title }) => title)).toEqual([
+      { type: 'action', unit: 'a', n: 1 },
+      undefined,
+      { type: 'action', unit: 'b', n: 2 },
+    ])
   })
 })
