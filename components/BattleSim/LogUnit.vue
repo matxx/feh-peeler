@@ -2,6 +2,7 @@
   <BattleSimTextOnHover
     :text="unit.name"
     data-test="log-unit"
+    @click="unit.unitId && storeGlobals.showUnit(unit.unitId)"
   >
     <img
       v-if="unit.image"
@@ -37,6 +38,8 @@
 <script setup lang="ts">
 import type { ILogUnit } from '~/utils/types/battle-simulator'
 import type { CooldownChange } from '~/utils/functions/battleEvents'
+
+const storeGlobals = useStoreGlobals()
 
 defineProps<{
   unit: ILogUnit

@@ -39,7 +39,6 @@
       </v-icon>
       <span
         v-if="space.vein"
-        v-tooltip="space.veinLabel"
         class="space__vein position-absolute"
         :class="{
           'space__vein--full':
@@ -57,6 +56,26 @@
           :team="space.vein.team"
           class="vein__turns position-absolute"
         />
+        <v-tooltip
+          activator="parent"
+          location="top"
+          max-width="400"
+          content-class="skill-keyword-tooltip"
+        >
+          <b class="d-block text-blue">
+            【{{ t('battleSimulator.vein', { name: space.vein.vein }) }}】
+          </b>
+          <BattleSimVeinHelp :name="space.vein.vein" />
+          <p class="mt-1">
+            {{
+              t(
+                'battleSimulator.turnsLeft',
+                { n: space.vein.turns },
+                space.vein.turns,
+              )
+            }}
+          </p>
+        </v-tooltip>
       </span>
 
       <span

@@ -4,6 +4,7 @@
     v-if="skill"
     :text="skill.name"
     data-test="log-skill"
+    @click="storeGlobals.showSkill(skill.id)"
   >
     <SkillImg
       :skill="skill"
@@ -40,6 +41,7 @@ import {
   type SkillId,
 } from '~/utils/types/skills'
 
+const storeGlobals = useStoreGlobals()
 const storeDataSkills = useStoreDataSkills()
 const storeDataStatuses = useStoreDataStatuses()
 

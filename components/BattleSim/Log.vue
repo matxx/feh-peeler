@@ -75,6 +75,9 @@
                 v-bind="part.vein"
                 class="vein"
               />
+              <template #more>
+                <BattleSimVeinHelp :name="part.vein.name" />
+              </template>
             </BattleSimTextOnHover>
             <template v-else>{{ part.text }}</template>
           </template>

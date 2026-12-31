@@ -505,8 +505,8 @@ const storeDataUnits = useStoreDataUnits()
 const storeSnackbar = useStoreSnackbar()
 
 const { isLoading: isLoadingEngine, database, engine } = useBattleEngine()
-// only for the icons: the page works without them
-useDataStores([useStoreDataStatuses()])
+// only for the icons and the tooltips: the page works without them
+useDataStores([useStoreDataStatuses(), useStoreDataConstants()])
 const isLoading = computed(
   () => isLoadingEngine.value || isLoadingStorage.value,
 )
@@ -934,6 +934,8 @@ const logUnits = computed<Record<string, ILogUnit>>(() =>
     battle.state.value?.units.map(({ id, name, team, heroId }) => [
       id,
       {
+        // a generic enemy has no page
+        unitId: storeDataUnits.unitsById[heroId as UnitId]?.id,
         name,
         team,
         image: portraitOf(heroId as UnitId),

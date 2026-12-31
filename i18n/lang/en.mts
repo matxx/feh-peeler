@@ -942,6 +942,7 @@ export default () => ({
       enemy_camp: 'Camp (enemy)',
     },
     vein: 'Divine Vein ({name})',
+    turnsLeft: '{n} turn left | {n} turns left',
     veinWithTurns:
       'Divine Vein ({name}): {count} turn | Divine Vein ({name}): {count} turns',
     cooldown: 'Special',

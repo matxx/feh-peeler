@@ -162,6 +162,8 @@ export type Target =
 
 // how the history shows a unit
 export interface ILogUnit {
+  // none for a generic enemy
+  unitId?: UnitId
   name: string
   team: Team
   image?: string
