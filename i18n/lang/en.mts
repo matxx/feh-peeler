@@ -920,8 +920,6 @@ export default () => ({
       canto:
         'Canto: choose a space, or stay here. An ally shown as a target can be helped instead.',
       cadenza: 'Cadenza: choose a foe to attack again, or end Cadenza.',
-      style:
-        'The Style is only used with a target. Click its button again to cancel it.',
     },
 
     teams: {
@@ -958,6 +956,8 @@ export default () => ({
       enemy_camp: 'Camp (enemy)',
     },
     vein: 'Divine Vein ({name})',
+    veinWithTurns:
+      'Divine Vein ({name}): {count} turn | Divine Vein ({name}): {count} turns',
     cooldown: 'Special',
     acted: 'Has acted',
 
@@ -1028,8 +1028,8 @@ export default () => ({
         captured: '{by} captures the camp in {at}',
         destroyed: '{by} destroys the fortress in {at}',
       },
-      vein: '{by} {skill} applies Divine Vein ({vein}) on {n} space(s)',
-      veinBroken: '{by} destroys Divine Vein ({vein}) in {at}',
+      vein: '{by} {skill} applies {vein} on {n} space(s)',
+      veinBroken: '{by} destroys {vein} in {at}',
       defeated: '{name} is defeated',
     },
   },

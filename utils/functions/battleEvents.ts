@@ -8,6 +8,8 @@ export type GiftEvent = Extract<
   { type: 'status' | 'stats_changed' | 'cooldown_changed' }
 >
 
+export type VeinEvent = Extract<BattleEvent, { type: 'vein' | 'vein_broken' }>
+
 export interface CooldownChange {
   from: number
   to: number
@@ -106,3 +108,19 @@ function groupByUnits(groups: EventGroup[]): EventGroup[] {
 // what a skill gives in a row to the same units is a single thing to read
 export const groupEvents = (events: BattleEvent[]): EventGroup[] =>
   splitBySource(events).flatMap((run) => groupByUnits(groupByEffect(run)))
+
+// the unit which applied each vein: the one which destroys it can be of any team
+export function getVeinOwners(events: BattleEvent[]): Map<VeinEvent, string> {
+  const owners = new Map<VeinEvent, string>()
+  const bySpace: Record<string, string> = {}
+  for (const event of events) {
+    if (event.type === 'vein') {
+      owners.set(event, event.by)
+      for (const { x, y } of event.at) bySpace[`${x},${y}`] = event.by
+    } else if (event.type === 'vein_broken') {
+      const owner = bySpace[`${event.at.x},${event.at.y}`]
+      if (owner) owners.set(event, owner)
+    }
+  }
+  return owners
+}

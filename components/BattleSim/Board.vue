@@ -39,11 +39,24 @@
       </v-icon>
       <span
         v-if="space.vein"
-        v-tooltip="t('battleSimulator.vein', { name: space.vein.vein })"
-        class="space__vein position-absolute text-caption"
-        :class="TEAM_TEXT_COLORS[space.vein.team]"
+        v-tooltip="space.veinLabel"
+        class="space__vein position-absolute"
+        :class="{
+          'space__vein--full':
+            !space.token && BLOCKING_VEINS.includes(space.vein.vein),
+        }"
       >
-        <v-icon size="x-small">mdi-hexagon-multiple</v-icon>
+        <BattleSimVein
+          :name="space.vein.vein"
+          :team="space.vein.team"
+          :label="space.veinLabel"
+          class="d-block w-100 h-100"
+        />
+        <BattleSimVeinTurns
+          :turns="space.vein.turns"
+          :team="space.vein.team"
+          class="vein__turns position-absolute"
+        />
       </span>
 
       <span
@@ -103,6 +116,7 @@ import type { BattleMap, Position, Team, VeinSpace } from 'feh-battle-simulator'
 import type { WeaponType } from '~/utils/types/weapons'
 import { TEAM_PLAYER } from '~/utils/types/battle-simulator'
 import {
+  BLOCKING_VEINS,
   TEAM_TEXT_COLORS,
   TERRAIN_COLORS,
   TERRAIN_ICONS,
@@ -161,6 +175,7 @@ const spaces = computed(() =>
         const token = props.tokens.find((u) => isSamePosition(u.position, at))
         const item = props.items.find((i) => isSamePosition(i.at, at))
         const name = item?.name ?? t(`battleSimulator.terrains.${terrain}`)
+        const vein = props.veins.find((v) => isSamePosition(v.at, at))
         return {
           key: `${x},${y}`,
           at,
@@ -168,7 +183,14 @@ const spaces = computed(() =>
           token,
           item,
           isSelected: !!token && token.id === props.selectedId,
-          vein: props.veins.find((v) => isSamePosition(v.at, at)),
+          vein,
+          veinLabel: vein
+            ? t(
+                'battleSimulator.veinWithTurns',
+                { name: vein.vein, count: vein.turns },
+                vein.turns,
+              )
+            : '',
           mark: props.marks.find((m) => isSamePosition(m.at, at))?.mark,
           label: `(${x + 1}, ${y + 1}) ${name}${token ? ` - ${token.name}` : ''}`,
         }
@@ -221,12 +243,27 @@ const spaces = computed(() =>
 .space__item {
   inset: 0;
 }
-// between the cooldowns of both teams
 .space__vein {
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 8%;
+  right: 8%;
+  width: 36%;
+  aspect-ratio: 1;
   z-index: 2;
+}
+// as large as a unit
+.space__vein--full {
+  inset: 8%;
+  width: auto;
+}
+.vein__turns {
+  top: -9%;
+  right: -9%;
+  width: 60%;
+}
+.space__vein--full .vein__turns {
+  top: -4%;
+  right: -4%;
+  width: 26%;
 }
 
 .token {
@@ -249,12 +286,7 @@ const spaces = computed(() =>
 }
 .token__cooldown {
   top: 0;
-}
-.token--player .token__cooldown {
   left: 0;
-}
-.token--enemy .token__cooldown {
-  right: 0;
 }
 .token__hp {
   left: 0;

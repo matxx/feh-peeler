@@ -53,6 +53,16 @@
                 :team="line.parts.name?.units?.[0]?.unit.team"
               />
             </span>
+            <BattleSimTextOnHover
+              v-else-if="part.vein"
+              :text="part.vein.label"
+              data-test="log-vein"
+            >
+              <BattleSimVein
+                v-bind="part.vein"
+                class="vein"
+              />
+            </BattleSimTextOnHover>
             <template v-else>{{ part.text }}</template>
           </template>
         </i18n-t>
@@ -70,15 +80,17 @@
 <script setup lang="ts">
 import compact from 'lodash-es/compact'
 import type { ComponentPublicInstance } from 'vue'
-import type { BattleEvent, Database } from 'feh-battle-simulator'
+import type { BattleEvent, Database, Team } from 'feh-battle-simulator'
 
-import type { ILogUnit } from '~/utils/types/battle-simulator'
+import { TEAM_PLAYER, type ILogUnit } from '~/utils/types/battle-simulator'
 import {
+  getVeinOwners,
   groupEvents,
   isGift,
   type CooldownChange,
   type EventGroup,
   type GiftEvent,
+  type VeinEvent,
 } from '~/utils/functions/battleEvents'
 
 // px, about half a line
@@ -93,6 +105,7 @@ interface Part {
   text?: string | number
   units?: { unit: ILogUnit; cooldowns?: CooldownChange[] }[]
   effects?: GiftEvent[]
+  vein?: { name: string; team: Team; label: string }
   skill?: LogSkill
 }
 interface Line {
@@ -128,6 +141,18 @@ function unitsPart(
   return units.length > 0 ? { units } : { text: ids.join(', ') }
 }
 const unitPart = (id: string) => unitsPart([id])
+
+const veinOwners = computed(() => getVeinOwners(props.events))
+const veinPart = (event: VeinEvent): Part => {
+  const owner = veinOwners.value.get(event) ?? event.by
+  return {
+    vein: {
+      name: event.vein,
+      team: props.units[owner]?.team ?? TEAM_PLAYER,
+      label: `【${t('battleSimulator.vein', { name: event.vein })}】`,
+    },
+  }
+}
 
 function describe({ events, units, cooldowns }: EventGroup): Line {
   const [event] = events
@@ -238,9 +263,12 @@ function describe({ events, units, cooldowns }: EventGroup): Line {
     case 'broken':
       return say('broken', { at: spaceText(event.at) })
     case 'vein':
-      return say('vein', { vein: event.vein, n: event.at.length })
+      return say('vein', { vein: veinPart(event), n: event.at.length })
     case 'vein_broken':
-      return say('veinBroken', { vein: event.vein, at: spaceText(event.at) })
+      return say('veinBroken', {
+        vein: veinPart(event),
+        at: spaceText(event.at),
+      })
     case 'defeated':
       return say('defeated')
   }
@@ -264,6 +292,10 @@ watch(lines, scrollToBottom, { flush: 'post' })
 <style lang="scss" scoped>
 .log {
   max-height: 300px;
+}
+.vein {
+  width: 24px;
+  height: 24px;
 }
 .line {
   line-height: 32px;

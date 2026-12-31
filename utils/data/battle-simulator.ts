@@ -71,3 +71,18 @@ export const TEAM_TEXT_COLORS: Record<Team, string> = {
   player: 'text-blue-darken-3',
   enemy: 'text-red-darken-3',
 }
+
+// of the files of the game, in the order of their release
+export const VEIN_NUMBERS: Record<string, number> = {
+  Stone: 1,
+  Flame: 2,
+  Green: 3,
+  Haze: 4,
+  Water: 5,
+  Ice: 6,
+  Vert: 7,
+  Icicle: 8,
+  Hell: 9,
+}
+// they block the way of the foes
+export const BLOCKING_VEINS = ['Ice', 'Icicle']

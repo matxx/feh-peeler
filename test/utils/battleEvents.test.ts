@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BattleEvent } from 'feh-battle-simulator'
 
-import { groupEvents } from '~/utils/functions/battleEvents'
+import { getVeinOwners, groupEvents } from '~/utils/functions/battleEvents'
 
 const status = (unit: string, name: string, more = {}): BattleEvent => ({
   type: 'status',
@@ -125,5 +125,27 @@ describe('groupEvents', () => {
     expect(summary([cleansed('a', ['Panic']), cleansed('b', [])])).toEqual([
       ['cleansed', 'a', 'b'],
     ])
+  })
+})
+
+describe('getVeinOwners', () => {
+  it('gives the last unit which applied the vein of the space', () => {
+    const at = { x: 1, y: 2 }
+    const vein = (by: string): BattleEvent => ({
+      type: 'vein',
+      by,
+      skillId: 'w',
+      vein: 'Ice',
+      at: [{ x: 0, y: 0 }, at],
+    })
+    const broken: BattleEvent = {
+      type: 'vein_broken',
+      by: 'foe',
+      at,
+      vein: 'Ice',
+      becomes: null,
+    }
+    const events = [vein('a'), vein('b'), broken]
+    expect([...getVeinOwners(events).values()]).toEqual(['a', 'b', 'b'])
   })
 })
