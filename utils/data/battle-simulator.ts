@@ -98,3 +98,17 @@ export const ACTION_ICONS = {
   endCadenza: 'mdi-flag-checkered',
 }
 export type BattleActionType = keyof typeof ACTION_ICONS
+
+// buttons of the game
+export const STYLE_BUTTON = {
+  sheet: 'Btn_Style',
+  frame: 'Btn_Style.0.png',
+} as const
+export const DUO_BUTTON = {
+  sheet: 'SRPGMenu',
+  frame: 'Btn_Pair.0.png',
+} as const
+export const HARMONIZED_BUTTON = {
+  sheet: 'SRPGMenu',
+  frame: 'Btn_TwinWorld.0.png',
+} as const

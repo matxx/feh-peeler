@@ -138,16 +138,19 @@
             />
             <BattleSimActionButton
               v-if="battle.canUseStyle.value && battle.style.value"
-              sheet="Btn_Style"
-              :frame="`Btn_Style.${battle.isStyleActive.value ? 2 : 0}.png`"
+              v-bind="STYLE_BUTTON"
+              :frame="
+                battle.isStyleActive.value
+                  ? 'Btn_Style.2.png'
+                  : STYLE_BUTTON.frame
+              "
               :label="battle.style.value.name"
               :aria-pressed="battle.isStyleActive.value"
               @click="battle.toggleStyle"
             />
             <BattleSimActionButton
               v-if="battle.canUseDuoSkill.value && duoSkillName"
-              sheet="SRPGMenu"
-              :frame="isHarmonized ? 'Btn_TwinWorld.0.png' : 'Btn_Pair.0.png'"
+              v-bind="duoButtonOf(battle.selected.value!.heroId as UnitId)"
               :label="duoSkillName"
               @click="battle.useDuoSkill"
             />
@@ -209,6 +212,7 @@
             :items="items"
             :marks="marks"
             :selected-id="battle.selected.value?.id ?? selectedFighterId"
+            :is-clickable="isClickable"
             @click:space="clickSpace"
           />
 
@@ -442,6 +446,7 @@ import {
   type RaidTrap,
   type Team,
   type Terrain,
+  type UnitState,
 } from 'feh-battle-simulator'
 
 import type { IBoardItem, IToken, Mark } from '~/components/BattleSim/Board.vue'
@@ -470,6 +475,9 @@ import {
 } from '~/utils/types/battle-simulator'
 import {
   ACTION_ICONS,
+  DUO_BUTTON,
+  HARMONIZED_BUTTON,
+  STYLE_BUTTON,
   TEAM_COLORS,
   TERRAIN_ICONS,
   TRAP_ICONS,
@@ -908,10 +916,10 @@ const duoSkillName = computed(() => {
   return id ? database.value?.skill(id).name : undefined
 })
 
-const isHarmonized = computed(() => {
-  const id = battle.selected.value?.heroId as UnitId | undefined
-  return !!id && !!storeDataUnits.unitsById[id]?.is_harmonized
-})
+const duoButtonOf = (heroId: UnitId) =>
+  storeDataUnits.unitsById[heroId]?.is_harmonized
+    ? HARMONIZED_BUTTON
+    : DUO_BUTTON
 
 const names = computed(() =>
   Object.fromEntries(
@@ -946,6 +954,15 @@ const logUnits = computed<Record<string, ILogUnit>>(() =>
   ),
 )
 
+function tokenSkill({ id, heroId }: UnitState): IToken['skill'] {
+  const skill = battle.availableSkills.value[id]
+  if (!skill) return
+
+  const { type, isUsable } = skill
+  const button = type === 'style' ? STYLE_BUTTON : duoButtonOf(heroId as UnitId)
+  return { ...button, isUsable }
+}
+
 const tokens = computed<IToken[]>(() => {
   if (!battle.state.value)
     return placedFighters.value.map(({ id, team, heroId, position }) => ({
@@ -973,6 +990,7 @@ const tokens = computed<IToken[]>(() => {
       hp: unit.hp,
       hpPercent: (100 * unit.hp) / unit.stats.hp,
       cooldown: unit.cooldown ?? undefined,
+      skill: tokenSkill(unit),
     }))
 })
 
@@ -1053,6 +1071,25 @@ const marks = computed(() => {
   return weaponRange > 0 ? mark(threatened, 'danger') : []
 })
 
+// only for the cursor: a click on any other space cancels the selection
+function isClickable(at: Position): boolean {
+  const isToken = tokens.value.some((u) => isSamePosition(u.position, at))
+  if (battle.state.value) {
+    // Canto and Cadenza have to end first
+    if (isToken && !battle.busyId.value) return true
+
+    return marks.value.some(
+      (m) => m.mark !== 'danger' && isSamePosition(m.at, at),
+    )
+  }
+  return (
+    isToken ||
+    !!brush.value ||
+    fighters.value.some(({ id }) => id === selectedFighterId.value) ||
+    // the structures and the traps can be moved
+    items.value.some((item) => isSamePosition(item.at, at))
+  )
+}
 function clickSpace(at: Position) {
   if (battle.state.value) {
     battle.clickSpace(at)

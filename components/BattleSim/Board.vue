@@ -11,6 +11,7 @@
       :class="[
         TERRAIN_COLORS[space.terrain],
         { [`space--${space.mark}`]: space.mark },
+        isClickable(space.at) ? 'cursor-pointer' : 'cursor-default',
       ]"
       :aria-label="space.label"
       :aria-pressed="space.isSelected"
@@ -112,6 +113,15 @@
           is-on-map
           class="token__cooldown position-absolute"
         />
+        <AppSpriteSheet
+          v-if="space.token.skill"
+          :sheet="space.token.skill.sheet"
+          :frame="space.token.skill.frame"
+          :height="20"
+          class="token__skill position-absolute"
+          :class="{ 'token__skill--unusable': !space.token.skill.isUsable }"
+          data-test="token-skill"
+        />
         <span
           v-if="space.token.hp !== undefined"
           class="token__hp position-absolute bg-black"
@@ -132,6 +142,7 @@
 <script setup lang="ts">
 import type { BattleMap, Position, Team, VeinSpace } from 'feh-battle-simulator'
 
+import type { SpriteSheetName } from '~/utils/types/spriteSheets'
 import type { WeaponType } from '~/utils/types/weapons'
 import { TEAM_PLAYER } from '~/utils/types/battle-simulator'
 import {
@@ -154,6 +165,8 @@ export interface IToken {
   hp?: number
   hpPercent?: number
   cooldown?: number
+  // the Style or the Duo Skill it still has
+  skill?: { sheet: SpriteSheetName; frame: string; isUsable: boolean }
 }
 // a structure, a trap, a fortress or a camp
 export interface IBoardItem {
@@ -176,6 +189,7 @@ const props = withDefaults(
     veins?: VeinSpace[]
     items?: IBoardItem[]
     marks?: { at: Position; mark: Mark }[]
+    isClickable: (at: Position) => boolean
   }>(),
   {
     selectedId: undefined,
@@ -306,6 +320,14 @@ const spaces = computed(() =>
 .token__cooldown {
   top: 0;
   left: 0;
+}
+.token__skill {
+  right: 0;
+  // above the HP
+  bottom: 5px;
+}
+.token__skill--unusable {
+  filter: grayscale(1) brightness(0.8);
 }
 .token__hp {
   left: 0;

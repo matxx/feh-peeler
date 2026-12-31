@@ -9,6 +9,10 @@ import type {
 } from 'feh-battle-simulator'
 import { IllegalActionError } from 'feh-battle-simulator'
 
+import {
+  getAvailableSkill,
+  type AvailableSkill,
+} from '~/utils/functions/availableSkill'
 import type { Target } from '~/utils/types/battle-simulator'
 import {
   chooseOrigin,
@@ -62,6 +66,21 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
       ? { ...fullReach.value, ...style.value }
       : fullReach.value,
   )
+  // by unit id, to show them on the map
+  const availableSkills = computed(() => {
+    const skills: Record<string, AvailableSkill | undefined> = {}
+    if (!engine.value || !state.value) return skills
+
+    for (const unit of state.value.units) {
+      if (unit.hp <= 0) continue
+      skills[unit.id] = getAvailableSkill(
+        state.value,
+        unit,
+        engine.value.reach(state.value, unit.id),
+      )
+    }
+    return skills
+  })
   // even by a unit which has already acted
   const canUseDuoSkill = computed(() => !!fullReach.value?.duo)
   const forecast = computed(() => {
@@ -237,6 +256,7 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
     isPlayable,
     reach,
     forecast,
+    availableSkills,
     canUseDuoSkill,
     style,
     canUseStyle,
