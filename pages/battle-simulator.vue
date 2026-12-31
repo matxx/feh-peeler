@@ -305,12 +305,6 @@
               {{ t('battleSimulator.help.play') }}
             </p>
             <p
-              v-else-if="battle.isStyleActive.value"
-              class="mb-3"
-            >
-              {{ t('battleSimulator.help.style') }}
-            </p>
-            <p
               v-else-if="battle.state.value.canto"
               class="mb-3"
             >

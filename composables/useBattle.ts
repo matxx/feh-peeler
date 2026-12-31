@@ -1,3 +1,4 @@
+import isEqual from 'lodash-es/isEqual'
 import type {
   Action,
   BattleEvent,
@@ -168,6 +169,16 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
     return true
   }
 
+  const isTarget = (other: Target) => isEqual(target.value, other)
+
+  // the first click on a target aims at it, the second one confirms
+  function aimOrConfirm(newTarget: Target): boolean {
+    if (!isTarget(newTarget)) return aim(newTarget)
+
+    confirm()
+    return true
+  }
+
   function clickSpace(at: Position) {
     if (!state.value) return
 
@@ -182,17 +193,18 @@ export default function useBattle(engine: Ref<Engine | undefined>) {
     )
     if (there && there.id === selectedId.value) {
       if (target.value) target.value = null
+      else if (isPlayable.value) confirm()
       else if (!busyId.value) select()
       return
     }
     if (there) {
       const type = there.team === selected.value?.team ? 'assist' : 'attack'
-      if (aim({ type, unit: there.id })) return
+      if (aimOrConfirm({ type, unit: there.id })) return
       // Canto and Cadenza have to end first
       if (!busyId.value) select(there.id)
       return
     }
-    if (aim({ type: 'break', at })) return
+    if (aimOrConfirm({ type: 'break', at })) return
     if (
       isPlayable.value &&
       reach.value?.moves.some(({ to }) => isSamePosition(to, at))

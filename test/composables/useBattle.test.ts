@@ -164,3 +164,73 @@ describe('Cadenza', () => {
     )
   })
 })
+
+describe('second click on the same thing', () => {
+  const unit = { id: 'a', team: 'player', hp: 40, acted: false, position }
+  const ally = { ...unit, id: 'b', position: { x: 1, y: 0 } }
+  const foe = { ...unit, id: 'd', team: 'enemy', position: { x: 0, y: 3 } }
+  const away = { x: 0, y: 1 }
+  const wall = { x: 2, y: 2 }
+  const state = {
+    units: [unit, ally, foe],
+    phase: 'player',
+    canto: null,
+  } as unknown as BattleState
+  const step = { state, events: [] }
+
+  function start() {
+    const apply = vi.fn(() => step)
+    const from = [position]
+    const engine = {
+      createBattle: () => step,
+      reach: () => ({
+        moves: [{ to: position }, { to: away }],
+        attacks: [{ target: 'd', from }],
+        assists: [{ target: 'b', from }],
+        breaks: [{ at: wall, from }],
+        duo: false,
+        style: null,
+      }),
+      apply,
+    } as unknown as Engine
+    const battle = useBattle(shallowRef(engine))
+    battle.start({ player: [], enemy: [] })
+    battle.clickSpace(position)
+    return { battle, apply }
+  }
+
+  it.each([
+    ['waits', position, { type: 'move', to: position }],
+    ['attacks', foe.position, { type: 'attack', target: 'd', to: position }],
+    ['helps', ally.position, { type: 'assist', target: 'b', to: position }],
+    ['breaks', wall, { type: 'break', at: wall, to: position }],
+    ['moves', away, { type: 'move', to: away }],
+  ])('%s', (_name, at, action) => {
+    const { battle, apply } = start()
+    if (at !== position) {
+      battle.clickSpace(at)
+      expect(apply).not.toHaveBeenCalled()
+    }
+    battle.clickSpace(at)
+    expect(apply).toHaveBeenCalledExactlyOnceWith(state, {
+      unit: 'a',
+      ...action,
+    })
+  })
+
+  it('does not confirm another target', () => {
+    const { battle, apply } = start()
+    battle.clickSpace(foe.position)
+    battle.clickSpace(ally.position)
+    expect(battle.target.value).toEqual({ type: 'assist', unit: 'b' })
+    expect(apply).not.toHaveBeenCalled()
+  })
+
+  it('gives up the target when the unit is clicked', () => {
+    const { battle, apply } = start()
+    battle.clickSpace(foe.position)
+    battle.clickSpace(position)
+    expect(battle.target.value).toBeNull()
+    expect(apply).not.toHaveBeenCalled()
+  })
+})
