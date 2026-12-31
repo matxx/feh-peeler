@@ -272,71 +272,78 @@
               @update:level="setLevel"
               @remove="clearSpace"
             />
-            <template v-if="isEditing">
-              <div class="d-flex flex-wrap ga-1 mb-3">
-                <v-btn
-                  v-for="terrain in terrainNames"
-                  :key="terrain"
-                  size="small"
-                  :prepend-icon="TERRAIN_ICONS[terrain] ?? 'mdi-square-outline'"
-                  :variant="isPainting(terrain) ? 'flat' : 'tonal'"
-                  :color="isPainting(terrain) ? 'primary' : undefined"
-                  @click="brush = { type: 'terrain', terrain }"
-                >
-                  {{ t(`battleSimulator.terrains.${terrain}`) }}
-                </v-btn>
-              </div>
-              <div class="d-flex ga-3">
-                <v-select
-                  :model-value="map.width"
-                  :items="MAP_SIZES"
-                  :label="t('battleSimulator.width')"
-                  density="compact"
-                  hide-details
-                  @update:model-value="resize($event, map.height)"
-                />
-                <v-select
-                  :model-value="map.height"
-                  :items="MAP_SIZES"
-                  :label="t('battleSimulator.height')"
-                  density="compact"
-                  hide-details
-                  @update:model-value="resize(map.width, $event)"
-                />
-              </div>
-            </template>
-            <!-- what is in use is always shown -->
-            <v-select
-              v-if="
-                isEditing || mode === MODE_AETHER_RAIDS || seasons.length > 0
-              "
-              v-model="seasons"
-              :items="itemsForElements"
-              :label="t('battleSimulator.seasons')"
-              hide-details
-              multiple
-              chips
-              clearable
-              density="compact"
-              class="mt-3"
-            />
-            <v-checkbox
-              v-if="mode === MODE_AETHER_RAIDS"
-              v-model="isChaos"
-              :label="t('battleSimulator.raid.chaos')"
-              hide-details
-              density="compact"
-              class="mt-3"
-            />
-            <v-checkbox
-              v-if="mode === MODE_STANDARD && (isEditing || isArena)"
-              v-model="isArena"
-              v-tooltip="t('battleSimulator.help.arena')"
-              :label="t('battleSimulator.arena')"
-              hide-details
-              density="compact"
-              class="mt-3"
-            />
+            <div
+              ref="editor"
+              class="editor"
+            >
+              <template v-if="isEditing">
+                <div class="d-flex flex-wrap ga-1 mb-3">
+                  <v-btn
+                    v-for="terrain in terrainNames"
+                    :key="terrain"
+                    size="small"
+                    :prepend-icon="
+                      TERRAIN_ICONS[terrain] ?? 'mdi-square-outline'
+                    "
+                    :variant="isPainting(terrain) ? 'flat' : 'tonal'"
+                    :color="isPainting(terrain) ? 'primary' : undefined"
+                    @click="brush = { type: 'terrain', terrain }"
+                  >
+                    {{ t(`battleSimulator.terrains.${terrain}`) }}
+                  </v-btn>
+                </div>
+                <div class="d-flex ga-3">
+                  <v-select
+                    :model-value="map.width"
+                    :items="MAP_SIZES"
+                    :label="t('battleSimulator.width')"
+                    density="compact"
+                    hide-details
+                    @update:model-value="resize($event, map.height)"
+                  />
+                  <v-select
+                    :model-value="map.height"
+                    :items="MAP_SIZES"
+                    :label="t('battleSimulator.height')"
+                    density="compact"
+                    hide-details
+                    @update:model-value="resize(map.width, $event)"
+                  />
+                </div>
+              </template>
+              <!-- what is in use is always shown -->
+              <v-select
+                v-if="
+                  isEditing || mode === MODE_AETHER_RAIDS || seasons.length > 0
+                "
+                v-model="seasons"
+                :items="itemsForElements"
+                :label="t('battleSimulator.seasons')"
+                hide-details
+                multiple
+                chips
+                clearable
+                density="compact"
+                class="mt-3"
+              />
+              <v-checkbox
+                v-if="mode === MODE_AETHER_RAIDS"
+                v-model="isChaos"
+                :label="t('battleSimulator.raid.chaos')"
+                hide-details
+                density="compact"
+                class="mt-3"
+              />
+              <v-checkbox
+                v-if="mode === MODE_STANDARD && (isEditing || isArena)"
+                v-model="isArena"
+                v-tooltip="t('battleSimulator.help.arena')"
+                :label="t('battleSimulator.arena')"
+                hide-details
+                density="compact"
+                class="mt-3"
+              />
+            </div>
           </div>
         </v-col>
 
@@ -564,9 +571,15 @@ function chooseMode(value: BattleMode) {
   mode.value = value
   brush.value = undefined
 }
-function toggleEditing() {
+const editor = useTemplateRef<HTMLElement>('editor')
+async function toggleEditing() {
   isEditing.value = !isEditing.value
   brush.value = undefined
+  if (!isEditing.value) return
+
+  // it is below the map
+  await nextTick()
+  editor.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
 }
 
 const mapGoal = computed(() => {
@@ -1168,3 +1181,10 @@ watch(
   { immediate: true, flush: 'sync' },
 )
 </script>
+
+<style lang="scss" scoped>
+.editor {
+  // not against the edges of the window, nor under the header
+  scroll-margin: 72px 0 12px;
+}
+</style>
