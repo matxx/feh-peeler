@@ -1,7 +1,12 @@
 <template>
   <div>
     <v-chip-group column>
-      <v-chip label> {{ t('skills.show.tier') }}: {{ skill.tier }} </v-chip>
+      <v-chip
+        v-if="skill.category !== SKILL_CAPTAIN"
+        label
+      >
+        {{ t('skills.show.tier') }}: {{ skill.tier }}
+      </v-chip>
 
       <v-chip
         v-show="skill.eff"
@@ -63,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ISkill } from '~/utils/types/skills'
+import { SKILL_CAPTAIN, type ISkill } from '~/utils/types/skills'
 
 const SIZE = 20
 

@@ -1,6 +1,11 @@
 <template>
+  <AppHostedSprite
+    v-if="skill.category === SKILL_CAPTAIN && skill.icon_id !== undefined"
+    :sprite="getCaptainSkillIconPosition(skill.icon_id)"
+    :size="size"
+  />
   <AppIconPassive
-    v-if="
+    v-else-if="
       skill.icon_id !== undefined && skill.icon_id !== GENERIC_WEAPON_ICON_ID
     "
     :icon-id="skill.icon_id"
@@ -27,8 +32,11 @@
 </template>
 
 <script setup lang="ts">
-import type { ISkill } from '@/utils/types/skills'
-import { GENERIC_WEAPON_ICON_ID } from '~/utils/functions/skillIcon'
+import { SKILL_CAPTAIN, type ISkill } from '@/utils/types/skills'
+import {
+  GENERIC_WEAPON_ICON_ID,
+  getCaptainSkillIconPosition,
+} from '~/utils/functions/skillIcon'
 
 defineProps<{
   skill: ISkill

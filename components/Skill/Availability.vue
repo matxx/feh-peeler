@@ -1,6 +1,6 @@
 <template>
   <AppRenderOnceWhileActive
-    v-if="skill.category !== SKILL_PASSIVE_S"
+    v-if="!SKILL_CATEGORIES_WITHOUT_OWNERS.includes(skill.category)"
     :active="storeDataSkillsAvailabilities.isLoaded"
     class="d-flex"
   >
@@ -85,7 +85,10 @@ import minBy from 'lodash-es/minBy'
 import sortBy from 'lodash-es/sortBy'
 import padStart from 'lodash-es/padStart'
 
-import { SKILL_PASSIVE_S, type ISkill } from '~/utils/types/skills'
+import {
+  SKILL_CATEGORIES_WITHOUT_OWNERS,
+  type ISkill,
+} from '~/utils/types/skills'
 import {
   OWNER_LOWEST_RARITY_WHEN_OBTAINED,
   GENERIC_SUMMON_POOL,

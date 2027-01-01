@@ -25,7 +25,7 @@
           <template v-if="!mobile">
             <v-spacer />
             <SkillAvailability
-              v-if="skill.category !== SKILL_PASSIVE_S"
+              v-if="!SKILL_CATEGORIES_WITHOUT_OWNERS.includes(skill.category)"
               :skill="skill"
               :tile-size="TOOLBAR_OWNER_SIZE"
             />
@@ -86,7 +86,7 @@
           >
             <div class="d-flex align-center">
               <SkillAvailability
-                v-if="skill.category !== SKILL_PASSIVE_S"
+                v-if="!SKILL_CATEGORIES_WITHOUT_OWNERS.includes(skill.category)"
                 :skill="skill"
                 :tile-size="TOOLBAR_OWNER_SIZE"
               />
@@ -179,7 +179,7 @@ import {
   TAB_UPGRADES,
   TAB_BANNERS,
   SKILL_CATEGORIES_WITH_ICON,
-  SKILL_PASSIVE_S,
+  SKILL_CATEGORIES_WITHOUT_OWNERS,
 } from '~/utils/types/skills'
 
 const TOOLBAR_ICON_SIZE = 20
@@ -225,7 +225,10 @@ const links = computed(() =>
 
 const tabsDisplayed = computed(() => {
   const res = [TAB_DETAILS]
-  if (skill.value && skill.value.category !== SKILL_PASSIVE_S) {
+  if (
+    skill.value &&
+    !SKILL_CATEGORIES_WITHOUT_OWNERS.includes(skill.value.category)
+  ) {
     res.push(TAB_OWNERS)
   }
   if (skill.value && storeDataSkills.downgradesOf(skill.value).length) {
@@ -234,7 +237,10 @@ const tabsDisplayed = computed(() => {
   if (skill.value && storeDataSkills.upgradesOf(skill.value).length) {
     res.push(TAB_UPGRADES)
   }
-  if (skill.value && skill.value.category !== SKILL_PASSIVE_S) {
+  if (
+    skill.value &&
+    !SKILL_CATEGORIES_WITHOUT_OWNERS.includes(skill.value.category)
+  ) {
     res.push(TAB_BANNERS)
   }
   return res
