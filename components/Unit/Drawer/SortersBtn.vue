@@ -1,16 +1,14 @@
 <template>
   <v-btn size="small">
-    <img
+    <AppIconMoveType
       v-if="field === SORT_MOVE"
-      src="assets/icons/move_types/i.png"
-      :width="size"
-      :height="size"
+      :move-type="MOVE_I"
+      :size="size"
     />
-    <img
+    <AppIconWeaponType
       v-if="field === SORT_WEAP"
-      src="assets/icons/weapon_types/all_sword.png"
-      :width="size"
-      :height="size"
+      :weapon-type="WEAPON_A_SW"
+      :size="size"
     />
     <v-icon
       v-if="field === SORT_NAME"
@@ -35,6 +33,9 @@ import {
   type SortingField,
   type Order,
 } from '@/utils/types/units-sorters'
+import { MOVE_I } from '~/utils/types/moves'
+import { WEAPON_A_SW } from '~/utils/types/weapons'
+
 defineProps<{
   field: SortingField
   order: Order

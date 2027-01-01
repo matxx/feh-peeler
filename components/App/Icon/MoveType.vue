@@ -1,37 +1,30 @@
 <template>
-  <img
-    :src="image"
-    :width="size"
-    :height="size"
+  <AppSpriteSheet
+    sheet="Status"
+    frame="Icon_Move.png"
+    :grid="[SORTED_MOVE_TYPES.length, 1]"
+    :cell="[SORTED_MOVE_TYPES_INDEXES[moveType], 0]"
+    :size="size"
+    class="icon"
   />
 </template>
 
 <script setup lang="ts">
-import type { MoveType } from '@/utils/types/moves'
-import { MOVE_I, MOVE_A, MOVE_C, MOVE_F } from '@/utils/types/moves'
+import {
+  SORTED_MOVE_TYPES,
+  SORTED_MOVE_TYPES_INDEXES,
+  type MoveType,
+} from '@/utils/types/moves'
 
-import IconA from '@/assets/icons/move_types/a.png'
-import IconC from '@/assets/icons/move_types/c.png'
-import IconF from '@/assets/icons/move_types/f.png'
-import IconI from '@/assets/icons/move_types/i.png'
-
-const props = defineProps<{
+defineProps<{
   moveType: MoveType
   size: number
 }>()
-
-const image = computed(() => {
-  switch (props.moveType) {
-    case MOVE_I:
-      return IconI
-    case MOVE_A:
-      return IconA
-    case MOVE_C:
-      return IconC
-    case MOVE_F:
-      return IconF
-  }
-
-  return undefined
-})
 </script>
+
+<style lang="scss" scoped>
+// not the `d-inline-block` helper: its `!important` would break `v-show`
+.icon {
+  display: inline-block;
+}
+</style>
