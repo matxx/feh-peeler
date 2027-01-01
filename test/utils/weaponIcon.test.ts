@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import {
+  getWeaponFamilyIcon,
   getWeaponIconCell,
   WEAPON_ICONS_GRID,
 } from '~/utils/functions/weaponIcon'
 import {
   SORTED_WEAPON_TYPES,
+  WEAPON_A_BE,
+  WEAPON_A_ME,
+  WEAPON_A_ST,
+  WEAPON_A_SW,
   WEAPON_AGGREGATED_TYPES,
   WEAPON_C_BE,
   WEAPON_C_ST,
+  WEAPON_R,
   WEAPON_R_SW,
 } from '~/utils/types/weapons'
 
@@ -31,5 +37,24 @@ describe('getWeaponIconCell', () => {
     for (const type of WEAPON_AGGREGATED_TYPES) {
       expect(getWeaponIconCell(type)).toBeUndefined()
     }
+  })
+})
+
+describe('getWeaponFamilyIcon', () => {
+  it('follows the order of the sheet', () => {
+    expect(getWeaponFamilyIcon(WEAPON_A_SW)).toMatchObject({ x: 0, y: 0 })
+    expect(getWeaponFamilyIcon(WEAPON_A_ST)).toMatchObject({ x: 336, y: 0 })
+    expect(getWeaponFamilyIcon(WEAPON_A_BE)).toMatchObject({ x: 448, y: 0 })
+  })
+
+  it('uses the icon of the swords for the melee family', () => {
+    expect(getWeaponFamilyIcon(WEAPON_A_ME)).toEqual(
+      getWeaponFamilyIcon(WEAPON_A_SW),
+    )
+  })
+
+  it('has no icon for the other types', () => {
+    expect(getWeaponFamilyIcon(WEAPON_R)).toBeUndefined()
+    expect(getWeaponFamilyIcon(WEAPON_R_SW)).toBeUndefined()
   })
 })
