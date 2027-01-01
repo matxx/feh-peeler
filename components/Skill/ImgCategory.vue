@@ -20,6 +20,7 @@ import ImgSkillB from '~/assets/icons/skills/b.png'
 import ImgSkillC from '~/assets/icons/skills/c.png'
 import ImgSkillS from '~/assets/icons/skills/s.png'
 import ImgSkillX from '~/assets/icons/skills/x.png'
+import ImgSkillCaptain from '~/assets/icons/skills/captain.png'
 
 import ImgSkillDuo from '~/assets/icons/unit_types/duo.png'
 import ImgSkillHarmonized from '~/assets/icons/unit_types/harmonized.png'
@@ -56,6 +57,8 @@ const img = computed(() => {
       return ImgSkillHarmonized
     case skills.SKILL_EMBLEM:
       return ImgSkillEmblem
+    case skills.SKILL_CAPTAIN:
+      return ImgSkillCaptain
   }
 
   return undefined

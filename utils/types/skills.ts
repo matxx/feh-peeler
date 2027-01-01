@@ -22,6 +22,8 @@ export const SKILL_PASSIVE_X = 'passivex'
 export const SKILL_DUO = 'duo'
 export const SKILL_HARMONIZED = 'harmonized'
 export const SKILL_EMBLEM = 'emblem'
+// captain skills of Summoner Duels
+export const SKILL_CAPTAIN = 'captain'
 
 export type SkillCategory =
   | typeof SKILL_WEAPON
@@ -35,6 +37,7 @@ export type SkillCategory =
   | typeof SKILL_DUO
   | typeof SKILL_HARMONIZED
   | typeof SKILL_EMBLEM
+  | typeof SKILL_CAPTAIN
 
 export type SkillCategoryWithIcon =
   | typeof SKILL_PASSIVE_A
@@ -72,12 +75,19 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
 export const CATEGORIES_FOR_SKILLS_FILTERS: SkillCategory[][] = [
   [SKILL_WEAPON, SKILL_ASSIST, SKILL_SPECIAL, SKILL_PASSIVE_X],
   [SKILL_PASSIVE_A, SKILL_PASSIVE_B, SKILL_PASSIVE_C, SKILL_PASSIVE_S],
-  [SKILL_DUO, SKILL_HARMONIZED, SKILL_EMBLEM],
+  [SKILL_DUO, SKILL_HARMONIZED, SKILL_EMBLEM, SKILL_CAPTAIN],
 ]
 
 export const SORTED_SKILL_CATEGORIES = SKILL_CATEGORIES
+const SORTED_SLOTS: SkillCategory[] = [
+  ...SORTED_SKILL_CATEGORIES,
+  SKILL_DUO,
+  SKILL_HARMONIZED,
+  SKILL_EMBLEM,
+  SKILL_CAPTAIN,
+]
 export const SORTED_SLOT_INDEXES: { [key in SkillCategory]: number } =
-  objectFromEntries(SORTED_SKILL_CATEGORIES.map((type, index) => [type, index]))
+  objectFromEntries(SORTED_SLOTS.map((type, index) => [type, index]))
 
 export const SKILL_CATEGORIES_WITHOUT_NAME: SkillCategory[] = [
   SKILL_DUO,
@@ -92,6 +102,13 @@ export const SKILL_CATEGORIES_WITH_ICON: SkillCategory[] = [
   SKILL_PASSIVE_C,
   SKILL_PASSIVE_S,
   SKILL_PASSIVE_X,
+  SKILL_CAPTAIN,
+]
+
+// no hero comes with them, so they have no owners, no availability and no banners
+export const SKILL_CATEGORIES_WITHOUT_OWNERS: SkillCategory[] = [
+  SKILL_PASSIVE_S,
+  SKILL_CAPTAIN,
 ]
 
 export const SKILL_CATEGORIES_FOR_SKILLS_LISTS: SkillCategory[] = [
@@ -211,7 +228,7 @@ export interface ISkillData {
   refines_max_sp?: number
 
   image_url?: string
-  // index of the icon on the Skill_Passive{N}.png sprite sheets
+  // index of the icon on the Skill_Passive{N}.png sprite sheets (Skill_Captain{N}.png for the captain skills)
   icon_id?: number
 
   is_prf?: true

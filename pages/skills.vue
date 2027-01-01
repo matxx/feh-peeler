@@ -127,21 +127,21 @@
 
       <template #[`item.${skillsColumns.COLUMN_OWNERS}`]="{ item }">
         <SkillOwnersThumbnails
-          v-if="item.category !== SKILL_PASSIVE_S"
+          v-if="!SKILL_CATEGORIES_WITHOUT_OWNERS.includes(item.category)"
           :skill="item"
           :tile-size="size"
         />
       </template>
       <template #[`item.${skillsColumns.COLUMN_AVAILABILITY}`]="{ item }">
         <SkillAvailability
-          v-if="item.category !== SKILL_PASSIVE_S"
+          v-if="!SKILL_CATEGORIES_WITHOUT_OWNERS.includes(item.category)"
           :skill="item"
           :tile-size="size"
         />
       </template>
       <template #[`item.${skillsColumns.COLUMN_PRE_INHERITANCE}`]="{ item }">
         <SkillOwnersPreInheritances
-          v-if="item.category !== SKILL_PASSIVE_S"
+          v-if="!SKILL_CATEGORIES_WITHOUT_OWNERS.includes(item.category)"
           :skill="item"
           :tile-size="size"
           :skill-icon-size="size"
@@ -180,7 +180,7 @@ import filter from 'lodash-es/filter'
 
 import * as skillsColumns from '~/utils/types/skills-columns'
 import * as skillsSorters from '~/utils/types/skills-sorters'
-import { SKILL_PASSIVE_S } from '~/utils/types/skills'
+import { SKILL_CATEGORIES_WITHOUT_OWNERS } from '~/utils/types/skills'
 
 definePageMeta({
   layout: 'skills-filters',

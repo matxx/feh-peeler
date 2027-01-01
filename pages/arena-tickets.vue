@@ -157,7 +157,10 @@ import uniq from 'lodash-es/uniq'
 import compact from 'lodash-es/compact'
 
 import type { IUnit, UnitId } from '~/utils/types/units'
-import { SKILL_PASSIVE_S, type SkillId } from '~/utils/types/skills'
+import {
+  SKILL_CATEGORIES_WITHOUT_OWNERS,
+  type SkillId,
+} from '~/utils/types/skills'
 import type { Availability } from '~/utils/types/units-availabilities'
 import type { IndexedBy } from '~/utils/functions/typeSafe'
 import { objectFromEntries } from '~/utils/functions/typeSafe'
@@ -213,7 +216,7 @@ const selectKey = ref(0)
 
 // mode "skills"
 
-// inheritable skills (no PRF, no refine, no sacred seal)
+// inheritable skills (no PRF, no refine, no sacred seal, no captain skill)
 // NB : sacred seals are duplicates of A/B/C skills (with another ID)
 const selectableSkillIds = computed(() =>
   storeDataSkills.sortedSkillIds.filter((id) => {
@@ -222,7 +225,7 @@ const selectableSkillIds = computed(() =>
       !!skill &&
       !skill.is_prf &&
       !skill.base_id &&
-      skill.category !== SKILL_PASSIVE_S
+      !SKILL_CATEGORIES_WITHOUT_OWNERS.includes(skill.category)
     )
   }),
 )

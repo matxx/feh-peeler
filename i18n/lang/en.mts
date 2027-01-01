@@ -130,6 +130,7 @@ export default () => ({
             [skills.SKILL_DUO]: 'Icon Duo Skill',
             [skills.SKILL_HARMONIZED]: 'Icon Harmonized Skill',
             [skills.SKILL_EMBLEM]: 'Icon Emblem Skill',
+            [skills.SKILL_CAPTAIN]: 'Icon Captain Skill',
           },
           grades: {
             [grades.GRADE_SS]: 'Icon Grade SS',

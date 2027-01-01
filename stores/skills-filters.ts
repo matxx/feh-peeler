@@ -59,6 +59,7 @@ import {
   filterByName,
   filterByDescription,
   SORTED_SLOT_INDEXES,
+  SKILL_CAPTAIN,
   SKILL_PASSIVE_ABC,
   type SkillId,
   type ISkill,
@@ -108,7 +109,7 @@ const filterHoF = (
 ) => {
   if (filters.hof === HOF_DISABLED) return true
 
-  if (s.is_prf) return false
+  if (s.is_prf || s.category === SKILL_CAPTAIN) return false
   if (versionThreshold && s.sortableVersion > versionThreshold) return false
   if (s.category === SKILL_WEAPON && !!s.upgrade_ids) return false
 

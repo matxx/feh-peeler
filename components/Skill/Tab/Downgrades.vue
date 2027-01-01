@@ -1,6 +1,6 @@
 <template>
   <SkillList
-    :show-owners="skill.category !== SKILL_PASSIVE_S"
+    :show-owners="!SKILL_CATEGORIES_WITHOUT_OWNERS.includes(skill.category)"
     :skills="downgradesSorted"
     :tile-size="tileSize"
   />
@@ -9,7 +9,10 @@
 <script setup lang="ts">
 import orderBy from 'lodash-es/orderBy'
 
-import { SKILL_PASSIVE_S, type ISkill } from '@/utils/types/skills'
+import {
+  SKILL_CATEGORIES_WITHOUT_OWNERS,
+  type ISkill,
+} from '@/utils/types/skills'
 
 const storeDataSkills = useStoreDataSkills()
 
