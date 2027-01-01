@@ -1,4 +1,4 @@
-/** an icon of a sprite sheet hosted with the data: these sheets have no .plist, so its position is computed */
+/** an icon of a sprite sheet without .plist (most are hosted with the data): its position is computed */
 export interface HostedSprite {
   url: string
   // width of the sheet

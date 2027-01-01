@@ -10,7 +10,7 @@ import { numberToPx } from '~/utils/functions/numberToPx'
 import type { HostedSprite } from '~/utils/types/hostedSprites'
 
 /**
- * Displays an icon of a sprite sheet hosted with the data.
+ * Displays an icon of a sprite sheet without .plist: hosted with the data, or built by us (orbs).
  * The sheets bundled in the app, which have a .plist, are displayed by AppSpriteSheet.
  */
 const props = defineProps<{

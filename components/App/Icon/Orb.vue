@@ -1,35 +1,29 @@
 <template>
-  <!-- the orb has a glow around it in the sheet: the circle hides it -->
-  <div
-    class="d-inline-flex justify-center align-center overflow-hidden rounded-circle"
-    :style="{ width: numberToPx(size), height: numberToPx(size) }"
-  >
-    <AppSpriteSheet
-      sheet="Summon"
-      :frame="FRAMES[weaponType]"
-      :size="(size * FRAME_SIZE) / ORB_SIZE"
-    />
-  </div>
+  <AppHostedSprite
+    :sprite="sprite"
+    :size="size"
+  />
 </template>
 
 <script setup lang="ts">
-import type { WeaponColor } from '@/utils/types/weapons'
-import { WEAPON_R, WEAPON_B, WEAPON_G, WEAPON_C } from '@/utils/types/weapons'
-import { numberToPx } from '~/utils/functions/numberToPx'
+import { SORTED_WEAPON_COLORS, type WeaponColor } from '@/utils/types/weapons'
+import type { HostedSprite } from '~/utils/types/hostedSprites'
 
-// size of the frames, and of the orb at their center
-const FRAME_SIZE = 140
-const ORB_SIZE = 86
+// the 4 orbs on a row, in the order of SORTED_WEAPON_COLORS (built by bin/build_orbs.sh)
+import ImgOrbs from '~/assets/icons/orbs.webp'
 
-const FRAMES: { [key in WeaponColor]: string } = {
-  [WEAPON_R]: 'Stone_R.png',
-  [WEAPON_B]: 'Stone_B.png',
-  [WEAPON_G]: 'Stone_G.png',
-  [WEAPON_C]: 'Stone_W.png',
-}
+const ORB_SIZE = 96
 
-defineProps<{
+const props = defineProps<{
   weaponType: WeaponColor
   size: number
 }>()
+
+const sprite = computed<HostedSprite>(() => ({
+  url: ImgOrbs,
+  sheetWidth: SORTED_WEAPON_COLORS.length * ORB_SIZE,
+  x: SORTED_WEAPON_COLORS.indexOf(props.weaponType) * ORB_SIZE,
+  y: 0,
+  iconSize: ORB_SIZE,
+}))
 </script>
