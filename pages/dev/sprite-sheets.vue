@@ -53,11 +53,25 @@
         </v-container>
       </v-tabs-window-item>
     </v-tabs-window>
+
+    <v-fab
+      :active="y > 0"
+      app
+      location="bottom end"
+      color="primary"
+      icon="mdi-arrow-up"
+      aria-label="Back to top"
+      @click="goTo(0)"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import { useGoTo } from 'vuetify'
 import { SPRITE_SHEETS } from '~/assets/sprite-sheets'
 
 const tab = ref()
+
+const goTo = useGoTo()
+const { y } = useWindowScroll()
 </script>
