@@ -1,15 +1,14 @@
 <template>
   <div class="d-inline-block position-relative">
-    <img
-      :src="ImgPane"
-      :width="frameSize"
-      :height="frameSize"
-      class="d-block"
+    <AppSpriteSheet
+      sheet="MiniFace"
+      :frame="pane"
+      :size="frameSize"
     />
-    <img
-      :src="ImgFrame"
-      :width="frameSize"
-      :height="frameSize"
+    <AppSpriteSheet
+      sheet="MiniFace"
+      :frame="frame"
+      :size="frameSize"
       class="position-absolute top-0 left-0"
     />
     <div
@@ -24,8 +23,9 @@
 </template>
 
 <script setup lang="ts">
-import ImgFrame from '~/assets/icons/catalog/frame.png'
-import ImgPane from '~/assets/icons/catalog/pane.png'
+import { getMiniFaceFrames } from '~/utils/functions/miniFaceFrames'
+
+const { frame, pane } = getMiniFaceFrames()
 
 withDefaults(
   defineProps<{

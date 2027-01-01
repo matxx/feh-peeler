@@ -77,7 +77,7 @@
       <AppIconElement
         v-else-if="blessing"
         :element="blessing"
-        :height="sizeCorner"
+        :size="sizeCorner"
       />
     </v-sheet>
 
@@ -91,7 +91,7 @@
       <AppIconElementChosen
         v-if="chosenHeroElement"
         :element="chosenHeroElement"
-        :height="sizeCornerSmall"
+        :size="sizeCornerSmall"
       />
     </v-sheet>
 

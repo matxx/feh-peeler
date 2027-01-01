@@ -11,6 +11,8 @@ import Item_2 from './Item_2.json'
 import Item_2Img from './Item_2.png'
 import Majestic from './Majestic.json'
 import MajesticImg from './Majestic.png'
+import MiniFace from './MiniFace.json'
+import MiniFaceImg from './MiniFace.png'
 import Mjolnir_Common from './Mjolnir_Common.json'
 import Mjolnir_CommonImg from './Mjolnir_Common.png'
 import Resonate from './Resonate.json'
@@ -35,6 +37,7 @@ export const SPRITE_SHEETS = {
   Item: { ...Item, img: ItemImg },
   Item_2: { ...Item_2, img: Item_2Img },
   Majestic: { ...Majestic, img: MajesticImg },
+  MiniFace: { ...MiniFace, img: MiniFaceImg },
   Mjolnir_Common: { ...Mjolnir_Common, img: Mjolnir_CommonImg },
   Resonate: { ...Resonate, img: ResonateImg },
   Savior: { ...Savior, img: SaviorImg },

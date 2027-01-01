@@ -1,37 +1,29 @@
 <template>
-  <img
-    :src="image"
-    :width="size"
-    :height="size"
+  <AppHostedSprite
+    :sprite="sprite"
+    :size="size"
   />
 </template>
 
 <script setup lang="ts">
-import type { WeaponColor } from '@/utils/types/weapons'
-import { WEAPON_R, WEAPON_B, WEAPON_G, WEAPON_C } from '@/utils/types/weapons'
+import { SORTED_WEAPON_COLORS, type WeaponColor } from '@/utils/types/weapons'
+import type { HostedSprite } from '~/utils/types/hostedSprites'
 
-import IconR from '~/assets/icons/summoning/orbs/Red_Orb.png'
-import IconB from '~/assets/icons/summoning/orbs/Blue_Orb.png'
-import IconG from '~/assets/icons/summoning/orbs/Green_Orb.png'
-import IconC from '~/assets/icons/summoning/orbs/Colorless_Orb.png'
+// the 4 orbs on a row, in the order of SORTED_WEAPON_COLORS (built by bin/build_orbs.sh)
+import ImgOrbs from '~/assets/icons/orbs.webp'
+
+const ORB_SIZE = 96
 
 const props = defineProps<{
   weaponType: WeaponColor
   size: number
 }>()
 
-const image = computed(() => {
-  switch (props.weaponType) {
-    case WEAPON_R:
-      return IconR
-    case WEAPON_B:
-      return IconB
-    case WEAPON_G:
-      return IconG
-    case WEAPON_C:
-      return IconC
-  }
-
-  return undefined
-})
+const sprite = computed<HostedSprite>(() => ({
+  url: ImgOrbs,
+  sheetWidth: SORTED_WEAPON_COLORS.length * ORB_SIZE,
+  x: SORTED_WEAPON_COLORS.indexOf(props.weaponType) * ORB_SIZE,
+  y: 0,
+  iconSize: ORB_SIZE,
+}))
 </script>

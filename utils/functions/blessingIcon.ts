@@ -18,6 +18,16 @@ interface HeroWithElement {
   mythic_icon?: MythicIcon
 }
 
+/** column and row of the icon of a blessing */
+export function getBlessingCell(element: Element): [number, number] {
+  return [SORTED_ELEMENTS.indexOf(element), 0]
+}
+
+/** column and row of the icon of the chosen heroes of an element */
+export function getChosenCell(element: Element): [number, number] {
+  return [SORTED_ELEMENTS.indexOf(element), 2]
+}
+
 /** column and row of the icon of a legendary, chosen or mythic hero */
 export function getHeroBlessingCell(
   hero: HeroWithElement,
@@ -26,6 +36,6 @@ export function getHeroBlessingCell(
 
   const column = SORTED_ELEMENTS.indexOf(hero.element)
   if (hero.is_legendary) return [column, 1]
-  if (hero.is_chosen) return [column, 2]
+  if (hero.is_chosen) return getChosenCell(hero.element)
   if (hero.is_mythic) return [column, hero.mythic_icon ?? 1]
 }

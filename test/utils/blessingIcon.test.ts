@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { getHeroBlessingCell } from '~/utils/functions/blessingIcon'
+import {
+  getBlessingCell,
+  getChosenCell,
+  getHeroBlessingCell,
+} from '~/utils/functions/blessingIcon'
 import {
   ELEMENT_ANIMA,
   ELEMENT_EARTH,
@@ -42,5 +46,18 @@ describe('getHeroBlessingCell', () => {
 
   it('has no icon for the other heroes', () => {
     expect(getHeroBlessingCell({})).toBeUndefined()
+  })
+})
+
+describe('getBlessingCell', () => {
+  it('uses the first row', () => {
+    expect(getBlessingCell(ELEMENT_FIRE)).toEqual([0, 0])
+    expect(getBlessingCell(ELEMENT_ANIMA)).toEqual([7, 0])
+  })
+})
+
+describe('getChosenCell', () => {
+  it('uses the row of the chosen heroes', () => {
+    expect(getChosenCell(ELEMENT_EARTH)).toEqual([3, 2])
   })
 })

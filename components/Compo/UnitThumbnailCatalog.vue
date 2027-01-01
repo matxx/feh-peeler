@@ -55,11 +55,11 @@
       class="img-unit__icon img-unit__icon--top img-unit__icon--right z-index-4"
     />
 
-    <img
-      :src="imgFrame"
-      :width="frameSize"
-      :height="frameSize"
-      class="img-unit__icon img-unit__icon--full z-index-3"
+    <AppSpriteSheet
+      sheet="MiniFace"
+      :frame="frames.frame"
+      :size="frameSize"
+      class="position-absolute top-0 left-0 z-index-3"
     />
     <img
       :src="unit.image_url_for_portrait"
@@ -68,31 +68,18 @@
       class="img-unit__icon img-unit__icon--thumbnail z-index-2"
       :class="{ 'filter-brightness-0': blackened }"
     />
-    <img
-      :src="imgPane"
-      :width="frameSize"
-      :height="frameSize"
-      class="d-block z-index-1"
+    <AppSpriteSheet
+      sheet="MiniFace"
+      :frame="frames.pane"
+      :size="frameSize"
+      class="z-index-1"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import ImgFrame from '~/assets/icons/catalog/frame.png'
-import ImgFrame1 from '~/assets/icons/catalog/Frame_1.png'
-import ImgFrame2 from '~/assets/icons/catalog/Frame_2.png'
-import ImgFrame3 from '~/assets/icons/catalog/Frame_3.png'
-import ImgFrame4 from '~/assets/icons/catalog/Frame_4.png'
-import ImgFrame5 from '~/assets/icons/catalog/Frame_5.png'
-
-import ImgPane from '~/assets/icons/catalog/pane.png'
-import ImgPane1 from '~/assets/icons/catalog/Pane_1.png'
-import ImgPane2 from '~/assets/icons/catalog/Pane_2.png'
-import ImgPane3 from '~/assets/icons/catalog/Pane_3.png'
-import ImgPane4 from '~/assets/icons/catalog/Pane_4.png'
-import ImgPane5 from '~/assets/icons/catalog/Pane_5.png'
-
 import type { IUnitThumbnail } from '~/utils/types/units'
+import { getMiniFaceFrames } from '~/utils/functions/miniFaceFrames'
 import { numberToPx } from '~/utils/functions/numberToPx'
 
 const { mobile } = useDisplay()
@@ -124,43 +111,7 @@ const props = withDefaults(
   },
 )
 
-const imgFrame = computed(() => {
-  if (!props.rarity) return ImgFrame
-
-  switch (props.rarity) {
-    case 1:
-      return ImgFrame1
-    case 2:
-      return ImgFrame2
-    case 3:
-      return ImgFrame3
-    case 4:
-      return ImgFrame4
-    case 5:
-      return ImgFrame5
-    default:
-      return ImgFrame
-  }
-})
-
-const imgPane = computed(() => {
-  if (!props.rarity) return ImgPane
-
-  switch (props.rarity) {
-    case 1:
-      return ImgPane1
-    case 2:
-      return ImgPane2
-    case 3:
-      return ImgPane3
-    case 4:
-      return ImgPane4
-    case 5:
-      return ImgPane5
-    default:
-      return ImgPane
-  }
-})
+const frames = computed(() => getMiniFaceFrames(props.rarity))
 
 const marginPx = computed(() =>
   numberToPx(Math.floor((props.frameSize - props.thumbnailSize) / 2)),
@@ -175,10 +126,6 @@ const marginPx = computed(() =>
 .img-unit__icon--thumbnail {
   top: v-bind('marginPx');
   left: v-bind('marginPx');
-}
-.img-unit__icon--full {
-  top: 0;
-  left: 0;
 }
 
 .img-unit__icon--top {
