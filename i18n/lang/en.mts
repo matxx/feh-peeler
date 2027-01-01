@@ -358,7 +358,6 @@ export default () => ({
     },
     title: {
       index: 'Home',
-      'dev-assets': 'Assets',
       'dev-sprite-sheets': 'Sprite Sheets',
       'dev-sprite-sheets-nested': 'Sprite Sheet (Nested)',
       'dev-skills-tree': 'Skills Tree',
