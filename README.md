@@ -33,8 +33,6 @@ and launch this script `./bin/handle_sprite_sheets.sh`
 
 ### Features
 
-1. get any level correct stats
-
 1. (PAGE) event "see's snare" (skill pool, recommendations, ...)
 1. (PAGE) add units as "owned" : add skills on owned unit as inherited skills (first step toward "complex pre-inheritance planner/helper")
 1. (PAGE) list all rearmed/attuned, and a skill of skills, when you select a skill, show which rearmed/attuned can inherit it (second step toward "complex pre-inheritance planner/helper")
@@ -43,12 +41,11 @@ and launch this script `./bin/handle_sprite_sheets.sh`
 ### QoL
 
 1. modal unit/skill : update URL on open/close
-1. units: filter on ratings/grades/version
-1. skills: filter on ratings/grades/version/book
+1. units: filter on ratings/grades
+1. skills: filter on ratings/grades
 1. how does tarteaucitron work when changing locale ? [this](https://github.com/AmauriC/tarteaucitron.js/issues/353#issuecomment-536913252) suggests you have to reload the page
 1. missing translations in `pages/units-maximum-scores.vue` (alerts on each score)
 1. replaces links to fandom in `pages/units-maximum-scores.vue` (alerts on each score) to the skills page with filters directly activated for 400SP B skills / 300SP seals
-1. replace all assets with spritesheets
 
 ### Fixes
 
