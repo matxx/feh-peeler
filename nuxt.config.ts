@@ -80,10 +80,6 @@ export default defineNuxtConfig({
           href: '/favicon-16x16.png',
         },
         { rel: 'manifest', href: '/site.webmanifest' },
-        {
-          rel: 'stylesheet',
-          href: 'https://code.highcharts.com/css/highcharts.css',
-        },
       ],
     },
   },
