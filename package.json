@@ -63,7 +63,7 @@
   },
   "overrides": {
     "highcharts": "^11.4.9",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "tar": "^8.2.1",
     "vite": "^7.3.8",
     "vuetify": "< 4"
