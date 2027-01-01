@@ -15,7 +15,7 @@
       <AppIconRarity
         v-if="rarityToDisplay"
         :rarity="rarityToDisplay"
-        :size="numberToPx(subSize)"
+        :size="subSize"
         :class="{ 'filter-grayscale-1': disabled, 'opacity-50': disabled }"
       />
     </div>
@@ -24,8 +24,6 @@
 
 <script setup lang="ts">
 import isNil from 'lodash-es/isNil'
-
-import { numberToPx } from '~/utils/functions/numberToPx'
 
 const props = withDefaults(
   defineProps<{

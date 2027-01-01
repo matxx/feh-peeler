@@ -1,4 +1,16 @@
+import { HOSTED_SHEETS_URL } from '~/utils/functions/hostedSheets'
+import type { HostedSprite } from '~/utils/types/hostedSprites'
 import {
+  WEAPON_A_ME,
+  WEAPON_A_SW,
+  WEAPON_A_LA,
+  WEAPON_A_AX,
+  WEAPON_A_BO,
+  WEAPON_A_DA,
+  WEAPON_A_TO,
+  WEAPON_A_ST,
+  WEAPON_A_BR,
+  WEAPON_A_BE,
   WEAPON_R_SW,
   WEAPON_B_LA,
   WEAPON_G_AX,
@@ -63,4 +75,36 @@ export function getWeaponIconCell(
 ): [number, number] | undefined {
   const column = WEAPON_ICONS.findIndex((type) => type === weaponType)
   return column === -1 ? undefined : [column, 0]
+}
+
+// "Icon_Weapon_Bonus.png" (hosted with the data): a single row of 56x56 icons
+const WEAPON_FAMILY_ICON_SIZE = 56
+const WEAPON_FAMILY_ICONS: ExtendedWeaponType[] = [
+  WEAPON_A_SW,
+  WEAPON_A_LA,
+  WEAPON_A_AX,
+  WEAPON_A_BO,
+  WEAPON_A_DA,
+  WEAPON_A_TO,
+  WEAPON_A_ST,
+  WEAPON_A_BR,
+  WEAPON_A_BE,
+]
+
+/** icon of a weapon family, undefined for the other types (the melee family uses the icon of the swords) */
+export function getWeaponFamilyIcon(
+  weaponType: ExtendedWeaponType,
+): HostedSprite | undefined {
+  const column = WEAPON_FAMILY_ICONS.indexOf(
+    weaponType === WEAPON_A_ME ? WEAPON_A_SW : weaponType,
+  )
+  if (column === -1) return
+
+  return {
+    url: `${HOSTED_SHEETS_URL}/UI/BoardGame/Icon_Weapon_Bonus.png`,
+    sheetWidth: WEAPON_FAMILY_ICONS.length * WEAPON_FAMILY_ICON_SIZE,
+    x: column * WEAPON_FAMILY_ICON_SIZE,
+    y: 0,
+    iconSize: WEAPON_FAMILY_ICON_SIZE,
+  }
 }

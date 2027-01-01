@@ -2,14 +2,13 @@
   <AppIconRarity
     v-if="rarity"
     :rarity="rarity"
-    :size="numberToPx(tileSize)"
+    :size="tileSize"
   />
 </template>
 
 <script setup lang="ts">
 import type { ISkill } from '~/utils/types/skills'
 import type { IUnit } from '~/utils/types/units'
-import { numberToPx } from '~/utils/functions/numberToPx'
 
 const props = defineProps<{
   skill: ISkill
