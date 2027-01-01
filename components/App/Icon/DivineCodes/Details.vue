@@ -6,14 +6,12 @@
         :number="number"
         :width="computedWidth / 3"
         :ephemera="ephemera"
-        class="d-flex"
       />
     </div>
     <div class="dc-details__paper">
       <AppIconDivineCodesPaper
         :height="(computedHeight * 3) / 4"
         :ephemera="ephemera"
-        class="d-flex"
       />
     </div>
   </div>

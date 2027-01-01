@@ -57,7 +57,7 @@
                         :frame="sheet.frame"
                         :grid="sheet.grid"
                         :cell="[cell.x, cell.y]"
-                        :size="ICON_SIZE"
+                        :height="ICON_SIZE"
                         class="cell"
                         @click="copyCode(cell.code)"
                       />
@@ -102,6 +102,16 @@ const sheets: Record<string, NestedSheet> = {
     frame: 'Icon_Blessing.png',
     grid: [8, 4],
   },
+  'Divine Codes': {
+    sheet: 'Item_2',
+    frame: 'Icon_PiecePaper_N_Blue.png',
+    grid: [10, 1],
+  },
+  'Divine Codes (ephemera)': {
+    sheet: 'Item_2',
+    frame: 'Icon_PiecePaper_N_Red.png',
+    grid: [10, 1],
+  },
 }
 
 const tab = ref()
@@ -125,7 +135,7 @@ function codeOf(sheet: NestedSheet, x: number, y: number) {
   frame="${sheet.frame}"
   :grid="[${sheet.grid.join(', ')}]"
   :cell="[${x}, ${y}]"
-  :size="${ICON_SIZE}"
+  :height="${ICON_SIZE}"
 />`
 }
 

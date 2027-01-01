@@ -84,7 +84,7 @@
           v-for="i in 10"
           :key="i"
           :number="i - 1"
-          class="border"
+          class="border d-inline-block"
           :width="width"
           :ephemera="ephemera"
         />
@@ -93,7 +93,7 @@
           v-for="i in 10"
           :key="i"
           :number="i - 1"
-          class="border"
+          class="border d-inline-block"
           :width="width"
           :ephemera="ephemera"
         />
