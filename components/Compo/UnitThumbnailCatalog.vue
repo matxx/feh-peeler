@@ -58,7 +58,6 @@
     <AppSpriteSheet
       sheet="MiniFace"
       :frame="frames.frame"
-      trimmed
       :size="frameSize"
       class="position-absolute top-0 left-0 z-index-3"
     />
@@ -72,7 +71,6 @@
     <AppSpriteSheet
       sheet="MiniFace"
       :frame="frames.pane"
-      trimmed
       :size="frameSize"
       class="z-index-1"
     />

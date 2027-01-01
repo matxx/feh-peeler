@@ -3,13 +3,11 @@
     <AppSpriteSheet
       sheet="MiniFace"
       :frame="pane"
-      trimmed
       :size="frameSize"
     />
     <AppSpriteSheet
       sheet="MiniFace"
       :frame="frame"
-      trimmed
       :size="frameSize"
       class="position-absolute top-0 left-0"
     />
