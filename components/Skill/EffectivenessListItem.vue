@@ -1,11 +1,15 @@
 <template>
   <div class="d-flex">
-    <img
-      v-for="icon in icons"
-      :key="icon"
-      :src="icon"
-      :width="size"
-      :height="size"
+    <AppIconMoveType
+      v-if="moveType"
+      :move-type="moveType"
+      :size="size"
+    />
+    <AppIconWeaponType
+      v-for="weaponType in weaponTypes"
+      :key="weaponType"
+      :weapon-type="weaponType"
+      :size="size"
     />
   </div>
 </template>
@@ -25,46 +29,57 @@ import {
   type Effectiveness,
 } from '~/utils/types/skills'
 
-import IconI from '~/assets/icons/move_types/i.png'
-import IconA from '~/assets/icons/move_types/a.png'
-import IconC from '~/assets/icons/move_types/c.png'
-import IconF from '~/assets/icons/move_types/f.png'
-
-import IconRSword from '~/assets/icons/weapon_types/red_sword.png'
-import IconBLance from '~/assets/icons/weapon_types/blue_lance.png'
-import IconGAxe from '~/assets/icons/weapon_types/green_axe.png'
-import IconCBow from '~/assets/icons/weapon_types/colorless_bow.png'
-import IconTomes from '~/assets/icons/weapon_types/all_tome.png'
-import IconBeasts from '~/assets/icons/weapon_types/all_beast.png'
-import IconDragons from '~/assets/icons/weapon_types/all_breath.png'
+import {
+  MOVE_A,
+  MOVE_C,
+  MOVE_F,
+  MOVE_I,
+  type MoveType,
+} from '~/utils/types/moves'
+import {
+  WEAPON_A_BE,
+  WEAPON_A_BR,
+  WEAPON_A_TO,
+  WEAPON_B_LA,
+  WEAPON_C_BO,
+  WEAPON_G_AX,
+  WEAPON_R_SW,
+  type ExtendedWeaponType,
+} from '~/utils/types/weapons'
 
 const props = defineProps<{
   eff: Effectiveness
   size: number
 }>()
 
-const icons = computed(() => {
+const moveType = computed<MoveType | undefined>(() => {
   switch (props.eff) {
     case EFF_INFANTRY:
-      return [IconI]
+      return MOVE_I
     case EFF_ARMORED:
-      return [IconA]
+      return MOVE_A
     case EFF_CAVALRY:
-      return [IconC]
+      return MOVE_C
     case EFF_FLYING:
-      return [IconF]
+      return MOVE_F
+  }
 
+  return undefined
+})
+
+const weaponTypes = computed<ExtendedWeaponType[]>(() => {
+  switch (props.eff) {
     case EFF_MELEE:
-      return [IconRSword, IconBLance, IconGAxe]
+      return [WEAPON_R_SW, WEAPON_B_LA, WEAPON_G_AX]
     case EFF_C_BOW:
-      return [IconCBow]
+      return [WEAPON_C_BO]
     case EFF_MAGIC:
-      return [IconTomes]
+      return [WEAPON_A_TO]
     case EFF_BEAST:
-      return [IconBeasts]
+      return [WEAPON_A_BE]
     case EFF_DRAGON:
     case EFF_DRAGONSTONE:
-      return [IconDragons]
+      return [WEAPON_A_BR]
   }
 
   return []
