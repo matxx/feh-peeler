@@ -1,37 +1,35 @@
 <template>
-  <img
-    :src="image"
-    :width="size"
-    :height="size"
-  />
+  <!-- the orb has a glow around it in the sheet: the circle hides it -->
+  <div
+    class="d-inline-flex justify-center align-center overflow-hidden rounded-circle"
+    :style="{ width: numberToPx(size), height: numberToPx(size) }"
+  >
+    <AppSpriteSheet
+      sheet="Summon"
+      :frame="FRAMES[weaponType]"
+      :size="(size * FRAME_SIZE) / ORB_SIZE"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
 import type { WeaponColor } from '@/utils/types/weapons'
 import { WEAPON_R, WEAPON_B, WEAPON_G, WEAPON_C } from '@/utils/types/weapons'
+import { numberToPx } from '~/utils/functions/numberToPx'
 
-import IconR from '~/assets/icons/summoning/orbs/Red_Orb.png'
-import IconB from '~/assets/icons/summoning/orbs/Blue_Orb.png'
-import IconG from '~/assets/icons/summoning/orbs/Green_Orb.png'
-import IconC from '~/assets/icons/summoning/orbs/Colorless_Orb.png'
+// size of the frames, and of the orb at their center
+const FRAME_SIZE = 140
+const ORB_SIZE = 86
 
-const props = defineProps<{
+const FRAMES: { [key in WeaponColor]: string } = {
+  [WEAPON_R]: 'Stone_R.png',
+  [WEAPON_B]: 'Stone_B.png',
+  [WEAPON_G]: 'Stone_G.png',
+  [WEAPON_C]: 'Stone_W.png',
+}
+
+defineProps<{
   weaponType: WeaponColor
   size: number
 }>()
-
-const image = computed(() => {
-  switch (props.weaponType) {
-    case WEAPON_R:
-      return IconR
-    case WEAPON_B:
-      return IconB
-    case WEAPON_G:
-      return IconG
-    case WEAPON_C:
-      return IconC
-  }
-
-  return undefined
-})
 </script>

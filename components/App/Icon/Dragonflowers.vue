@@ -1,9 +1,10 @@
 <template>
-  <img
-    :src="img"
-    :width="size"
-    :height="size"
-    :alt="t(`global.assets.icons.alt.dragonflowers.${type}`)"
+  <AppSpriteSheet
+    sheet="Item_2"
+    :frame="FRAMES[type]"
+    :size="size"
+    role="img"
+    :aria-label="t(`global.assets.icons.alt.dragonflowers.${type}`)"
   />
 </template>
 
@@ -16,30 +17,17 @@ import {
   type MoveType,
 } from '~/utils/types/moves'
 
-import ImgA from '~/assets/icons/dragonflowers/a.png'
-import ImgC from '~/assets/icons/dragonflowers/c.png'
-import ImgF from '~/assets/icons/dragonflowers/f.png'
-import ImgI from '~/assets/icons/dragonflowers/i.png'
+const FRAMES: { [key in MoveType]: string } = {
+  [MOVE_I]: 'Icon_Shinryu_Toho.png',
+  [MOVE_A]: 'Icon_Shinryu_Heavy.png',
+  [MOVE_C]: 'Icon_Shinryu_Knight.png',
+  [MOVE_F]: 'Icon_Shinryu_Fly.png',
+}
 
 const { t } = useI18n()
 
-const props = defineProps<{
+defineProps<{
   type: MoveType
-  size: string | number
+  size: number
 }>()
-
-const img = computed(() => {
-  switch (props.type) {
-    case MOVE_I:
-      return ImgI
-    case MOVE_A:
-      return ImgA
-    case MOVE_C:
-      return ImgC
-    case MOVE_F:
-      return ImgF
-  }
-
-  return undefined
-})
 </script>
