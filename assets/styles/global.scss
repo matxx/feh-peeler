@@ -44,6 +44,8 @@
 
 .crossed {
   position: relative;
+  // keeps the z-index of the bar local to the crossed element
+  isolation: isolate;
 
   &::before,
   &::after {
@@ -53,7 +55,8 @@
     height: 120%;
     width: 2px;
     box-shadow: 0px 0px 3px 1px white;
-    z-index: 0;
+    // above the sprites, which are positioned too
+    z-index: 1;
   }
   &::before {
     content: ' ';
