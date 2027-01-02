@@ -1,0 +1,54 @@
+{
+  "width": 1746,
+  "height": 598,
+  "frames": [
+    {
+      "name": "Font_HP.png",
+      "x": 1,
+      "y": 1,
+      "width": 550,
+      "height": 154,
+      "rotated": false,
+      "sourceWidth": 552,
+      "sourceHeight": 154,
+      "trimLeft": 0,
+      "trimTop": 0
+    },
+    {
+      "name": "Font_Score.png",
+      "x": 1,
+      "y": 213,
+      "width": 1434,
+      "height": 384,
+      "rotated": false,
+      "sourceWidth": 1444,
+      "sourceHeight": 412,
+      "trimLeft": 2,
+      "trimTop": 28
+    },
+    {
+      "name": "Font_Status.png",
+      "x": 1091,
+      "y": 1,
+      "width": 654,
+      "height": 210,
+      "rotated": false,
+      "sourceWidth": 656,
+      "sourceHeight": 210,
+      "trimLeft": 0,
+      "trimTop": 0
+    },
+    {
+      "name": "Font_StatusS.png",
+      "x": 553,
+      "y": 1,
+      "width": 536,
+      "height": 170,
+      "rotated": false,
+      "sourceWidth": 536,
+      "sourceHeight": 170,
+      "trimLeft": 0,
+      "trimTop": 0
+    }
+  ]
+}

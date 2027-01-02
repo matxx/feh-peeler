@@ -16,6 +16,16 @@ npm install
 
 2. Create an `.env` file as shown in `.env.example`
 
+### Battle simulator
+
+The engine of the page `/battle-simulator` is [feh-battle-simulator](https://github.com/matxx/feh-battle-simulator). It is not on npm: `package.json` pins a commit of its repository, and npm builds it during the installation. To use a newer commit:
+
+```bash
+npm install 'git+https://github.com/matxx/feh-battle-simulator.git#<full sha of the commit>'
+```
+
+The effects of the skills and the maps of the game come from [feh-data-builder](https://github.com/matxx/feh-data-builder). They are published with the other data by [feh-data](https://github.com/matxx/feh-data).
+
 ## Development Server
 
 Start the development server on `http://localhost:3000`:

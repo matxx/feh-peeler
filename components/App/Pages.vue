@@ -81,15 +81,19 @@ const devLinks = [
 
 const COLUMNS = [
   [
-    { isSubheader: true, text: t('home.subheader.skillsAndUnits') },
+    { isSubheader: true, text: t('home.subheader.databases') },
     { isItem: true, link: 'skills' },
     // { isItem: true, link: 'skills-lists' },
     { isItem: true, link: 'units' },
     { isItem: true, link: 'units-maximum-scores' },
     { isItem: true, link: 'units-grouped-by-stat' },
+  ],
+  [
+    { isSubheader: true, text: t('home.subheader.tools') },
     { isItem: true, link: 'score-calc' },
     { isItem: true, link: 'catalog-of-heroes' },
     { isItem: true, link: 'arena-tickets' },
+    { isItem: true, link: 'battle-simulator' },
   ],
   [
     { isSubheader: true, text: t('home.subheader.events') },
